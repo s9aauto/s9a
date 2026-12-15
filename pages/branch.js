@@ -1,0 +1,130 @@
+/* S9 지점 전용 페이지 — jsDelivr 로더용 (원본 s9 지점전용 페이지_s9team_2612 · 옮김 2026-12-15)
+   아임웹 코드 위젯에는 아래 2줄만 둡니다.
+     <div id="s9-branch" data-branch=""></div>
+     <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/branch.js"></script>
+   · data-branch 에 지점명(예: "강남점")을 넣으면 헤더에 표시, 비우면 "지점 전용 페이지"
+   · 접근 제한은 아임웹 회원 등급(페이지 접근 권한)으로 처리합니다. 이 파일 자체에는 잠금이 없습니다.
+   · 링크를 추가·수정하려면 아래 MARKUP 의 <ul class="bay"> 안 <li> 를 복사해 고치면 됩니다.
+   수정 후: git push → https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/branch.js */
+(function () {
+  'use strict';
+  var cs = document.currentScript;
+  var base = (cs && cs.src) ? cs.src.replace(/[^\/?#]*([?#].*)?$/, '') : 'https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/';
+
+  var root = document.getElementById('s9-branch');
+  if (!root) {
+    root = document.createElement('div'); root.id = 's9-branch';
+    (cs && cs.parentNode ? cs.parentNode : document.body).insertBefore(root, cs || null);
+  }
+
+  if (!document.querySelector('link[data-s9-branch-css]')) {
+    var link = document.createElement('link');
+    link.rel = 'stylesheet'; link.href = base + 'branch.css'; link.setAttribute('data-s9-branch-css', '');
+    document.head.appendChild(link);
+  }
+
+  var MARKUP = `<main class="hub">
+  <header class="top">
+    <h1>S9 지점</h1>
+    <p class="sub"><span id="s9Branch">지점 전용 페이지</span><span class="date" id="s9Date"></span></p>
+  </header>
+
+  <h2>근태</h2>
+  <ul class="bay">
+    <li>
+      <a href="https://s9a.co.kr/pit_stop">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><rect x="7" y="13" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/></svg></span>
+        <span class="txt"><span class="t">연차 작성</span><span class="d">연차 신청과 잔여 연차 확인</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+    </li>
+    <li>
+      <a href="https://s9a.co.kr/worklog">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3 1.8"/></svg></span>
+        <span class="txt"><span class="t">작업시간 기록</span><span class="d">작업 시작과 종료 시간 기록</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+    </li>
+  </ul>
+
+  <h2>가격표</h2>
+  <ul class="bay">
+    <li>
+      <a href="https://s9a.co.kr/315">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg></span>
+        <span class="txt"><span class="t">범용 가격표</span><span class="d">전 지점 공통 정비 가격</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+    </li>
+    <li>
+      <a href="https://s9a.co.kr/s9price">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3h15l1.5 4H3z"/><path d="M3 7a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0"/><path d="M5 10.5V20h14v-9.5"/><path d="M10 20v-5h4v5"/></svg></span>
+        <span class="txt"><span class="t">지점별 가격표</span><span class="d">지점마다 다른 가격 확인</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+    </li>
+  </ul>
+
+  <h2>운영</h2>
+  <ul class="bay">
+    <li>
+      <a href="https://s9a.co.kr/s9pic">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.7"/><path d="M21 16l-5-5-8 8"/></svg></span>
+        <span class="txt"><span class="t">운영 정보 이미지 저장</span><span class="d">사이트 운영에 쓰는 이미지 보관</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+    </li>
+    <li>
+      <a href="https://s9a.co.kr/video_manual">
+        <span class="ic admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v4M16 5v4"/><path d="M10.5 11.5v5l4-2.5z" fill="currentColor" stroke="none"/></svg></span>
+        <span class="txt"><span class="t">작업영상 관리자</span><span class="d"><span class="badge">관리자</span>작업 영상 등록과 관리</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+    </li>
+    <li>
+      <a href="https://s9a.co.kr/worklog_admin">
+        <span class="ic admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span>
+        <span class="txt"><span class="t">작업시간 변경요청 승인</span><span class="d"><span class="badge">관리자</span>변경 요청 검토와 승인</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+    </li>
+  </ul>
+
+  <h2>경영 보고</h2>
+  <ul class="bay">
+    <li>
+      <a href="https://s9a.co.kr/s9_cfo_daily">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg></span>
+        <span class="txt"><span class="t">일일결산 입력</span><span class="d">매일 마감 · 담당 항목 입력 (직접·붙여넣기·사진)</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+    </li>
+    <li>
+      <a href="https://s9a.co.kr/s9_cfo">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17.5V20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2.5"/><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M7 12h10"/></svg></span>
+        <span class="txt"><span class="t">CFO 보고 업로드</span><span class="d">주간 현금 · 월말 결산 파일 올리기</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+    </li>
+    <li>
+      <a href="https://s9a.co.kr/s9_cfo_admin">
+        <span class="ic admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15.5v-3M12 15.5v-6M17 15.5v-9"/></svg></span>
+        <span class="txt"><span class="t">CFO 관리자</span><span class="d"><span class="badge">관리자</span>일일·주간·월말 확인 · 월간 리뷰 · KPI</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+    </li>
+  </ul>
+
+  <footer class="foot">
+    <p>이 페이지 주소는 지점 외부에 공유하지 마세요.</p>
+  </footer>
+</main>`;
+  root.innerHTML = MARKUP;
+
+  var branchName = (root.getAttribute('data-branch') || window.S9_BRANCH_NAME || '').trim();
+  document.getElementById('s9Branch').textContent = branchName || '지점 전용 페이지';
+  try {
+    document.getElementById('s9Date').textContent =
+      new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date());
+  } catch (e) {}
+})();

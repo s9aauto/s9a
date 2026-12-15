@@ -1,0 +1,42 @@
+/* S9 지점 전용 페이지 — 화면 스타일 (원본 s9 지점전용 페이지_s9team_2612 그대로)
+   수정 후: git push → https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/branch.css */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+#s9-branch{
+  --bg:#EDEFF1; --panel:#FFFFFF; --panel-2:#F5F6F8; --ink:#15202B; --muted:#66717D; --faint:#8A949E; --line:#D6DBE0;
+  --accent:#F0541E; --accent-ink:#B8390C; --accent-soft:#FDE9E0;
+  --radius:8px;
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-size:16px; line-height:1.5; color:var(--ink); background:var(--bg);
+  word-break:keep-all; overflow-wrap:anywhere; -webkit-text-size-adjust:100%;
+}
+#s9-branch *,#s9-branch *::before,#s9-branch *::after{box-sizing:border-box}
+#s9-branch :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+#s9-branch .hub{
+  max-width:640px; margin:0 auto; padding:28px 20px 56px;
+  padding-top:calc(28px + env(safe-area-inset-top,0px));
+  padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));
+}
+#s9-branch .top h1{margin:0; font-size:30px; line-height:1.15; font-weight:800; letter-spacing:-.02em}
+#s9-branch .sub{display:flex; flex-wrap:wrap; gap:4px 12px; margin:6px 0 0; font-size:14px; color:var(--muted)}
+#s9-branch .sub .date{color:var(--faint)}
+#s9-branch .hub h2{margin:28px 0 10px; font-size:15px; font-weight:700}
+#s9-branch .bay{list-style:none; margin:0; padding:0; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden}
+#s9-branch .bay li+li{border-top:1px solid var(--line)}
+#s9-branch .bay a{
+  display:grid; grid-template-columns:44px 1fr auto; align-items:center; gap:14px;
+  min-height:72px; padding:14px; color:inherit; text-decoration:none;
+}
+#s9-branch .bay a:hover{background:var(--panel-2)}
+#s9-branch .bay a:active{background:#E9ECF0}
+#s9-branch .ic{width:44px; height:44px; display:grid; place-items:center; border-radius:6px; background:var(--panel-2); color:var(--ink)}
+#s9-branch .ic.admin{background:var(--accent-soft); color:var(--accent-ink)}
+#s9-branch .ic svg{width:24px; height:24px}
+#s9-branch .txt{display:flex; flex-direction:column; gap:2px; min-width:0}
+#s9-branch .t{font-size:17px; font-weight:600; line-height:1.3}
+#s9-branch .d{font-size:13.5px; color:var(--muted)}
+#s9-branch .chev{display:grid; place-items:center; color:#A3ACB5}
+#s9-branch .chev svg{width:20px; height:20px}
+#s9-branch .badge{display:inline-block; margin-right:6px; padding:1px 7px; border-radius:999px; background:var(--accent-soft); color:var(--accent-ink); font-size:12px; font-weight:600; line-height:1.5}
+#s9-branch .foot{margin-top:36px; font-size:13px; color:var(--faint)}
+#s9-branch .foot p{margin:0}
