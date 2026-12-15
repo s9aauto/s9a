@@ -68,6 +68,13 @@
   <h2>운영</h2>
   <ul class="bay">
     <li>
+      <a href="https://s9a.co.kr/s9am_admin">
+        <span class="ic admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></svg></span>
+        <span class="txt"><span class="t">이용권 관리자</span><span class="d"><span class="badge">관리자</span>회원별 이용권 부여와 끄기</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+    </li>
+    <li>
       <a href="https://s9a.co.kr/s9pic">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.7"/><path d="M21 16l-5-5-8 8"/></svg></span>
         <span class="txt"><span class="t">운영 정보 이미지 저장</span><span class="d">사이트 운영에 쓰는 이미지 보관</span></span>
