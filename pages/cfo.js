@@ -1,19 +1,34 @@
 /* S9 CFO 보고 업로드 (지점 담당자용) — jsDelivr 로더용 (원본 cfo.html · 옮김 2026-12-15)
-   아임웹 /s9_cfo 페이지 코드 위젯에는 아래 줄만 둡니다.
+   아임웹 /s9_cfo 페이지 코드 위젯에는 아래 줄만 둡니다 (첫 줄 = 화면을 그릴 자리. 키는 자리 div와 설정 줄 두 곳에 같이 넣어, 아임웹이 한쪽을 지워도 동작).
+     <div id="s9-cfo" data-cfg='{"cfoUploadKey":"(값)"}'></div>
      <script>window.S9_CFG=Object.assign(window.S9_CFG||{},{cfoUploadKey:"(값)"});</script>
      <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/cfo.js"></script>
-   · 키·비밀번호는 이 저장소에 없습니다. 아임웹 설정 줄(window.S9_CFG)에서만 읽습니다: cfoUploadKey(CFO 업로드 페이지 키)
+   · 키·비밀번호는 이 저장소에 없습니다. 아임웹 설정 줄(window.S9_CFG, 또는 자리 div의 data-cfg)에서만 읽습니다. 설정이 늦게 실행돼도 최대 6초 기다립니다: cfoUploadKey(CFO 업로드 페이지 키)
    · 화면(CSS·HTML)과 동작(아래 원본 스크립트)은 원본 그대로입니다. 접근 제한은 아임웹 회원 등급으로 합니다.
    수정 후: git push → https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/cfo.js */
 (function () {
   'use strict';
   var NAME = "cfo";
+  // 그릴 자리 찾기: 아임웹은 코드 위젯 스크립트를 나중에 따로 실행하므로(document.currentScript 가 위젯 안이 아님)
+  // ① <div id="s9-이름"> 이 있으면 그 안 ② 위젯 안에 남아 있는 이 로더 <script src> 바로 앞 ③ currentScript(본문 안일 때) ④ 본문 끝
   var cs = document.currentScript;
-  var BASE = (cs && cs.src) ? cs.src.replace(/[^\/?#]*([?#].*)?$/, '') : "https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/";
+  var root = document.getElementById('s9-' + NAME);
+  var anchor = null;
+  var tags = document.querySelectorAll('script[src*="/pages/' + NAME + '.js"]');
+  for (var i = tags.length - 1; i >= 0; i--) { if (document.body && document.body.contains(tags[i])) { anchor = tags[i]; break; } }
+  if (!anchor && cs && document.body && document.body.contains(cs)) anchor = cs;
+  var srcEl = (anchor && anchor.src) ? anchor : ((cs && cs.src) ? cs : null);
+  var BASE = srcEl ? srcEl.src.replace(/[^\/?#]*([?#].*)?$/, '') : "https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/";
   window.S9A_BASE = window.S9A_BASE || BASE;
+  // 설정(키)은 <div id="s9-이름" data-cfg='{...}'> 에서 읽음 (아임웹이 스크립트 실행 순서를 바꿔도 안전) · 예전 방식 window.S9_CFG 도 지원
+  if (root && root.getAttribute('data-cfg')) {
+    try { window.S9_CFG = Object.assign(window.S9_CFG || {}, JSON.parse(root.getAttribute('data-cfg'))); }
+    catch (e) { if (window.console) console.warn('[S9] data-cfg 형식 오류', NAME); }
+  }
   function put(node) {
-    if (cs && cs.parentNode) cs.parentNode.insertBefore(node, cs);
-    else (document.getElementById('s9-' + NAME) || document.body).appendChild(node);
+    if (root) root.appendChild(node);
+    else if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(node, anchor);
+    else document.body.appendChild(node);
   }
   var LINKS = [];
   LINKS.forEach(function (href) {
@@ -55,15 +70,6 @@
   `;
   var st = document.createElement('style'); st.setAttribute('data-s9a', NAME);
   st.textContent = CSS.split('{{S9A_BASE}}').join(BASE); put(st);
-  var NEED = [["cfoUploadKey", "CFO 업로드 페이지 키"]];
-  var cfg = window.S9_CFG || {};
-  var miss = NEED.filter(function (k) { return !cfg[k[0]]; });
-  if (miss.length) {
-    var w = document.createElement('div');
-    w.setAttribute('style', 'max-width:860px;margin:12px auto;padding:12px 16px;border:1px solid #fca5a5;border-radius:8px;background:#fef2f2;color:#991b1b;font-size:14px;line-height:1.5');
-    w.textContent = '이 페이지의 설정 줄이 없어 서버에 연결할 수 없습니다 (' + miss.map(function (k) { return k[1]; }).join(', ') + '). 아임웹 코드 위젯 맨 위의 설정 줄(window.S9_CFG)을 확인해 주세요.';
-    put(w);
-  }
   var HTML = `<!-- S9모터스 CFO 보고 업로드 (지점 담당자용) — v4.2 2026-11-09 (매주: 프로그램 주간 결산 파일 → 일일결산 매입·입금 보정 · v4.1: 월말 월결산 파일 → 월별 집계·연간 비교 · v4: 매주 = 미수금 현황·통장·카드 파일 자동 식별, 월말 = 급여대장 주민번호 가림 · 아임웹 CSS 충돌 수정: 클래스 c- 접두). 접속 코드 없음: 아임웹 페이지 권한으로 접근 통제, 작성자 이름·지점만 입력.
      Imweb 코드 위젯에 그대로 붙여넣기. 페이지 키(UPLOAD_KEY)는 서버 호출 보호용이며 사용자에게 보이지 않음. -->
 <div id="cfo-up" class="cfo">
@@ -141,9 +147,9 @@
   var tpl = document.createElement('template');
   tpl.innerHTML = HTML.split('{{S9A_BASE}}').join(BASE);
   put(tpl.content);
-})();
-
-/* ───────── 원본 스크립트 (그대로 · 키 값만 설정 줄에서 읽도록 바꿈) ───────── */
+  var NEED = [["cfoUploadKey", "CFO 업로드 페이지 키"]];
+  /* 원본 스크립트는 아래 CODE 문자열 그대로. 키 설정이 늦게 와도(아임웹 실행 순서) 최대 6초 기다렸다가 실행 */
+  var CODE = `
   (function(){
     const FN = "https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/cfo-api";
     const APIKEY = "sb_publishable_LyJzLPc51UEWHtPtLJqqIg_ugA1D_78";
@@ -155,7 +161,7 @@
     const LAB = {daily:"일간 마감",weekly:"주간 현금",monthly:"월간 체크리스트",package:"월간 원본",ar:"미수금 현황",bank:"통장 내역",card:"카드 내역",payroll:"급여대장",mclose:"월결산 파일",wclose:"주간 결산 파일"};
     const dt = s => new Date(s).toLocaleString("ko-KR",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
     const pad = n => String(n).padStart(2,"0");
-    const ymdL = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;   // 현지(한국) 날짜 — toISOString 은 UTC 라서 하루 밀릴 수 있음
+    const ymdL = d => \`\${d.getFullYear()}-\${pad(d.getMonth()+1)}-\${pad(d.getDate())}\`;   // 현지(한국) 날짜 — toISOString 은 UTC 라서 하루 밀릴 수 있음
     const mondayOf = s => { const d=new Date(s+"T00:00:00"); const k=(d.getDay()+6)%7; d.setDate(d.getDate()-k); return ymdL(d); };
     let BRANCHES=[];
     async function api(body, file){
@@ -178,26 +184,26 @@
     $("m-period").addEventListener("change", loadMonth);
 
     async function init(){
-      try{ const d = await api({action:"me"}); BRANCHES=d.branches||[]; $("cfo-branches").innerHTML=BRANCHES.map(b=>`<option value="${b}">`).join(""); if(!$("cfo-branch").value && BRANCHES[0]) $("cfo-branch").value=BRANCHES[0]; }
-      catch(e){ $("cfo-msg").innerHTML=`<span style="color:#b91c1c">${e.message}</span>`; }
+      try{ const d = await api({action:"me"}); BRANCHES=d.branches||[]; $("cfo-branches").innerHTML=BRANCHES.map(b=>\`<option value="\${b}">\`).join(""); if(!$("cfo-branch").value && BRANCHES[0]) $("cfo-branch").value=BRANCHES[0]; }
+      catch(e){ $("cfo-msg").innerHTML=\`<span style="color:#b91c1c">\${e.message}</span>\`; }
       refresh();
     }
     function requireName(){ if(name().length<2){ $("cfo-msg").innerHTML='<span style="color:#b91c1c">작성자 이름을 먼저 입력하세요(2자 이상).</span>'; $("cfo-name").focus(); return false; } return true; }
     function renderResult(el, r, code){
       const s=r.summary||{}; let kpi="";
-      if(code==="daily") kpi=`<div class="c-kpi"><div>기록 일수<b>${fmt(s.days)}</b></div><div>매출 합계<b>${fmt(s.sales)}</b></div><div>일평균<b>${fmt(s.avg_daily_sales)}</b></div><div>대당<b>${fmt(s.sales_per_car)}</b></div><div>당일결제율<b>${pct(s.same_day_rate)}</b></div><div>지출계좌 최저<b>${fmt(s.min_balance)}</b></div></div>`;
-      if(code==="weekly") kpi=`<div class="c-kpi"><div>기준주<b>${s.week_start||"-"}</b></div><div>가용 현금<b>${fmt(s.bal_total)}</b></div><div>2주 지급 예정<b>${fmt(s.pay_total)}</b></div><div>2주 여유<b style="color:${(s.headroom_2w||0)<0?'#b91c1c':'#166534'}">${fmt(s.headroom_2w)}</b></div><div>한도 여분<b>${fmt(s.limit_room)}</b></div></div>`;
-      if(code==="monthly") kpi=`<div class="c-kpi"><div>제출 ✓<b>${fmt(s.submitted)} / ${fmt(s.items)}</b></div><div>미제출<b>${fmt(s.missing)}</b></div><div>변경사항<b>${fmt(s.changes)}</b></div></div>`;
-      const w=(r.warnings||[]).length?`<div class="c-warn"><b>확인 필요 ${r.warnings.length}건</b><br>${r.warnings.map(x=>"· "+x).join("<br>")}</div>`:"";
-      const e=(r.errors||[]).length?`<div class="c-err"><b>저장되지 않았습니다</b><br>${r.errors.map(x=>"· "+x).join("<br>")}</div>`:"";
-      el.innerHTML=(r.status==="error"?"":`<div class="c-ok">저장되었습니다. 관리자가 검토합니다.</div>`)+kpi+w+e;
+      if(code==="daily") kpi=\`<div class="c-kpi"><div>기록 일수<b>\${fmt(s.days)}</b></div><div>매출 합계<b>\${fmt(s.sales)}</b></div><div>일평균<b>\${fmt(s.avg_daily_sales)}</b></div><div>대당<b>\${fmt(s.sales_per_car)}</b></div><div>당일결제율<b>\${pct(s.same_day_rate)}</b></div><div>지출계좌 최저<b>\${fmt(s.min_balance)}</b></div></div>\`;
+      if(code==="weekly") kpi=\`<div class="c-kpi"><div>기준주<b>\${s.week_start||"-"}</b></div><div>가용 현금<b>\${fmt(s.bal_total)}</b></div><div>2주 지급 예정<b>\${fmt(s.pay_total)}</b></div><div>2주 여유<b style="color:\${(s.headroom_2w||0)<0?'#b91c1c':'#166534'}">\${fmt(s.headroom_2w)}</b></div><div>한도 여분<b>\${fmt(s.limit_room)}</b></div></div>\`;
+      if(code==="monthly") kpi=\`<div class="c-kpi"><div>제출 ✓<b>\${fmt(s.submitted)} / \${fmt(s.items)}</b></div><div>미제출<b>\${fmt(s.missing)}</b></div><div>변경사항<b>\${fmt(s.changes)}</b></div></div>\`;
+      const w=(r.warnings||[]).length?\`<div class="c-warn"><b>확인 필요 \${r.warnings.length}건</b><br>\${r.warnings.map(x=>"· "+x).join("<br>")}</div>\`:"";
+      const e=(r.errors||[]).length?\`<div class="c-err"><b>저장되지 않았습니다</b><br>\${r.errors.map(x=>"· "+x).join("<br>")}</div>\`:"";
+      el.innerHTML=(r.status==="error"?"":\`<div class="c-ok">저장되었습니다. 관리자가 검토합니다.</div>\`)+kpi+w+e;
     }
     async function upload(code, periodId, fileId, memoId, btnId, resId){
       if(!requireName()) return; let period=$(periodId).value; const f=$(fileId).files[0]; if(!period||!f){ $(resId).innerHTML='<div class="c-err">기간과 파일을 선택하세요.</div>'; return; }
       if(code==="weekly") period=mondayOf(period);
       const btn=$(btnId); btn.disabled=true; $(resId).innerHTML='<div class="c-muted">업로드·검증 중…</div>';
       try{ const r=await api({action:"upload", report_code:code, period_key:period, memo: memoId?$(memoId).value.trim():""}, f); renderResult($(resId), r, code); $(fileId).value=""; if(memoId) $(memoId).value=""; refresh(); }
-      catch(err){ $(resId).innerHTML=`<div class="c-err">${err.message}</div>`; } finally{ btn.disabled=false; }
+      catch(err){ $(resId).innerHTML=\`<div class="c-err">\${err.message}</div>\`; } finally{ btn.disabled=false; }
     }
     $("d-btn").onclick=()=>upload("daily","d-period","d-file","d-memo","d-btn","d-result");
     $("wt-btn").onclick=()=>upload("weekly","wt-period","w-file",null,"wt-btn","wt-result");
@@ -207,36 +213,64 @@
       if(!requireName()) return; const files=[...$("w-files").files]; const period=$("w-period").value; if(!files.length||!period){ $("w-result").innerHTML='<div class="c-err">기준일과 파일을 선택하세요.</div>'; return; }
       const btn=$("w-btn"); btn.disabled=true; const lines=[]; $("w-result").innerHTML='<div class="c-muted">업로드·검증 중…</div>';
       for(const f of files){ try{ const r=await api({action:"upload", report_code:"auto", period_key:mondayOf(period), memo:$("w-memo").value.trim()}, f); const s=r.summary||{}; const keys=WSUM[r.report_code]||Object.keys(s).filter(k=>!["warnings","errors"].includes(k)).slice(0,5);
-          const kv=keys.filter(k=>s[k]!==undefined&&s[k]!==null).map(k=>`${k} <b>${typeof s[k]==="number"?fmt(s[k]):s[k]}</b>`).join(" · ");
-          lines.push(`<div class="${r.status==="error"?"c-err":"c-ok"}"><b>${f.name}</b> → ${LAB[r.report_code]||r.report_code} (${r.period_key})${kv?`<br><span style="font-weight:400">${kv}</span>`:""}${(r.warnings||[]).length?`<br><span class="c-muted">확인: ${r.warnings.join(" / ")}</span>`:""}${(r.errors||[]).length?`<br><span class="c-red">${r.errors.join(" / ")}</span>`:""}</div>`); }
-        catch(err){ lines.push(`<div class="c-err"><b>${f.name}</b> → ${err.message}</div>`); } $("w-result").innerHTML=lines.join(""); }
+          const kv=keys.filter(k=>s[k]!==undefined&&s[k]!==null).map(k=>\`\${k} <b>\${typeof s[k]==="number"?fmt(s[k]):s[k]}</b>\`).join(" · ");
+          lines.push(\`<div class="\${r.status==="error"?"c-err":"c-ok"}"><b>\${f.name}</b> → \${LAB[r.report_code]||r.report_code} (\${r.period_key})\${kv?\`<br><span style="font-weight:400">\${kv}</span>\`:""}\${(r.warnings||[]).length?\`<br><span class="c-muted">확인: \${r.warnings.join(" / ")}</span>\`:""}\${(r.errors||[]).length?\`<br><span class="c-red">\${r.errors.join(" / ")}</span>\`:""}</div>\`); }
+        catch(err){ lines.push(\`<div class="c-err"><b>\${f.name}</b> → \${err.message}</div>\`); } $("w-result").innerHTML=lines.join(""); }
       $("w-files").value=""; $("w-memo").value=""; btn.disabled=false; refresh();
     };
     $("m-btn").onclick=()=>upload("monthly","m-period","m-file",null,"m-btn","m-result");
     $("p-btn").onclick=async()=>{
       if(!requireName()) return; const files=[...$("p-file").files]; const period=$("m-period").value; if(!files.length||!period){ $("p-result").innerHTML='<div class="c-err">대상월과 파일을 선택하세요.</div>'; return; }
       const btn=$("p-btn"); btn.disabled=true; const lines=[]; $("p-result").innerHTML="";
-      for(const f of files){ try{ const r=await api({action:"upload", report_code:"package", period_key:period}, f); const s=r.summary||{}; lines.push(`<div class="${r.status==="error"?"c-err":"c-ok"}">${f.name} → ${r.report_code==="payroll"?`급여대장 ${r.period_key} · 인원 ${fmt(s["인원"])} · 지급총액 ${fmt(s["지급총액"])} · 실지급 ${fmt(s["실지급액"])} · 주민번호 가림 ${fmt(s["가린 셀"])}셀${s["적재한 달"]?` · 적재 ${s["적재한 달"]}`:""}`:r.report_code==="mclose"?`월결산 ${r.period_key} · 거래일 ${fmt(s["영업일(거래일)"])}일 · 매출 ${fmt(s["매출(VAT 포함)"])} · 입고/출고 ${s["입고 / 출고"]||"-"} · 공임 ${s["공임 비중"]||"-"} · 매입 ${fmt(s["매입"])} → 경영 판단 월별 집계에 반영`:(s.checklist_item?`체크리스트 ${s.checklist_item}. ${s.checklist_name}`:"저장(항목 미식별)")}${(r.warnings||[]).length?`<br><span class="c-muted">${r.warnings.join(" / ")}</span>`:""}${(r.errors||[]).length?`<br><span class="c-red">${r.errors.join(" / ")}</span>`:""}</div>`); }
-        catch(err){ lines.push(`<div class="c-err">${f.name} → ${err.message}</div>`); } $("p-result").innerHTML=lines.join(""); }
+      for(const f of files){ try{ const r=await api({action:"upload", report_code:"package", period_key:period}, f); const s=r.summary||{}; lines.push(\`<div class="\${r.status==="error"?"c-err":"c-ok"}">\${f.name} → \${r.report_code==="payroll"?\`급여대장 \${r.period_key} · 인원 \${fmt(s["인원"])} · 지급총액 \${fmt(s["지급총액"])} · 실지급 \${fmt(s["실지급액"])} · 주민번호 가림 \${fmt(s["가린 셀"])}셀\${s["적재한 달"]?\` · 적재 \${s["적재한 달"]}\`:""}\`:r.report_code==="mclose"?\`월결산 \${r.period_key} · 거래일 \${fmt(s["영업일(거래일)"])}일 · 매출 \${fmt(s["매출(VAT 포함)"])} · 입고/출고 \${s["입고 / 출고"]||"-"} · 공임 \${s["공임 비중"]||"-"} · 매입 \${fmt(s["매입"])} → 경영 판단 월별 집계에 반영\`:(s.checklist_item?\`체크리스트 \${s.checklist_item}. \${s.checklist_name}\`:"저장(항목 미식별)")}\${(r.warnings||[]).length?\`<br><span class="c-muted">\${r.warnings.join(" / ")}</span>\`:""}\${(r.errors||[]).length?\`<br><span class="c-red">\${r.errors.join(" / ")}</span>\`:""}</div>\`); }
+        catch(err){ lines.push(\`<div class="c-err">\${f.name} → \${err.message}</div>\`); } $("p-result").innerHTML=lines.join(""); }
       $("p-file").value=""; btn.disabled=false; refresh();
     }
     async function loadMonth(){
       if(name().length<2) return;
       try{ const d=await api({action:"month_status", month:$("m-period").value});
-        const items=d.items.map(i=>`<tr><td>${i.item_no}</td><td>${i.item_name}</td><td>${(i.submitted||"").startsWith("✓")?'<span class="c-ok-i">✓</span>':(i.submitted==="해당없음"?'<span class="c-muted">해당없음</span>':'<span class="c-no-i">미제출</span>')}</td><td class="c-muted">${i.note||""}</td></tr>`).join("");
+        const items=d.items.map(i=>\`<tr><td>\${i.item_no}</td><td>\${i.item_name}</td><td>\${(i.submitted||"").startsWith("✓")?'<span class="c-ok-i">✓</span>':(i.submitted==="해당없음"?'<span class="c-muted">해당없음</span>':'<span class="c-no-i">미제출</span>')}</td><td class="c-muted">\${i.note||""}</td></tr>\`).join("");
         const done=d.items.filter(i=>(i.submitted||"").startsWith("✓")).length;
-        $("m-status").innerHTML=`<div style="margin-bottom:6px;color:#111827"><b>${d.branch} · ${d.month}</b> — 제출 ${done} / 15 · 원본 파일 ${d.package_files.length}개${d.checklist_upload?` · 체크리스트 파일 ${dt(d.checklist_upload.uploaded_at)} (${ST[d.checklist_upload.status]})`:" · 체크리스트 파일 미제출"}</div><table><tr><th>No</th><th>자료</th><th>제출</th><th>파일</th></tr>${items}</table>`;
-      }catch(e){ $("m-status").innerHTML=`<span style="color:#b91c1c">${e.message}</span>`; }
+        $("m-status").innerHTML=\`<div style="margin-bottom:6px;color:#111827"><b>\${d.branch} · \${d.month}</b> — 제출 \${done} / 15 · 원본 파일 \${d.package_files.length}개\${d.checklist_upload?\` · 체크리스트 파일 \${dt(d.checklist_upload.uploaded_at)} (\${ST[d.checklist_upload.status]})\`:" · 체크리스트 파일 미제출"}</div><table><tr><th>No</th><th>자료</th><th>제출</th><th>파일</th></tr>\${items}</table>\`;
+      }catch(e){ $("m-status").innerHTML=\`<span style="color:#b91c1c">\${e.message}</span>\`; }
     }
     async function loadHistory(){
       if(name().length<2){ $("cfo-history").textContent="작성자 이름을 입력하면 표시됩니다."; return; }
       try{ const d=await api({action:"history"}); const ups=d.uploads||[];
-        const last=(code)=>{ const u=ups.find(x=>x.report_code===code); return u?`최근 제출: ${dt(u.uploaded_at)} · ${u.period_key} · <span class="c-badge b-${u.status}">${ST[u.status]}</span>${u.review_note?` · 관리자: ${u.review_note}`:""}`:"최근 제출: 없음"; };
-        $("d-last").innerHTML=last("daily"); const lw=(()=>{ const u=ups.find(x=>["wclose","ar","bank","card","weekly"].includes(x.report_code)); return u?`최근 제출: ${dt(u.uploaded_at)} · ${u.period_key} · ${LAB[u.report_code]||u.report_code} · <span class="c-badge b-${u.status}">${ST[u.status]}</span>${u.review_note?` · 관리자: ${u.review_note}`:""}`:"최근 제출: 없음"; })(); $("w-last").innerHTML=lw;
-        $("cfo-history").innerHTML = ups.length ? `<table><tr><th>일시</th><th>구분</th><th>기간</th><th>파일</th><th>상태</th><th>관리자 메모</th></tr>`+ups.map(u=>`<tr><td>${dt(u.uploaded_at)}</td><td>${LAB[u.report_code]||u.report_code}</td><td>${u.period_key}</td><td>${u.file_name}</td><td><span class="c-badge b-${u.status}">${ST[u.status]||u.status}</span></td><td>${u.review_note||u.parse_error||""}</td></tr>`).join("")+`</table>` : '<span class="c-muted">아직 업로드가 없습니다.</span>';
-      }catch(e){ $("cfo-history").innerHTML=`<span style="color:#b91c1c">${e.message}</span>`; }
+        const last=(code)=>{ const u=ups.find(x=>x.report_code===code); return u?\`최근 제출: \${dt(u.uploaded_at)} · \${u.period_key} · <span class="c-badge b-\${u.status}">\${ST[u.status]}</span>\${u.review_note?\` · 관리자: \${u.review_note}\`:""}\`:"최근 제출: 없음"; };
+        $("d-last").innerHTML=last("daily"); const lw=(()=>{ const u=ups.find(x=>["wclose","ar","bank","card","weekly"].includes(x.report_code)); return u?\`최근 제출: \${dt(u.uploaded_at)} · \${u.period_key} · \${LAB[u.report_code]||u.report_code} · <span class="c-badge b-\${u.status}">\${ST[u.status]}</span>\${u.review_note?\` · 관리자: \${u.review_note}\`:""}\`:"최근 제출: 없음"; })(); $("w-last").innerHTML=lw;
+        $("cfo-history").innerHTML = ups.length ? \`<table><tr><th>일시</th><th>구분</th><th>기간</th><th>파일</th><th>상태</th><th>관리자 메모</th></tr>\`+ups.map(u=>\`<tr><td>\${dt(u.uploaded_at)}</td><td>\${LAB[u.report_code]||u.report_code}</td><td>\${u.period_key}</td><td>\${u.file_name}</td><td><span class="c-badge b-\${u.status}">\${ST[u.status]||u.status}</span></td><td>\${u.review_note||u.parse_error||""}</td></tr>\`).join("")+\`</table>\` : '<span class="c-muted">아직 업로드가 없습니다.</span>';
+      }catch(e){ $("cfo-history").innerHTML=\`<span style="color:#b91c1c">\${e.message}</span>\`; }
     }
     function refresh(){ loadHistory(); loadMonth(); }
     init();
   })();
   
+`;
+  function readDiv() {
+    var r = document.getElementById('s9-' + NAME), v = r && r.getAttribute('data-cfg');
+    if (!v) return;
+    try { window.S9_CFG = Object.assign(window.S9_CFG || {}, JSON.parse(v)); } catch (e) {}
+  }
+  function missing() { readDiv(); var c = window.S9_CFG || {}; return NEED.filter(function (k) { return !c[k[0]]; }); }
+  function banner(miss) {
+    var w = document.createElement('div');
+    w.setAttribute('style', 'max-width:860px;margin:12px auto;padding:12px 16px;border:1px solid #fca5a5;border-radius:8px;background:#fef2f2;color:#991b1b;font-size:14px;line-height:1.5');
+    w.textContent = '이 페이지의 설정이 없어 서버에 연결할 수 없습니다 (' + miss.map(function (k) { return k[1]; }).join(', ') + '). 아임웹 코드 위젯의 설정 줄(window.S9_CFG)을 확인해 주세요.';
+    var host = root || (anchor && anchor.parentNode);
+    if (host) host.insertBefore(w, root ? root.firstChild : anchor); else document.body.insertBefore(w, document.body.firstChild);
+  }
+  var done = false, t0 = Date.now();
+  function run() {
+    if (done) return; done = true;
+    var m = missing(); if (m.length) banner(m);
+    var s = document.createElement('script'); s.setAttribute('data-s9a-code', NAME);
+    s.text = CODE + '\n//# sourceURL=' + BASE + NAME + '.code.js';
+    document.head.appendChild(s);
+  }
+  (function wait() {
+    if (done) return;
+    if (!missing().length || Date.now() - t0 > 6000) return run();
+    setTimeout(wait, 50);
+  })();
+})();

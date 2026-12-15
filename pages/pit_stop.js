@@ -1,17 +1,32 @@
 /* S9 피트스톱 연차 신청 (직원용) — jsDelivr 로더용 (원본 pit_stop.html · 옮김 2026-12-15)
-   아임웹 /pit_stop 페이지 코드 위젯에는 아래 줄만 둡니다.
+   아임웹 /pit_stop 페이지 코드 위젯에는 아래 줄만 둡니다 (첫 줄 = 화면을 그릴 자리. 키는 자리 div와 설정 줄 두 곳에 같이 넣어, 아임웹이 한쪽을 지워도 동작).
+     <div id="s9-pit_stop"></div>
      <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/pit_stop.js"></script>
    · 화면(CSS·HTML)과 동작(아래 원본 스크립트)은 원본 그대로입니다. 접근 제한은 아임웹 회원 등급으로 합니다.
    수정 후: git push → https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/pit_stop.js */
 (function () {
   'use strict';
   var NAME = "pit_stop";
+  // 그릴 자리 찾기: 아임웹은 코드 위젯 스크립트를 나중에 따로 실행하므로(document.currentScript 가 위젯 안이 아님)
+  // ① <div id="s9-이름"> 이 있으면 그 안 ② 위젯 안에 남아 있는 이 로더 <script src> 바로 앞 ③ currentScript(본문 안일 때) ④ 본문 끝
   var cs = document.currentScript;
-  var BASE = (cs && cs.src) ? cs.src.replace(/[^\/?#]*([?#].*)?$/, '') : "https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/";
+  var root = document.getElementById('s9-' + NAME);
+  var anchor = null;
+  var tags = document.querySelectorAll('script[src*="/pages/' + NAME + '.js"]');
+  for (var i = tags.length - 1; i >= 0; i--) { if (document.body && document.body.contains(tags[i])) { anchor = tags[i]; break; } }
+  if (!anchor && cs && document.body && document.body.contains(cs)) anchor = cs;
+  var srcEl = (anchor && anchor.src) ? anchor : ((cs && cs.src) ? cs : null);
+  var BASE = srcEl ? srcEl.src.replace(/[^\/?#]*([?#].*)?$/, '') : "https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/";
   window.S9A_BASE = window.S9A_BASE || BASE;
+  // 설정(키)은 <div id="s9-이름" data-cfg='{...}'> 에서 읽음 (아임웹이 스크립트 실행 순서를 바꿔도 안전) · 예전 방식 window.S9_CFG 도 지원
+  if (root && root.getAttribute('data-cfg')) {
+    try { window.S9_CFG = Object.assign(window.S9_CFG || {}, JSON.parse(root.getAttribute('data-cfg'))); }
+    catch (e) { if (window.console) console.warn('[S9] data-cfg 형식 오류', NAME); }
+  }
   function put(node) {
-    if (cs && cs.parentNode) cs.parentNode.insertBefore(node, cs);
-    else (document.getElementById('s9-' + NAME) || document.body).appendChild(node);
+    if (root) root.appendChild(node);
+    else if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(node, anchor);
+    else document.body.appendChild(node);
   }
   var LINKS = [];
   LINKS.forEach(function (href) {
@@ -347,15 +362,6 @@ table.reg tr:last-child td{border-bottom:none}
 }`;
   var st = document.createElement('style'); st.setAttribute('data-s9a', NAME);
   st.textContent = CSS.split('{{S9A_BASE}}').join(BASE); put(st);
-  var NEED = [];
-  var cfg = window.S9_CFG || {};
-  var miss = NEED.filter(function (k) { return !cfg[k[0]]; });
-  if (miss.length) {
-    var w = document.createElement('div');
-    w.setAttribute('style', 'max-width:860px;margin:12px auto;padding:12px 16px;border:1px solid #fca5a5;border-radius:8px;background:#fef2f2;color:#991b1b;font-size:14px;line-height:1.5');
-    w.textContent = '이 페이지의 설정 줄이 없어 서버에 연결할 수 없습니다 (' + miss.map(function (k) { return k[1]; }).join(', ') + '). 아임웹 코드 위젯 맨 위의 설정 줄(window.S9_CFG)을 확인해 주세요.';
-    put(w);
-  }
   var HTML = `<div class="top"><div class="wrap"><div class="top-in">
   <img class="logo" src="{{S9A_BASE}}assets/pitstop-logo.png" alt="S9 MOTORS">
   <span class="divider"></span>
@@ -462,7 +468,7 @@ table.reg tr:last-child td{border-bottom:none}
   put(tpl.content);
 })();
 
-/* ───────── 원본 스크립트 (그대로 · 키 값만 설정 줄에서 읽도록 바꿈) ───────── */
+/* ───────── 원본 스크립트 (그대로) ───────── */
 /* PIT STOP — 접속 설정 */
 window.PITSTOP = {
   url:   "https://sdzcpjogqvhqkrbvzoxx.supabase.co",

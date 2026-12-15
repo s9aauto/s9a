@@ -22,15 +22,15 @@
 새 운영 페이지는 `pages/<이름>.js` 로 추가하고 위 표에 한 줄 적습니다.
 
 ## 키·비밀번호는 저장소에 넣지 않습니다
-관리자 키·페이지 키·비밀번호는 **아임웹 코드 위젯의 설정 줄**에만 둡니다. 각 페이지 JS는 `window.S9_CFG` 에서 값을 읽고,
-설정 줄이 없으면 화면 위에 빨간 안내를 띄웁니다. Supabase 주소와 공개용 키(`sb_publishable_…`, anon)는 원래 브라우저에 공개되는 값이라 저장소에 둡니다.
+관리자 키·페이지 키·비밀번호는 **아임웹 코드 위젯**에만 둡니다(자리 div의 `data-cfg`와 설정 줄 `window.S9_CFG` 두 곳). 각 페이지 JS는 둘 다 읽고, 설정이 늦게 실행돼도 최대 6초 기다린 뒤 원본 스크립트를 실행합니다. 끝내 없으면 화면 위에 빨간 안내를 띄웁니다. Supabase 주소와 공개용 키(`sb_publishable_…`, anon)는 원래 브라우저에 공개되는 값이라 저장소에 둡니다.
 
 ```html
-<script>window.S9_CFG=Object.assign(window.S9_CFG||{},{cfoAdminKey:"(값)"});</script>
+<div id="s9-cfo_admin" data-cfg='{"cfoAdminKey":"(값)"}'></div>
+<script>window.S9_CFG=Object.assign(window.S9_CFG||{},{"cfoAdminKey":"(값)"});</script>
 <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/cfo_admin.js"></script>
 ```
-- 설정 줄 → 로더 줄 순서로 둡니다. 로더는 자기 자리(코드 위젯 안)에 화면을 그립니다.
-- 키를 바꿀 때는 서버(Supabase 함수·DB)와 아임웹 설정 줄만 바꾸면 되고 저장소는 그대로입니다.
+- 첫 줄(자리 div)이 꼭 있어야 합니다. 화면이 그 안에 그려지므로 사이트 하단 정보(상호·주소) 위로 올라오지 않습니다. 키가 없는 페이지도 `<div id="s9-이름"></div>`를 둡니다.
+- 키를 바꿀 때는 서버(Supabase 함수·DB)와 아임웹 위젯의 두 곳만 바꾸면 되고 저장소는 그대로입니다.
 
 ## 운영 페이지 JS 구조
 각 `pages/<이름>.js` 는 원본 아임웹 코드를 그대로 담고 있습니다.
