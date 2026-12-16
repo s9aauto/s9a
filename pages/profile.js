@@ -35,7 +35,7 @@
   });
 
   /* 연락처 저장(vCard)에 들어가는 내용 */
-  var VCARD = "BEGIN:VCARD\r\nVERSION:3.0\r\nN;CHARSET=UTF-8:배;선구;;;\r\nFN;CHARSET=UTF-8:배선구\r\nORG;CHARSET=UTF-8:S9커뮤니케이션즈\r\nTITLE;CHARSET=UTF-8:대표 (S9모터스 · S9정비연구소)\r\nTEL;TYPE=CELL:+82-10-4146-6461\r\nEMAIL;TYPE=INTERNET:bae6461@naver.com\r\nADR;TYPE=WORK;CHARSET=UTF-8:;;두길로 10 S9모터스;광명시;경기도;;대한민국\r\nURL:https://s9a.co.kr\r\nNOTE;CHARSET=UTF-8:보증이 끝난 수입차 수리와 관리\\, 정비 기술 교육 (BNI)\r\nEND:VCARD\r\n";
+  var VCARD = "BEGIN:VCARD\r\nVERSION:3.0\r\nN;CHARSET=UTF-8:배;선구;;;\r\nFN;CHARSET=UTF-8:배선구\r\nORG;CHARSET=UTF-8:S9커뮤니케이션즈\r\nTITLE;CHARSET=UTF-8:대표 (S9모터스 · S9정비연구소)\r\nTEL;TYPE=CELL:+82-10-4146-6461\r\nEMAIL;TYPE=INTERNET:bae6461@naver.com\r\nADR;TYPE=WORK;CHARSET=UTF-8:;;두길로 10 S9모터스;광명시;경기도;;대한민국\r\nURL:https://s9a.co.kr\r\nURL:http://s9motors.co.kr\r\nNOTE;CHARSET=UTF-8:보증이 끝난 수입차 수리와 관리\\, 정비 기술 교육 (BNI)\r\nEND:VCARD\r\n";
 
   /* ── 1. 모양 ─────────────────────────────────────────────── */
   var CSS = `/* ── 바깥 페이지(아임웹 등)의 스타일이 섞이지 않게 끊는다 ───────── */
@@ -390,6 +390,11 @@
   #s9bni .s9bni-qual-gem svg{ width:44px; }
 }
 
+/* ── 서비스 줄과 연락처의 사이트 주소 ───────── */
+#s9bni .s9bni-rows dd a{ display:inline-block; margin-top:4px; padding:2px 0; font-weight:700; color:var(--green); text-underline-offset:4px; }
+#s9bni .s9bni-rows dd a:hover{ color:var(--green-d); }
+#s9bni .s9bni-contact dd small{ display:block; font-size:calc(.875 * var(--r)); font-weight:400; line-height:1.5; color:#D6E5DD; }
+
 /* ── 증서 보기 창 (화면 폭 기준: 창은 위젯이 아니라 화면 위에 뜬다) ───────── */
 #s9bni .s9bni-viewer{ width:min(1000px, calc(100vw - 32px)); max-width:none; height:auto; max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); margin:auto; padding:0; border:0; border-radius:4px; background:#fff; color:var(--ink); overflow:hidden; }
 #s9bni .s9bni-viewer[open]{ display:flex; flex-direction:column; }
@@ -541,6 +546,7 @@
   #s9bni .s9bni-qual{ margin-top:8pt; padding:14pt 14pt 12pt; break-inside:avoid; }
   #s9bni .s9bni-qual-data{ margin-top:10pt; padding-top:8pt; }
   #s9bni .s9bni-qual > p{ margin-top:8pt; }
+  #s9bni .s9bni-contact dd small{ color:var(--ink2); }
 }
 `;
 
@@ -698,6 +704,7 @@
             <dl>
               <div><dt>특허번호</dt><dd>제10-2116433호</dd></div>
               <div><dt>발명의 명칭</dt><dd>차량 정비 예약 시스템 및 방법</dd></div>
+              <div><dt>적용 서비스</dt><dd>S9 Working Manager (s9wm.com)</dd></div>
               <div><dt>출원일</dt><dd>2018년 9월 17일</dd></div>
               <div><dt>등록일</dt><dd>2020년 5월 22일</dd></div>
               <div><dt>특허권자</dt><dd>배선구</dd></div>
@@ -798,15 +805,19 @@
       <dl class="s9bni-rows">
         <div>
           <dt>S9모터스<span>수입차 진단과 수리</span></dt>
-          <dd>유럽 수입차와 전기차, 클래식카의 고장 원인을 찾고 수리합니다. 필요한 부품은 해외 조달까지 함께 검토합니다.</dd>
+          <dd>유럽 수입차와 전기차, 클래식카의 고장 원인을 찾고 수리합니다. 필요한 부품은 해외 조달까지 함께 검토합니다.<br><a href="http://s9motors.co.kr" target="_blank" rel="noopener">s9motors.co.kr</a></dd>
         </div>
         <div>
           <dt>S9정비연구소<span>정비 기술 교육</span></dt>
-          <dd>전용 진단기 활용부터 실제 고장 사례까지, 정비사가 현장에서 바로 쓸 수 있는 기술을 가르칩니다.</dd>
+          <dd>전용 진단기 활용부터 실제 고장 사례까지, 정비사가 현장에서 바로 쓸 수 있는 기술을 가르칩니다.<br><a href="https://s9a.co.kr" target="_blank" rel="noopener">s9a.co.kr</a></dd>
+        </div>
+        <div>
+          <dt>S9 Working Manager<span>정비소 예약·작업 관리</span></dt>
+          <dd>정비소를 운영하며 직접 만든 예약·작업 관리 시스템입니다. 전화가 오면 고객 정보를 보여 주고, 예약과 작업 내역을 PC와 휴대폰에서 관리합니다. 특허 제10-2116433호로 등록된 시스템입니다.<br><a href="http://s9wm.com" target="_blank" rel="noopener">s9wm.com</a></dd>
         </div>
         <div>
           <dt>장비·프로그램 개발<span>현장의 필요를 직접</span></dt>
-          <dd>정비하며 필요했던 장비와 고객 관리·예약 프로그램을 직접 만들었습니다. 그 과정에서 특허 세 건을 등록했습니다.</dd>
+          <dd>정비하며 필요했던 장비와 프로그램을 직접 만들었습니다. 그 과정에서 특허 세 건을 등록했습니다.</dd>
         </div>
       </dl>
 
@@ -982,7 +993,9 @@
           <div><dt>전화</dt><dd><a class="s9bni-num" href="tel:+821041466461">010-4146-6461</a></dd></div>
           <div><dt>이메일</dt><dd><a href="mailto:bae6461@naver.com">bae6461@naver.com</a></dd></div>
           <div><dt>찾아오시는 곳</dt><dd>경기도 광명시 두길로 10 S9모터스<br><a href="https://map.naver.com/p/search/S9%EB%AA%A8%ED%84%B0%EC%8A%A4%20%EA%B4%91%EB%AA%85" target="_blank" rel="noopener">네이버 지도에서 보기</a></dd></div>
+          <div><dt>S9모터스 홈페이지</dt><dd><a href="http://s9motors.co.kr" target="_blank" rel="noopener">s9motors.co.kr</a></dd></div>
           <div><dt>S9정비연구소</dt><dd><a href="https://s9a.co.kr" target="_blank" rel="noopener">s9a.co.kr</a></dd></div>
+          <div><dt>S9 Working Manager</dt><dd><a href="http://s9wm.com" target="_blank" rel="noopener">s9wm.com</a><small>정비소 예약·작업 관리 시스템</small></dd></div>
           <div><dt>유튜브</dt><dd><a href="https://www.youtube.com/@s9motors" target="_blank" rel="noopener">S9MOTORS 에스나인모터스</a><br><a href="https://www.youtube.com/@s9lab_s9a" target="_blank" rel="noopener">S9 정비나침반</a></dd></div>
         </dl>
         <div class="s9bni-cta">
