@@ -9,7 +9,7 @@
 | 파일 | 아임웹 페이지 | 내용 | 설정 줄(키) |
 |---|---|---|---|
 | `pages/branch.js` · `branch.css` | 지점 전용 페이지 | 근태 · 가격표 · 운영 · 경영 보고 링크 모음 | 없음 |
-| `pages/profile.js` | `/121` | 배선구 대표 소개 페이지 (BNI 원투원 프로필 · 인사말 · 특허·인증) | 없음 |
+| `pages/profile.js` · `profile.app.js` | `/121` | 배선구 대표 소개 페이지 (BNI 원투원 프로필 · 인사말 · 특허·인증) | 없음 |
 | `pages/cfo.js` | `/s9_cfo` | CFO 보고 업로드 (지점 담당자용) | `cfoUploadKey` |
 | `pages/cfo_daily.js` | `/s9_cfo_daily` | 일일결산 입력 (지점 직원용) | `cfoUploadKey` |
 | `pages/cfo_admin.js` | `/s9_cfo_admin` | CFO 관리자 (대표용) | `cfoAdminKey` |
@@ -52,13 +52,15 @@
 <div id="s9-profile"></div>
 <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/profile.js"></script>
 ```
-- 스타일·화면·동작이 `profile.js` 한 파일에 차례로 들어 있습니다(`CSS` → `MARKUP` → 동작). 글은 `MARKUP`, 복사 버튼에 들어가는 글은 `TEXT` 를 고칩니다
+- `profile.js` 는 작은 로더이고, 스타일·화면·동작은 `profile.app.js` 한 파일에 차례로 들어 있습니다(`CSS` → `MARKUP` → 동작). 글은 `MARKUP`, 복사 버튼에 들어가는 글은 `TEXT` 를 고칩니다
+- 로더를 따로 둔 이유: jsDelivr 는 `@main` 파일을 방문자 브라우저에 7일 동안 저장하게 합니다(`max-age=604800`). 로더가 `profile.app.js` 를 10분마다 바뀌는 주소(`?t=`)로 부르므로, 고친 내용이 이미 다녀간 사람에게도 10분 안에 보입니다. `profile.js` 자체는 고치지 않습니다
 - 클래스와 id 는 모두 `s9bni-` 로 시작하고 스타일은 `#s9bni` 안에서만 적용됩니다(아임웹 스타일과 섞이지 않음). 폭은 화면이 아니라 위젯이 놓인 칸의 폭을 따릅니다
-- 사진·증서 이미지는 `pages/assets/profile-*` 입니다. 같은 이름으로 바꿔 올리면 교체됩니다
+- 사진·증서 이미지는 `pages/assets/profile-*` 입니다. 같은 이름으로 바꿔 올릴 때는 `MARKUP` 의 그 주소 끝에 `?v=2` 처럼 숫자를 붙입니다(브라우저 7일 저장 때문)
   - 특허증 이미지는 생년월일을 가린 것입니다. 가리지 않은 원본은 올리지 않습니다
   - 특허청 전자등록증(PDF)을 받으면 `profile-patent-(번호).webp` 와 `-thumb.jpg` 를 그것으로 바꿉니다
 - 특허의 권리 상태(등록 유지 · 소멸)는 KIPRIS 조회 결과를 적은 것입니다(2026-12-16 확인). 바뀌면 `MARKUP` 의 해당 줄과 확인 날짜를 고칩니다
-- 퍼지: `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/profile.js` (이미지를 바꿨으면 그 파일 주소도)
+- `s9motors.co.kr` 과 `s9wm.com` 은 https 인증서가 없어 `http://` 주소로 연결했습니다. 인증서를 달면 `https://` 로 바꿉니다
+- 반영: push 하고 **5분쯤 뒤** `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/profile.app.js` 를 엽니다. push 직후에 열면 jsDelivr 가 예전 내용을 다시 저장합니다(2026-12-16 확인)
 
 ## 수정 → 반영 순서
 1. `pages/` 파일 수정 → `git commit` → `git push`
