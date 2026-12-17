@@ -18,6 +18,8 @@
 | `pages/worklog_admin.js` | `/worklog_admin` | 작업시간 변경요청 승인 (관리자) | `laborAdminKey` |
 | `pages/pit_stop.js` | `/pit_stop` | 피트스톱 연차 신청 (직원용) | 없음 |
 | `pages/pit_stop_admin.js` | `/pit_stop_admin` | 피트스톱 연차 관리자 | `pitstopAdminPw` |
+| `pages/diag/powertrain.js` · `chassis.js` · `body.js` · `electrical.js` | 증상·고장코드 4분야 다이어그램 | 파워트레인·섀시·차체·전기 진단 다이어그램 (원본 OneDrive 008 디자인, 07-03~08-30판) | 없음 |
+| `pages/diag/back_<분야>.js` | 각 분야 게시판 상단 | 다이어그램으로 돌아가기 버튼 | 없음 |
 | `pages/assets/` | | 피트스톱 로고·아이콘·글꼴 (원본의 base64 그림을 파일로 뺌) · 소개 페이지 사진과 증서 이미지(`profile-*`) | |
 
 새 운영 페이지는 `pages/<이름>.js` 로 추가하고 위 표에 한 줄 적습니다.
@@ -69,3 +71,13 @@
    - `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/branch.css`
    - (다른 페이지도 같은 형식: `…/pages/cfo_admin.js` 등)
 3. 되돌리기: GitHub 에서 이전 커밋으로 revert 후 다시 퍼지
+
+## 증상·고장코드 다이어그램 — 아임웹 코드 위젯 2줄
+```html
+<div id="s9-diag-powertrain"></div>
+<script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/diag/powertrain.js"></script>
+```
+- 분야: powertrain · chassis · body · electrical (자리 id 도 `s9-diag-<분야>`)
+- 돌아가기 버튼: `<div id="s9-diag-back-<분야>"></div>` + `pages/diag/back_<분야>.js`
+- 만드는 법: 원본 HTML 을 고친 뒤 `python3 tools/wrap_widget.py <원본.html> pages/diag/<분야>.js s9-diag-<분야> "설명"` → push → 퍼지
+- 파워트레인의 변속기 3개(오일 누유·레버 오작동·변속 이상)와 하이브리드·EV 3개 항목은 원본에서 링크가 비어 있음(`#`)
