@@ -81,3 +81,10 @@
 - 돌아가기 버튼: `<div id="s9-diag-back-<분야>"></div>` + `pages/diag/back_<분야>.js`
 - 만드는 법: 원본 HTML 을 고친 뒤 `python3 tools/wrap_widget.py <원본.html> pages/diag/<분야>.js s9-diag-<분야> "설명"` → push → 퍼지
 - 파워트레인의 변속기 3개(오일 누유·레버 오작동·변속 이상)와 하이브리드·EV 3개 항목은 원본에서 링크가 비어 있음(`#`)
+
+
+## XIO 전용 진단기 온라인 과정 (pages/xio, 2026-12-17)
+- 벤츠·BMW·VAG 과정의 **화면만** 있습니다. 강의 영상 번호·문제·정답·해설은 이 저장소에 없습니다.
+- 회원 전용 아임웹 페이지의 코드 위젯이 `data-token` 을 Supabase 함수 `xio-course` 에 보내면, 확인된 경우에만 자료를 받아 화면(iframe) 안에 넣습니다.
+- 원본 HTML을 고친 뒤 `python3 tools/build_xio.py <benz|bmw|vag> <원본.html> <자료.json>` 로 다시 만들고 push → `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/xio/<브랜드>.js`
+- 자료.json 은 절대 이 저장소에 넣지 마세요.
