@@ -139,3 +139,11 @@
 - `laborAdminKey` 는 작업시간 승인 페이지(`worklog_admin`)와 같은 값(manual-submit 의 ADMIN_KEY), `memberToken` 은 작성 페이지(`work_manual`)와 같은 값입니다
 - `data-write-url` 은 위쪽 "✎ 작성 페이지" 링크 주소입니다(비우면 링크 숨김)
 - 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/manual_admin.app.js` 를 엽니다
+
+## 메인 · 자동차 제원, 정보 (pages/main/brands.js, 2026-12-19)
+```html
+<div id="s9m1-root"></div>
+<script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/main/brands.js"></script>
+```
+- 원본 아임웹 코드 위젯을 그대로 옮긴 것입니다(바꾼 내용 없음). 원본은 `src/main/brands.html`
+- 고칠 땐 `src/main/brands.html` 을 고친 뒤 `python3 tools/wrap_widget.py src/main/brands.html pages/main/brands.js s9m1-root "메인 · 자동차 제원"` → push → 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/main/brands.js`

@@ -1,0 +1,140 @@
+<!-- ================================================================
+  [섹션 1] 자동차 제원, 정보 (상담 및 견적) — 단독 임베드용
+  * 이 코드 하나만 아임웹 코드 위젯에 붙여넣으면 됩니다.
+  * 브랜드 로고 이미지(imweb CDN) 적용 완료.
+================================================================ -->
+<style>
+  /* ---------- G마켓 산스 웹폰트 ---------- */
+  @font-face{
+    font-family:'GmarketSans';font-weight:300;font-style:normal;
+    src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansLight.woff') format('woff');
+    font-display:swap;
+  }
+  @font-face{
+    font-family:'GmarketSans';font-weight:500;font-style:normal;
+    src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff');
+    font-display:swap;
+  }
+  @font-face{
+    font-family:'GmarketSans';font-weight:700;font-style:normal;
+    src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');
+    font-display:swap;
+  }
+
+  .s9m1{
+    --g:#0F3D2E;--gold:#C6A15B;--ink:#1B211C;
+    --mute:#8A8F86;--line:#E8E6DE;--bg:#FFFFFF;
+    /* 기본 폰트: G마켓 산스 Medium */
+    font-family:'GmarketSans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-weight:500;
+    color:var(--ink);max-width:1160px;margin:0 auto;
+    padding:56px 20px;-webkit-font-smoothing:antialiased;
+  }
+  .s9m1 *,.s9m1 *::before,.s9m1 *::after{box-sizing:border-box;}
+  .s9m1 a{text-decoration:none;color:inherit;}
+
+  .s9m1-eyebrow{
+    font-size:11.5px;font-weight:500;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--gold);margin:0 0 8px;
+  }
+  /* 제목: G마켓 산스 Bold */
+  .s9m1-h2{
+    margin:0 0 30px;font-size:clamp(22px,3.2vw,30px);
+    font-weight:700;letter-spacing:-.02em;color:var(--g);
+  }
+
+  .s9m1-brands{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .s9m1-brand{
+    position:relative;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:14px;
+    padding:26px 12px 20px;
+    background:var(--bg);border:1px solid var(--line);border-radius:14px;
+    transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+  }
+  .s9m1-brand:hover{
+    transform:translateY(-3px);border-color:var(--gold);
+    box-shadow:0 8px 22px rgba(27,33,28,.07);
+  }
+  /* 로고·글씨를 버튼 크기에 비례해서 확대 (버튼 폭 기준 %) */
+  .s9m1-brand img{
+    width:42%;height:auto;max-height:84px;object-fit:contain;
+  }
+  .s9m1-brand span{font-size:clamp(15px,1.6vw,18px);font-weight:500;}
+  .s9m1-new{
+    position:absolute;top:12px;right:12px;
+    font-size:10px;font-weight:700;letter-spacing:.08em;
+    color:#fff;background:var(--g);padding:3px 8px;border-radius:999px;
+  }
+  /* 하단 안내문: G마켓 산스 Light */
+  .s9m1-note{
+    margin:22px 0 0;text-align:center;
+    font-size:13px;font-weight:300;color:var(--mute);
+  }
+
+  @media (max-width:900px){.s9m1-brands{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:420px){
+    .s9m1{padding:44px 16px;}
+    .s9m1-brand img{width:38%;max-height:64px;}
+    .s9m1-brand span{font-size:15px;}
+  }
+  @media (prefers-reduced-motion:reduce){.s9m1-brand{transition:none !important;}}
+</style>
+
+<div class="s9m1">
+  <p class="s9m1-eyebrow">Car Specifications and Information</p>
+  <h2 class="s9m1-h2">자동차 제원, 정보 (상담 및 견적)</h2>
+
+  <div class="s9m1-brands">
+
+    <a class="s9m1-brand" href="https://s9a.co.kr/bmw_Select">
+      <span class="s9m1-new">NEW</span>
+      <img src="https://cdn.imweb.me/upload/S2021110253d18bba1286f/a3a7ddeef3d2f.png" alt="BMW">
+      <span>BMW</span>
+    </a>
+
+    <a class="s9m1-brand" href="https://s9a.co.kr/benz_select">
+      <span class="s9m1-new">NEW</span>
+      <img src="https://cdn.imweb.me/upload/S2021110253d18bba1286f/7903c19059ad4.png" alt="Mercedes-Benz">
+      <span>벤츠</span>
+    </a>
+
+    <a class="s9m1-brand" href="https://s9a.co.kr/audi_select">
+      <span class="s9m1-new">NEW</span>
+      <img src="https://cdn.imweb.me/upload/S2021110253d18bba1286f/5d202776a4942.png" alt="Audi">
+      <span>아우디</span>
+    </a>
+
+    <a class="s9m1-brand" href="https://s9a.co.kr/vw_select">
+      <span class="s9m1-new">NEW</span>
+      <img src="https://cdn.imweb.me/upload/S2021110253d18bba1286f/c7e05ee4c1226.png" alt="Volkswagen">
+      <span>폭스바겐</span>
+    </a>
+
+    <a class="s9m1-brand" href="https://s9a.co.kr/landrover_select">
+      <span class="s9m1-new">NEW</span>
+      <img src="https://cdn.imweb.me/upload/S2021110253d18bba1286f/7ec0b45d47707.png" alt="Land Rover">
+      <span>랜드로버</span>
+    </a>
+
+    <a class="s9m1-brand" href="https://s9a.co.kr/JAGUARMAP">
+      <img src="https://cdn.imweb.me/upload/S2021110253d18bba1286f/2ae8e015c075c.png" alt="Jaguar">
+      <span>제규어</span>
+    </a>
+
+    <a class="s9m1-brand" href="https://s9a.co.kr/porsche_select">
+      <span class="s9m1-new">NEW</span>
+      <img src="https://cdn.imweb.me/upload/S2021110253d18bba1286f/bc96313dfed9e.png" alt="Porsche">
+      <span>포르쉐</span>
+    </a>
+
+    <a class="s9m1-brand" href="https://s9a.co.kr/mini_select">
+      <span class="s9m1-new">NEW</span>
+      <img src="https://cdn.imweb.me/upload/S2021110253d18bba1286f/3a1528e256d1e.png" alt="MINI">
+      <span>미니</span>
+    </a>
+
+  </div>
+
+  <p class="s9m1-note">적용 차종은 지속적으로 업데이트 될 예정입니다.
+  찾으시는 차종이 없는 경우 고객센터로 문의주세요.</p>
+</div>
