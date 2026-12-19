@@ -1,0 +1,642 @@
+<section id="s9-course-landing">
+  <style>
+    #s9-course-landing,
+    #s9-course-landing * {
+      box-sizing: border-box;
+    }
+
+    #s9-course-landing {
+      width: 100%;
+      background: #ffffff;
+      color: #111827;
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+
+    #s9-course-landing a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    #s9-course-landing .s9-container {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    #s9-course-landing .s9-hero {
+      position: relative;
+      padding: 110px 0 100px;
+      background:
+        radial-gradient(circle at top right, rgba(16, 185, 129, 0.18), transparent 34%),
+        radial-gradient(circle at bottom left, rgba(37, 99, 235, 0.10), transparent 34%),
+        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    #s9-course-landing .s9-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(5, 150, 105, 0.28);
+      background: rgba(16, 185, 129, 0.08);
+      color: #047857;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    #s9-course-landing .s9-hero h1 {
+      max-width: 900px;
+      margin: 28px 0 0;
+      color: #0f172a;
+      font-size: clamp(40px, 6vw, 76px);
+      line-height: 1.05;
+      letter-spacing: -0.06em;
+      font-weight: 950;
+    }
+
+    #s9-course-landing .s9-hero h1 span {
+      color: #059669;
+    }
+
+    #s9-course-landing .s9-hero p {
+      max-width: 780px;
+      margin: 26px 0 0;
+      color: #475569;
+      font-size: 20px;
+      line-height: 1.8;
+      letter-spacing: -0.025em;
+    }
+
+    #s9-course-landing .s9-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 38px;
+    }
+
+    #s9-course-landing .s9-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 56px;
+      padding: 0 26px;
+      border-radius: 18px;
+      font-size: 16px;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      transition: 0.2s ease;
+    }
+
+    #s9-course-landing .s9-btn-primary {
+      background: #059669;
+      color: #ffffff;
+      box-shadow: 0 14px 34px rgba(5, 150, 105, 0.22);
+    }
+
+    #s9-course-landing .s9-btn-primary:hover {
+      transform: translateY(-2px);
+      background: #047857;
+    }
+
+    #s9-course-landing .s9-btn-outline {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    #s9-course-landing .s9-btn-outline:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    #s9-course-landing .s9-section {
+      padding: 76px 0;
+      background: #ffffff;
+    }
+
+    #s9-course-landing .s9-system-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    #s9-course-landing .s9-system-card {
+      min-height: 170px;
+      padding: 26px;
+      border: 1px solid #e2e8f0;
+      border-radius: 28px;
+      background: #ffffff;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.07);
+    }
+
+    #s9-course-landing .s9-system-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 18px;
+      border-radius: 16px;
+      background: rgba(16, 185, 129, 0.10);
+      color: #047857;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    #s9-course-landing .s9-system-card h3 {
+      margin: 0;
+      color: #0f172a;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
+    #s9-course-landing .s9-system-card p {
+      margin: 10px 0 0;
+      color: #64748b;
+      font-size: 15px;
+      line-height: 1.65;
+      letter-spacing: -0.025em;
+    }
+
+    #s9-course-landing .s9-heading {
+      max-width: 780px;
+      margin-bottom: 48px;
+    }
+
+    #s9-course-landing .s9-small-label {
+      display: inline-flex;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 850;
+      letter-spacing: -0.025em;
+    }
+
+    #s9-course-landing .s9-heading h2,
+    #s9-course-landing .s9-target h2,
+    #s9-course-landing .s9-flow-title h2,
+    #s9-course-landing .s9-cta h2 {
+      margin: 18px 0 0;
+      color: #0f172a;
+      font-size: clamp(32px, 4vw, 52px);
+      line-height: 1.15;
+      letter-spacing: -0.055em;
+      font-weight: 950;
+    }
+
+    #s9-course-landing .s9-heading p,
+    #s9-course-landing .s9-target p,
+    #s9-course-landing .s9-flow-title p,
+    #s9-course-landing .s9-flow-card p,
+    #s9-course-landing .s9-course-desc,
+    #s9-course-landing .s9-cta p {
+      color: #64748b;
+      line-height: 1.78;
+      letter-spacing: -0.025em;
+    }
+
+    #s9-course-landing .s9-course-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    #s9-course-landing .s9-course-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 610px;
+      padding: 30px;
+      border: 1px solid #e2e8f0;
+      border-radius: 32px;
+      background: #ffffff;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+      transition: 0.2s ease;
+    }
+
+    #s9-course-landing .s9-course-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(5, 150, 105, 0.42);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.12);
+    }
+
+    #s9-course-landing .s9-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    #s9-course-landing .s9-course-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 58px;
+      height: 58px;
+      border-radius: 20px;
+      background: rgba(16, 185, 129, 0.10);
+      color: #047857;
+      font-size: 15px;
+      font-weight: 950;
+      letter-spacing: -0.035em;
+    }
+
+    #s9-course-landing .s9-course-number {
+      color: rgba(15, 23, 42, 0.08);
+      font-size: 50px;
+      line-height: 1;
+      font-weight: 950;
+    }
+
+    #s9-course-landing .s9-course-subtitle {
+      margin: 0 0 8px;
+      color: #059669;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+    }
+
+    #s9-course-landing .s9-course-card h3 {
+      margin: 0;
+      color: #0f172a;
+      font-size: 26px;
+      line-height: 1.25;
+      letter-spacing: -0.05em;
+      font-weight: 950;
+    }
+
+    #s9-course-landing .s9-course-desc {
+      margin: 18px 0 0;
+      font-size: 16px;
+    }
+
+    #s9-course-landing .s9-highlight {
+      margin-top: 22px;
+      padding: 16px;
+      border: 1px solid rgba(5, 150, 105, 0.18);
+      border-radius: 18px;
+      background: rgba(16, 185, 129, 0.08);
+      color: #047857;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.55;
+      letter-spacing: -0.025em;
+    }
+
+    #s9-course-landing .s9-list {
+      margin: 24px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    #s9-course-landing .s9-list li {
+      position: relative;
+      margin-top: 12px;
+      padding-left: 24px;
+      color: #334155;
+      font-size: 15px;
+      line-height: 1.6;
+      letter-spacing: -0.025em;
+    }
+
+    #s9-course-landing .s9-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: #059669;
+      font-weight: 950;
+    }
+
+    #s9-course-landing .s9-card-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      margin-top: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      transition: 0.2s ease;
+    }
+
+    #s9-course-landing .s9-card-link:hover {
+      border-color: #059669;
+      background: rgba(16, 185, 129, 0.08);
+      color: #047857;
+    }
+
+    #s9-course-landing .s9-target {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 42px;
+      align-items: center;
+      padding: 48px;
+      border: 1px solid #e2e8f0;
+      border-radius: 34px;
+      background: #f8fafc;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.06);
+    }
+
+    #s9-course-landing .s9-target-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    #s9-course-landing .s9-target-card {
+      padding: 22px;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      background: #ffffff;
+      color: #334155;
+      font-size: 15px;
+      line-height: 1.6;
+      letter-spacing: -0.025em;
+    }
+
+    #s9-course-landing .s9-target-card strong {
+      color: #059669;
+    }
+
+    #s9-course-landing .s9-flow {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 44px;
+      align-items: start;
+    }
+
+    #s9-course-landing .s9-flow-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    #s9-course-landing .s9-flow-card {
+      padding: 26px;
+      border: 1px solid #e2e8f0;
+      border-radius: 28px;
+      background: #ffffff;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.07);
+    }
+
+    #s9-course-landing .s9-flow-card strong {
+      color: #059669;
+      font-size: 14px;
+      font-weight: 950;
+      letter-spacing: -0.025em;
+    }
+
+    #s9-course-landing .s9-flow-card h3 {
+      margin: 10px 0 0;
+      color: #0f172a;
+      font-size: 21px;
+      font-weight: 950;
+      letter-spacing: -0.04em;
+    }
+
+    #s9-course-landing .s9-flow-card p {
+      margin: 10px 0 0;
+      font-size: 15px;
+    }
+
+    #s9-course-landing .s9-cta {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 32px;
+      align-items: center;
+      padding: 50px;
+      border-radius: 34px;
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+      color: #064e3b;
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.12);
+    }
+
+    #s9-course-landing .s9-cta h2 {
+      color: #064e3b;
+    }
+
+    #s9-course-landing .s9-cta p {
+      max-width: 720px;
+      margin: 16px 0 0;
+      color: #065f46;
+      font-size: 18px;
+    }
+
+    #s9-course-landing .s9-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 58px;
+      padding: 0 30px;
+      border-radius: 18px;
+      background: #064e3b;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      transition: 0.2s ease;
+    }
+
+    #s9-course-landing .s9-cta-btn:hover {
+      background: #022c22;
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 1024px) {
+      #s9-course-landing .s9-system-grid,
+      #s9-course-landing .s9-course-grid,
+      #s9-course-landing .s9-target,
+      #s9-course-landing .s9-flow,
+      #s9-course-landing .s9-cta {
+        grid-template-columns: 1fr;
+      }
+
+      #s9-course-landing .s9-course-card {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 768px) {
+      #s9-course-landing .s9-container {
+        width: min(100% - 28px, 1180px);
+      }
+
+      #s9-course-landing .s9-hero {
+        padding: 76px 0 72px;
+      }
+
+      #s9-course-landing .s9-hero p {
+        font-size: 17px;
+      }
+
+      #s9-course-landing .s9-section {
+        padding: 54px 0;
+      }
+
+      #s9-course-landing .s9-target,
+      #s9-course-landing .s9-cta {
+        padding: 30px;
+      }
+
+      #s9-course-landing .s9-target-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #s9-course-landing .s9-buttons {
+        flex-direction: column;
+      }
+
+      #s9-course-landing .s9-btn,
+      #s9-course-landing .s9-cta-btn {
+        width: 100%;
+      }
+    }
+  </style>
+
+  <div class="s9-hero">
+    <div class="s9-container">
+      <div class="s9-label">에스나인 자동차 정비 전문가 과정</div>
+      <h1>수입차 진단을 <span>작업 결과</span>로 연결하는 교육</h1>
+      <p>
+        전용진단기 활용, 브랜드별 고장 패턴, 시스템 구조와 원리를 한 흐름으로 연결해
+        점검-견적-작업까지 판단할 수 있는 정비 전문가 과정을 제공합니다.
+      </p>
+      <div class="s9-buttons">
+        <a href="https://s9a.co.kr/academia_q" class="s9-btn s9-btn-primary">교육 상담 문의하기</a>
+        <a href="#s9-curriculum" class="s9-btn s9-btn-outline">커리큘럼 확인하기</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="s9-section" id="s9-curriculum">
+    <div class="s9-container">
+      <div class="s9-heading">
+        <div class="s9-small-label">3가지 핵심 교육 목차</div>
+        <h2>교육 과정 구성</h2>
+        <p>
+          입문형 시스템 이해부터 브랜드별 마스터 과정, 그리고 전용진단기 자격증 과정까지 단계적으로 설계했습니다.
+        </p>
+      </div>
+
+      <div class="s9-course-grid">
+        <div class="s9-course-card">
+          <div class="s9-card-top">
+            <div class="s9-course-mark">XIO</div>
+            <div class="s9-course-number">01</div>
+          </div>
+          <p class="s9-course-subtitle">XENTRY · ISTA · ODIS</p>
+          <h3>XIO 전용진단기 활용 자격증</h3>
+          <p class="s9-course-desc">
+           전용진단기를 활용해 차량의 진단, 견적, 작업 까지 연결 합니다.
+          </p>
+          <div class="s9-highlight">진단기 사용법을 넘어 실전형 전문가 과정</div>
+          <ul class="s9-list">
+            <li>XENTRY 벤츠 진단 흐름 이해</li>
+            <li>ISTA BMW 고장 진단 및 정비정보 활용</li>
+            <li>ODIS AUDI·VW  진단기 활용 및 메뉴얼</li>
+            <li>고장코드 진단 → 테스트 플랜 → 견적 및 작업</li>
+          </ul>
+          <a href="https://s9a.co.kr/XIO_lab" class="s9-card-link">자세히 보기</a>
+        </div>
+
+        <div class="s9-course-card">
+          <div class="s9-card-top">
+            <div class="s9-course-mark">MASTER</div>
+            <div class="s9-course-number">02</div>
+          </div>
+          <p class="s9-course-subtitle">BMW · BENZ · AUDI · VW</p>
+          <h3>수입차 마스터 과정</h3>
+          <p class="s9-course-desc">
+            파워트레인, 섀시, 차체, 전기 시스템을 영역별로 나누고 고장코드와 실제 증상 중심으로 학습합니다.
+          </p>
+          <div class="s9-highlight">브랜드별 고장 패턴을 시스템별로 정리</div>
+          <ul class="s9-list">
+            <li>파워트레인 시스템 고장코드 분석</li>
+            <li>섀시 · 조향 · 서스펜션 진단 흐름</li>
+            <li>차체 전장 및 편의장치 고장 접근법</li>
+            <li>증상 기반 점검 순서 설계</li>
+          </ul>
+          <a href="https://s9a.co.kr/master_academy" class="s9-card-link">자세히 보기</a>
+        </div>
+
+        <div class="s9-course-card">
+          <div class="s9-card-top">
+            <div class="s9-course-mark">SYSTEM</div>
+            <div class="s9-course-number">03</div>
+          </div>
+          <p class="s9-course-subtitle">구조 · 원리 · 진단 기본기</p>
+          <h3>수입차 시스템 교육</h3>
+          <p class="s9-course-desc">
+            핵심 시스템의 구조와 작동 원리를 이해하고, 진단에 필요한 기본 시스템 사고방식을 만드는 과정입니다.
+          </p>
+          <div class="s9-highlight">부품 교환이 아닌 시스템 진단 중심</div>
+          <ul class="s9-list">
+            <li>센서 · 액추에이터 · 제어로직 이해</li>
+            <li>CAN 통신 및 전기 회로 기본 구조</li>
+            <li>터보 · EGR · DPF · SCR 시스템 이해</li>
+            <li>시스템 원리 기반 고장 원인 추론</li>
+          </ul>
+          <a href="https://s9a.co.kr/system_academy" class="s9-card-link">자세히 보기</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="s9-section">
+    <div class="s9-container">
+      <div class="s9-target">
+        <div>
+          <h2>이 과정이 필요한 분</h2>
+          <p>
+            단순 부품 교환 방식에서 벗어나 고장코드, 증상, 회로, 시스템 작동 원리를 연결해 진단하고 싶은 정비사를 위한 과정입니다.
+          </p>
+        </div>
+        <div class="s9-target-grid">
+          <div class="s9-target-card"><strong>✓</strong> 수입차 입고 시 진단 방향이 막히는 정비사</div>
+          <div class="s9-target-card"><strong>✓</strong> 전용진단기를 사용하지만 테스트 플랜 해석이 어려운 분</div>
+          <div class="s9-target-card"><strong>✓</strong> 고장코드와 실제 증상을 연결해 판단하고 싶은 분</div>
+          <div class="s9-target-card"><strong>✓</strong> 정확한 견적과 작업 순서를 체계화하고 싶은 분</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="s9-section" id="s9-contact">
+    <div class="s9-container">
+      <div class="s9-cta">
+        <div>
+          <h2>수입차 진단 실력을 체계적으로 올리고 싶다면</h2>
+          <p>
+            에스나인 전문가 과정에서 전용진단기, 브랜드별 고장 패턴, 시스템 진단 기본기를 함께 학습하세요.
+          </p>
+        </div>
+        <a href="https://s9a.co.kr/academia_q" class="s9-cta-btn">상담 신청하기</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var links = document.querySelectorAll('#s9-course-landing a[href^="#s9-"]');
+      links.forEach(function (link) {
+        link.addEventListener('click', function (event) {
+          var target = document.querySelector(link.getAttribute('href'));
+          if (!target) return;
+          event.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    })();
+  </script>
+</section>

@@ -24,6 +24,8 @@
 | `pages/diag_data_backup.js` · `diag_data_backup.app.js` | `/diag_data_backup` | 지난 정비사례 이관 · 직접 등록 (PPT·PDF·이미지 → AI 추출 → 저장, 자동 일괄 · 보완 모드). `diag_data_backup.js` 는 로더, 고칠 때는 `diag_data_backup.app.js` | 없음 |
 | `pages/work_manual.js` · `work_manual.app.js` | `/work_manual` | 작업 매뉴얼 작성 v10.7 (구독자용 — 사진·PPTX·PDF → AI 읽기 → 적용 범위 → 접수·보완). `work_manual.js` 는 로더, 고칠 때는 `work_manual.app.js` | `memberToken` |
 | `pages/manual_admin.js` · `manual_admin.app.js` | `/manual_admin` | 작업 매뉴얼 승인 v6.3 (관리자 — 직접 수정·저장·승인·보완 요청·거절). `manual_admin.js` 는 로더, 고칠 때는 `manual_admin.app.js` | `laborAdminKey` · `memberToken` |
+| `pages/edu/s9edu.js` | `/s9edu` | 에스나인 전문가 과정 소개 (원본 `src/edu/s9edu.html`) | 없음 |
+| `pages/xio/members.js` | `/xio_members` | XIO 자격증 이수자 확인 — 지도·목록 (원본 `src/xio/members.html`, Supabase `xio_members` 공개 읽기) | 없음 |
 | `pages/assets/` | | 피트스톱 로고·아이콘·글꼴 (원본의 base64 그림을 파일로 뺌) · 소개 페이지 사진과 증서 이미지(`profile-*`) | |
 
 새 운영 페이지는 `pages/<이름>.js` 로 추가하고 위 표에 한 줄 적습니다.

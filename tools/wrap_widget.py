@@ -14,7 +14,8 @@ for bad in ('S9test-', 'eyJhbGci', 'sk-ant', 'service_role'):
 t = re.sub(r'<!--.*?-->', '', t, flags=re.S)
 links = re.findall(r'<link\b[^>]*>', t, flags=re.I)
 styles = re.findall(r'<style\b[^>]*>(.*?)</style>', t, flags=re.S | re.I)
-scripts = re.findall(r'<script\b[^>]*>(.*?)</script>', t, flags=re.S | re.I)
+ext = re.findall(r'<script\b[^>]*\bsrc="([^"]+)"[^>]*>\s*</script>', t, flags=re.I)
+scripts = [b for a, b in re.findall(r'<script\b([^>]*)>(.*?)</script>', t, flags=re.S | re.I) if 'src=' not in a]
 markup = t
 for pat in (r'<link\b[^>]*>', r'<style\b[^>]*>.*?</style>', r'<script\b[^>]*>.*?</script>'):
     markup = re.sub(pat, '', markup, flags=re.S | re.I)
@@ -33,8 +34,13 @@ js.append('  LINKS.forEach(function(h){ if(!document.querySelector(\'link[href="
 js.append('  var CSS=%s;\n' % json.dumps('\n'.join(styles), ensure_ascii=False))
 js.append('  var st=document.createElement("style"); st.textContent=CSS; document.head.appendChild(st);\n')
 js.append('  root.innerHTML=%s;\n' % json.dumps(markup, ensure_ascii=False))
-for i, s in enumerate(scripts):
-    js.append('  // ── 원본 스크립트 %d ──\n  (function(){\n%s\n  })();\n' % (i + 1, s.strip('\n')))
+body = ''.join('  // ── 원본 스크립트 %d ──\n  (function(){\n%s\n  })();\n' % (i + 1, s.strip('\n')) for i, s in enumerate(scripts))
+if ext:  # 외부 라이브러리(<script src>)가 있으면 순서대로 불러온 뒤 원본 스크립트 실행
+    js.append('  var EXT=%s;\n' % json.dumps(ext))
+    js.append('  function run(){\n%s  }\n' % body)
+    js.append('  (function next(i){ if(i>=EXT.length){ run(); return; } var old=document.querySelector(\'script[src="\'+EXT[i]+\'"]\'); if(old&&old.getAttribute("data-s9-loaded")){ next(i+1); return; } var e=document.createElement("script"); e.src=EXT[i]; e.onload=function(){ e.setAttribute("data-s9-loaded","1"); next(i+1); }; e.onerror=function(){ next(i+1); }; document.head.appendChild(e); })(0);\n')
+else:
+    js.append(body)
 js.append('})();\n')
 open(out, 'w', encoding='utf-8').write(''.join(js))
-print(out, 'links', len(hrefs), 'styles', len(styles), 'scripts', len(scripts), 'markup', len(markup))
+print(out, 'ext', len(ext), 'links', len(hrefs), 'styles', len(styles), 'scripts', len(scripts), 'markup', len(markup))
