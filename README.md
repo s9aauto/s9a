@@ -20,6 +20,7 @@
 | `pages/pit_stop_admin.js` | `/pit_stop_admin` | 피트스톱 연차 관리자 | `pitstopAdminPw` |
 | `pages/diag/powertrain.js` · `chassis.js` · `body.js` · `electrical.js` | 증상·고장코드 4분야 다이어그램 | 파워트레인·섀시·차체·전기 진단 다이어그램 (원본 OneDrive 008 디자인, 07-03~08-30판) | 없음 |
 | `pages/diag/back_<분야>.js` | 각 분야 게시판 상단 | 다이어그램으로 돌아가기 버튼 | 없음 |
+| `pages/diag_start.js` · `diag_start.app.js` | `/diag_start` | 정비 진단실 — 차량진단 · 고장사례 검색 · 사례 수정 · 보고서 (v16). `diag_start.js` 는 로더, 고칠 때는 `diag_start.app.js` | `diagAdminPw` |
 | `pages/assets/` | | 피트스톱 로고·아이콘·글꼴 (원본의 base64 그림을 파일로 뺌) · 소개 페이지 사진과 증서 이미지(`profile-*`) | |
 
 새 운영 페이지는 `pages/<이름>.js` 로 추가하고 위 표에 한 줄 적습니다.
@@ -88,3 +89,15 @@
 - 회원 전용 아임웹 페이지의 코드 위젯이 `data-token` 을 Supabase 함수 `xio-course` 에 보내면, 확인된 경우에만 자료를 받아 화면(iframe) 안에 넣습니다.
 - 원본 HTML을 고친 뒤 `python3 tools/build_xio.py <benz|bmw|vag> <원본.html> <자료.json>` 로 다시 만들고 push → `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/xio/<브랜드>.js`
 - 자료.json 은 절대 이 저장소에 넣지 마세요.
+
+
+## 정비 진단실 (pages/diag_start, 2026-12-19)
+```html
+<div id="s9-diag_start" data-cfg='{"diagAdminPw":"(값)"}'></div>
+<script>window.S9_CFG=Object.assign(window.S9_CFG||{},{"diagAdminPw":"(값)"});</script>
+<script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/diag_start.js"></script>
+```
+- 원본 아임웹 코드 위젯 v16 을 그대로 옮긴 것입니다. `diag_start.app.js` 안에 `CSS` → `HTML` → `main`(원본 스크립트) 순서로 들어 있습니다
+- 관리자 비밀번호는 저장소에 없고 위젯의 `diagAdminPw` 에서 읽습니다. 값이 없으면 관리자 확인 창에서 안내가 뜹니다
+- `diag_start.js`(로더)는 고치지 않습니다. `diag_start.app.js` 를 10분마다 바뀌는 주소로 부르므로 고친 내용이 10분 안에 보입니다
+- 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/diag_start.app.js` 를 엽니다
