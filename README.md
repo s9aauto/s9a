@@ -147,3 +147,11 @@
 ```
 - 원본 아임웹 코드 위젯을 그대로 옮긴 것입니다(바꾼 내용 없음). 원본은 `src/main/brands.html`
 - 고칠 땐 `src/main/brands.html` 을 고친 뒤 `python3 tools/wrap_widget.py src/main/brands.html pages/main/brands.js s9m1-root "메인 · 자동차 제원"` → push → 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/main/brands.js`
+
+## 메인 · 증상 및 고장코드 별 진단 사례 4분야 (pages/main/diag_cats.js, 2026-12-19)
+```html
+<div id="s9m2-root"></div>
+<script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/main/diag_cats.js"></script>
+```
+- 원본 아임웹 코드 위젯을 그대로 옮긴 것입니다(바꾼 내용 없음, 내장 글꼴 2개 포함). 원본은 `src/main/diag_cats.html`
+- 고칠 땐 원본을 고친 뒤 `python3 tools/wrap_widget.py src/main/diag_cats.html pages/main/diag_cats.js s9m2-root "메인 · 4분야"` → push → 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/main/diag_cats.js`
