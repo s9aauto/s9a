@@ -193,6 +193,26 @@
       letter-spacing: -0.025em;
     }
 
+    /* ---------- 과정 소개 영상 ---------- */
+    #s9-course-landing .s9-video {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      margin: 0 0 28px;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #0f172a;
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.16);
+    }
+
+    #s9-course-landing .s9-video iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
     /* ---------- XIO 대표 과정 ---------- */
     #s9-course-landing .s9-xio {
       display: grid;
@@ -601,6 +621,10 @@
     }
 
     @media (max-width: 768px) {
+      #s9-course-landing .s9-video {
+        border-radius: 18px;
+      }
+
       #s9-course-landing .s9-container {
         width: min(100% - 28px, 1180px);
       }
@@ -670,6 +694,10 @@
         <div class="s9-small-label s9-green">대표 과정</div>
         <h2>XIO 전용진단기 활용 자격증</h2>
         <p>진단기 사용법을 넘어, 입고된 차를 실제로 진단하고 견적과 작업으로 연결하는 실전 과정입니다.</p>
+      </div>
+
+      <div class="s9-video">
+        <iframe src="https://player.vimeo.com/video/1193495411?dnt=1&amp;title=0&amp;byline=0&amp;portrait=0" title="XIO 전용진단기 과정 소개 영상" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
       </div>
 
       <div class="s9-xio">
