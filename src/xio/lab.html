@@ -1,0 +1,177 @@
+<!-- XIO 전용진단기 과정 입구 (s9a.co.kr/XIO_lab) — 2026-12-20
+     설명은 줄이고 브랜드별 과정으로 들어가는 입구 역할.
+     과정 주소는 아래 스크립트 맨 위 COURSE 에서 바꿉니다. -->
+<div id="xlab">
+<style>
+  @font-face{font-family:'GmarketBold';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');font-display:swap;}
+  @font-face{font-family:'GmarketMedium';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff');font-display:swap;}
+  @font-face{font-family:'GmarketLight';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansLight.woff') format('woff');font-display:swap;}
+  @font-face{font-family:'KIMMBold';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2302@1.1/KIMM_Bold.woff2') format('woff2');font-display:swap;}
+
+  #xlab{
+    --g950:#07271c; --g900:#0b3a2a; --g800:#0f4c37; --g600:#1a7a56; --g500:#22996c; --g50:#f2faf6;
+    --gold1:#f5d67a; --gold2:#d4a835;
+    --ink:#1c2420; --soft:#4c5a53; --line:#dce8e1;
+    --bz:#2b3036; --bm:#1c69d4; --vg:#bb0a30;
+    font-family:'GmarketMedium',sans-serif; color:var(--ink); line-height:1.6;
+    -webkit-font-smoothing:antialiased; background:#fff;
+  }
+  #xlab *,#xlab *::before,#xlab *::after{box-sizing:border-box;margin:0;padding:0;}
+  #xlab a{text-decoration:none;color:inherit;}
+  #xlab .wrap{max-width:1120px;margin:0 auto;padding:0 20px;}
+  #xlab .brandname{font-family:'KIMMBold','GmarketBold',sans-serif;}
+
+  /* 머리 */
+  #xlab .hd{background:linear-gradient(150deg,var(--g950),var(--g800));color:#fff;padding:56px 0 120px;}
+  #xlab .eyebrow{display:inline-block;font-size:12.5px;letter-spacing:.12em;color:var(--gold1);border:1px solid rgba(245,214,122,.45);border-radius:999px;padding:5px 14px;}
+  #xlab .hd h1{font-family:'GmarketBold',sans-serif;font-size:clamp(28px,4.4vw,44px);line-height:1.25;margin-top:16px;}
+  #xlab .hd p{font-family:'GmarketLight',sans-serif;font-size:15.5px;color:rgba(255,255,255,.86);margin-top:10px;max-width:640px;}
+
+  /* 과정 카드 — 브랜드별 어두운 바탕 */
+  #xlab .courses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:-84px;position:relative;z-index:2;}
+  #xlab .course{position:relative;display:flex;flex-direction:column;min-height:400px;padding:30px 26px 26px;border-radius:24px;overflow:hidden;color:#fff;box-shadow:0 22px 50px rgba(7,20,28,.28);isolation:isolate;}
+  #xlab .course::before{content:attr(data-mark);position:absolute;right:-14px;bottom:-34px;font-family:'GmarketBold',sans-serif;font-size:150px;line-height:1;letter-spacing:-.04em;color:rgba(255,255,255,.05);z-index:-1;}
+  #xlab .course .stripe{position:absolute;left:26px;right:26px;top:0;height:4px;border-radius:0 0 4px 4px;}
+  #xlab .course.bz{background:radial-gradient(120% 80% at 100% 0%,#3a3f45 0%,transparent 60%),linear-gradient(160deg,#111315,#22262a);}
+  #xlab .course.bz .stripe{background:linear-gradient(90deg,#8a9097,#e6e8ea,#c9a35a);}
+  #xlab .course.bm{background:radial-gradient(120% 80% at 100% 0%,#1d4f9a 0%,transparent 60%),linear-gradient(160deg,#081a3a,#0e2d63);}
+  #xlab .course.bm .stripe{background:linear-gradient(90deg,#6fb8ff 0 33%,#1c3f94 33% 66%,#e7222e 66%);}
+  #xlab .course.vg{background:radial-gradient(120% 80% at 100% 0%,#1f5bb5 0%,transparent 60%),linear-gradient(160deg,#071d45,#0c3274);}
+  #xlab .course.vg .stripe{background:linear-gradient(90deg,#4f8fe8 0 50%,#d21d3d 50%);}
+  #xlab .c-label{font-size:12px;letter-spacing:.14em;color:rgba(255,255,255,.6);}
+  #xlab .c-brand{font-family:'GmarketBold',sans-serif;font-size:34px;line-height:1.1;letter-spacing:.01em;margin-top:6px;}
+  #xlab .c-tool{display:inline-block;margin-top:10px;font-size:13px;color:rgba(255,255,255,.85);padding:5px 11px;border:1px solid rgba(255,255,255,.22);border-radius:999px;}
+  #xlab .c-line{font-family:'GmarketLight',sans-serif;font-size:14px;line-height:1.65;color:rgba(255,255,255,.82);margin-top:18px;}
+  #xlab .c-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;}
+  #xlab .c-meta span{font-size:11.5px;padding:4px 9px;border-radius:6px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.78);}
+  #xlab .c-acts{margin-top:auto;padding-top:26px;display:grid;gap:9px;}
+  #xlab .btn-in{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;font-family:'GmarketBold',sans-serif;font-size:15.5px;color:#0f1a22;background:#fff;transition:transform .15s,box-shadow .15s;}
+  #xlab .btn-in:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(0,0,0,.25);}
+  #xlab .btn-in.wait{background:rgba(255,255,255,.25);color:rgba(255,255,255,.8);pointer-events:none;}
+  #xlab .btn-pay{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:13px;font-family:'GmarketBold',sans-serif;font-size:14px;color:#2a1d00;background:linear-gradient(135deg,var(--gold1),var(--gold2));transition:filter .15s;}
+  #xlab .btn-pay:hover{filter:brightness(1.05);}
+  #xlab .btn-in:focus-visible,#xlab .btn-pay:focus-visible,#xlab .btn-cta:focus-visible,#xlab .link:focus-visible{outline:2px solid var(--gold1);outline-offset:2px;}
+
+  /* 안내 줄 */
+  #xlab .guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:34px 0 0;}
+  #xlab .g-item{display:flex;gap:12px;align-items:flex-start;padding:18px 18px;border:1px solid var(--line);border-radius:16px;background:var(--g50);}
+  #xlab .g-no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--g800);color:#fff;font-family:'GmarketBold',sans-serif;font-size:13px;display:flex;align-items:center;justify-content:center;}
+  #xlab .g-item b{display:block;font-family:'GmarketBold',sans-serif;font-size:14.5px;color:var(--g900);}
+  #xlab .g-item span{display:block;font-family:'GmarketLight',sans-serif;font-size:13px;color:var(--soft);margin-top:2px;}
+
+  /* 아래 띠 */
+  #xlab .band{margin:34px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:26px 28px;border-radius:18px;background:linear-gradient(150deg,var(--g900),var(--g800));color:#fff;}
+  #xlab .band b{font-family:'GmarketBold',sans-serif;font-size:18px;}
+  #xlab .band span{display:block;font-family:'GmarketLight',sans-serif;font-size:13.5px;color:rgba(255,255,255,.85);margin-top:2px;}
+  #xlab .band-acts{display:flex;flex-wrap:wrap;gap:10px;}
+  #xlab .btn-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font-family:'GmarketBold',sans-serif;font-size:14.5px;color:var(--g950);background:linear-gradient(135deg,var(--gold1),var(--gold2));}
+  #xlab .btn-cta.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4);}
+  #xlab .foot{text-align:center;font-family:'GmarketLight',sans-serif;font-size:12px;color:var(--soft);padding:26px 0 40px;}
+  #xlab .foot .link{color:var(--g800);border-bottom:1px solid var(--line);margin-left:8px;font-family:'GmarketMedium',sans-serif;}
+
+  @media (max-width:900px){
+    #xlab .courses,#xlab .guide{grid-template-columns:1fr;}
+    #xlab .hd{padding:44px 0 110px;}
+  }
+  @media (max-width:640px){
+    #xlab .band{padding:22px;}
+    #xlab .band-acts,#xlab .btn-cta{width:100%;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #xlab .btn-in{transition:none;}
+  }
+</style>
+
+<header class="hd">
+  <div class="wrap">
+    <span class="eyebrow">XIO 자격 등록번호 2025-001426</span>
+    <h1>XIO 전용진단기 과정</h1>
+    <p>수강하실 브랜드를 고르세요. 수강생은 바로 입장하고, 처음이시면 과정 결제 후 시작하실 수 있습니다.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="courses">
+    <div class="course bz" data-mark="XENTRY">
+      <span class="stripe"></span>
+      <div class="c-label">MERCEDES-BENZ</div>
+      <div class="c-brand">BENZ</div>
+      <span class="c-tool">XENTRY 전용진단기 · 6개 장</span>
+      <p class="c-line">XENTRY 진단부터 WIS 정비 매뉴얼, EPC 부품, ASRA 작업시간까지.</p>
+      <div class="c-meta"><span>XENTRY</span><span>WIS</span><span>EPC</span><span>ASRA</span></div>
+      <div class="c-acts">
+        <a class="btn-in" data-course="benz" href="#">수강생 입장 →</a>
+        <a class="btn-pay" data-pay="benz" href="#">BENZ 과정 결제하기</a>
+      </div>
+    </div>
+
+    <div class="course bm" data-mark="ISTA">
+      <span class="stripe"></span>
+      <div class="c-label">BMW</div>
+      <div class="c-brand">BMW</div>
+      <span class="c-tool">ISTA 전용진단기 · 7개 장</span>
+      <p class="c-line">ISTA-D 진단, 회로도, ETK 부품, KSD 작업시간, ISTA-P 코딩까지.</p>
+      <div class="c-meta"><span>ISTA-D</span><span>ETK</span><span>KSD</span><span>ISTA-P</span></div>
+      <div class="c-acts">
+        <a class="btn-in" data-course="bmw" href="#">수강생 입장 →</a>
+        <a class="btn-pay" data-pay="bmw" href="#">BMW 과정 결제하기</a>
+      </div>
+    </div>
+
+    <div class="course vg" data-mark="ODIS">
+      <span class="stripe"></span>
+      <div class="c-label">AUDI · VOLKSWAGEN</div>
+      <div class="c-brand">VAG</div>
+      <span class="c-tool">ODIS 전용진단기 · 6개 장</span>
+      <p class="c-line">ODIS 진단, ElsaWin 정비 매뉴얼과 작업 견적, ETKA 부품까지.</p>
+      <div class="c-meta"><span>ODIS</span><span>ElsaWin</span><span>ETKA</span></div>
+      <div class="c-acts">
+        <a class="btn-in" data-course="vag" href="#">수강생 입장 →</a>
+        <a class="btn-pay" data-pay="vag" href="#">VAG 과정 결제하기</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="guide">
+    <div class="g-item"><span class="g-no">1</span><div><b>과정 결제</b><span>수강할 브랜드 과정을 결제합니다.</span></div></div>
+    <div class="g-item"><span class="g-no">2</span><div><b>수강생 입장 · 영상 강의</b><span>강의를 보고 강의마다 확인 시험을 봅니다.</span></div></div>
+    <div class="g-item"><span class="g-no">3</span><div><b>XIO 자격 · 이수자 등록</b><span>이수하면 XIO 이수자 확인 페이지에 등록됩니다.</span></div></div>
+  </div>
+
+  <div class="band">
+    <div><b>어떤 과정이 맞을지 고민되시나요?</b><span>정비소 입고 차종에 맞는 과정을 상담으로 안내해 드립니다.</span></div>
+    <div class="band-acts">
+      <a class="btn-cta" href="https://s9a.co.kr/academia_q">수강 상담 신청</a>
+      <a class="btn-cta ghost" href="https://s9a.co.kr/xio_members">XIO 이수자 확인</a>
+    </div>
+  </div>
+
+  <div class="foot"><span class="brandname">에스나인정비연구소</span> · XIO 진단기 활용 전문가<a class="link" href="https://s9a.co.kr/s9edu">전문가 과정 전체 보기</a></div>
+</div>
+
+<script>
+(function(){
+  /* 과정 주소(수강생 입장)와 결제 상품 주소 — 빈 값이면 "준비 중"으로 보입니다 */
+  var COURSE = {
+    benz: "https://s9a.co.kr/xio_benz",
+    bmw : "https://s9a.co.kr/xio_bmw",
+    vag : "https://s9a.co.kr/xio_vag"
+  };
+  var PAY = {
+    benz: "https://s9a.co.kr/1524/?idx=321",
+    bmw : "https://s9a.co.kr/1524/?idx=320",
+    vag : "https://s9a.co.kr/1524/?idx=322"
+  };
+  var root = document.getElementById('xlab');
+  root.querySelectorAll('[data-course]').forEach(function(a){
+    var u = COURSE[a.getAttribute('data-course')];
+    if (u){ a.href = u; }
+    else { a.classList.add('wait'); a.textContent = '과정 준비 중'; a.removeAttribute('href'); }
+  });
+  root.querySelectorAll('[data-pay]').forEach(function(a){
+    var u = PAY[a.getAttribute('data-pay')];
+    if (u){ a.href = u; } else { a.style.display = 'none'; }
+  });
+})();
+</script>
+</div>
