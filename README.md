@@ -22,6 +22,7 @@
 | `pages/diag/back_<분야>.js` | 각 분야 게시판 상단 | 다이어그램으로 돌아가기 버튼 | 없음 |
 | `pages/diag_start.js` · `diag_start.app.js` | `/diag_start` | 정비 진단실 — 차량진단 · 고장사례 검색 · 사례 수정 · 보고서 (v16). `diag_start.js` 는 로더, 고칠 때는 `diag_start.app.js` | `diagAdminPw` |
 | `pages/diag_data_backup.js` · `diag_data_backup.app.js` | `/diag_data_backup` | 지난 정비사례 이관 · 직접 등록 (PPT·PDF·이미지 → AI 추출 → 저장, 자동 일괄 · 보완 모드). `diag_data_backup.js` 는 로더, 고칠 때는 `diag_data_backup.app.js` | 없음 |
+| `pages/work_manual.js` · `work_manual.app.js` | `/work_manual` | 작업 매뉴얼 작성 v10.7 (구독자용 — 사진·PPTX·PDF → AI 읽기 → 적용 범위 → 접수·보완). `work_manual.js` 는 로더, 고칠 때는 `work_manual.app.js` | `memberToken` |
 | `pages/assets/` | | 피트스톱 로고·아이콘·글꼴 (원본의 base64 그림을 파일로 뺌) · 소개 페이지 사진과 증서 이미지(`profile-*`) | |
 
 새 운영 페이지는 `pages/<이름>.js` 로 추가하고 위 표에 한 줄 적습니다.
@@ -111,3 +112,14 @@
 - 원본 아임웹 코드 위젯을 그대로 옮긴 것입니다(바꾼 내용 없음). 구조와 반영 방법은 위 정비 진단실과 같습니다
 - supabase-js 와 JSZip 은 `diag_data_backup.app.js` 가 직접 불러오므로 위젯에 따로 넣지 않습니다
 - 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/diag_data_backup.app.js` 를 엽니다
+
+## 작업 매뉴얼 작성 (pages/work_manual, 2026-12-19)
+```html
+<div id="s9-work_manual" data-cfg='{"memberToken":"(값)"}' data-brand="" data-admin-url="/manual_admin"></div>
+<script>window.S9_CFG=Object.assign(window.S9_CFG||{},{"memberToken":"(값)"});</script>
+<script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/work_manual.js"></script>
+```
+- 원본 아임웹 코드 위젯 v10.7 을 그대로 옮긴 것입니다. 바꾼 곳은 회원 토큰 한 곳 — 저장소에 두지 않고 위젯의 `memberToken` 에서 읽습니다(최대 6초 기다림, 없으면 빨간 안내)
+- `data-brand="bmw"` 처럼 넣으면 그 브랜드만 보이고, `data-admin-url` 은 맨 아래 관리자 버튼이 여는 주소입니다 (원본 `#s9mw` 의 속성과 같은 뜻)
+- JSZip · pdf.js 는 PPTX·PDF 를 넣을 때 파일이 직접 불러옵니다
+- 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/work_manual.app.js` 를 엽니다
