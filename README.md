@@ -123,3 +123,7 @@
 - `data-brand="bmw"` 처럼 넣으면 그 브랜드만 보이고, `data-admin-url` 은 맨 아래 관리자 버튼이 여는 주소입니다 (원본 `#s9mw` 의 속성과 같은 뜻)
 - JSZip · pdf.js 는 PPTX·PDF 를 넣을 때 파일이 직접 불러옵니다
 - 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/work_manual.app.js` 를 엽니다
+## 분류표 (data/categories.json, 2026-12-19)
+- 증상·고장코드 4분야(파워트레인 P·섀시 C·차체 B·전기 E) 다이어그램, 정비사례(s9d_cases.category_code), 정비나침반 강의가 **같은 분류 코드**를 쓰도록 만든 목록입니다.
+- 주소: `https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/data/categories.json`
+- 분류 이름이나 항목을 고칠 땐 이 파일 한 곳만 고칩니다. 비밀값은 없습니다.

@@ -1,0 +1,384 @@
+{
+ "version": "2026-12-19",
+ "note": "증상·고장코드 4분야 다이어그램과 정비사례(s9d_cases.category_code)·정비나침반이 함께 쓰는 분류표. 고칠 땐 이 파일만 고침.",
+ "base_url": "https://s9a.co.kr/",
+ "areas": [
+  {
+   "part": "P",
+   "name": "파워트레인",
+   "name_en": "Powertrain",
+   "key": "powertrain",
+   "systems": [
+    {
+     "code": "1_1",
+     "name": "엔진 시스템",
+     "name_en": "Engine System",
+     "items": [
+      {
+       "code": "1_1_01_001",
+       "name": "오염, 손실, 체크등",
+       "group": "엔진 냉각"
+      },
+      {
+       "code": "1_1_01_002",
+       "name": "냉각 팬 작동 이상",
+       "group": "엔진 냉각"
+      },
+      {
+       "code": "1_1_01_003",
+       "name": "엔진 온도 제어 불량",
+       "group": "엔진 냉각"
+      },
+      {
+       "code": "1_1_02_001",
+       "name": "시동 불량, 꺼짐",
+       "group": "엔진 성능"
+      },
+      {
+       "code": "1_1_02_002",
+       "name": "가속불량 (출력제한, 부족)",
+       "group": "엔진 성능"
+      },
+      {
+       "code": "1_1_02_003",
+       "name": "소음, 떨림, 실화",
+       "group": "엔진 성능"
+      },
+      {
+       "code": "1_1_02_004",
+       "name": "공연비 불량, 높은 공회전",
+       "group": "엔진 성능"
+      },
+      {
+       "code": "1_1_02_005",
+       "name": "엔진 체크등",
+       "group": "엔진 성능"
+      },
+      {
+       "code": "1_1_03",
+       "name": "누유, 줄어듦"
+      },
+      {
+       "code": "1_1_04_001",
+       "name": "매연, 악취, 소음",
+       "group": "배출 가스"
+      },
+      {
+       "code": "1_1_04_002",
+       "name": "증발가스, 2차 공기 제어",
+       "group": "배출 가스"
+      },
+      {
+       "code": "1_1_04_003",
+       "name": "배출가스 관련 경고등",
+       "group": "배출 가스"
+      }
+     ]
+    },
+    {
+     "code": "1_2",
+     "name": "변속기 시스템",
+     "name_en": "Transmission System",
+     "items": [
+      {
+       "code": "1_2_01",
+       "name": "변속기 오일 누유"
+      },
+      {
+       "code": "1_2_02",
+       "name": "기어 래버 오작동"
+      },
+      {
+       "code": "1_2_03",
+       "name": "변속 이상, 체크등"
+      }
+     ]
+    },
+    {
+     "code": "1_3",
+     "name": "하이브리드 및 EV",
+     "name_en": "Hybrid · EV System",
+     "items": [
+      {
+       "code": "1_3_01",
+       "name": "마일드 하이브리드"
+      },
+      {
+       "code": null,
+       "name": "플러그인 하이브리드"
+      },
+      {
+       "code": null,
+       "name": "EV 전기차"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "part": "C",
+   "name": "섀시",
+   "name_en": "Chassis",
+   "key": "chassis",
+   "systems": [
+    {
+     "code": "2_1",
+     "name": "서스펜션 시스템",
+     "name_en": "Suspension System",
+     "items": [],
+     "leaf": true
+    },
+    {
+     "code": "2_2",
+     "name": "브레이크 시스템",
+     "name_en": "Brake System",
+     "items": [
+      {
+       "code": "2_2_01",
+       "name": "작동 이상"
+      },
+      {
+       "code": "2_2_02",
+       "name": "ABS, DSC"
+      },
+      {
+       "code": "2_2_03",
+       "name": "전자식 주차 브레이크"
+      }
+     ]
+    },
+    {
+     "code": "2_3",
+     "name": "스티어링 시스템",
+     "name_en": "Steering System",
+     "items": [
+      {
+       "code": "2_3_01",
+       "name": "무거움, 가벼움, 떨림"
+      },
+      {
+       "code": "2_3_02",
+       "name": "시스템 정보 및 경고등"
+      },
+      {
+       "code": "1502",
+       "name": "스티어링 컬럼"
+      }
+     ]
+    },
+    {
+     "code": "2_4",
+     "name": "트랜스퍼, 디퍼런셜",
+     "name_en": "Transfer · Differential",
+     "items": [
+      {
+       "code": "2_4_01",
+       "name": "구동축, 조인트"
+      },
+      {
+       "code": "2_4_02",
+       "name": "구동 액슬 및 디퍼런셜"
+      }
+     ]
+    },
+    {
+     "code": "2_5",
+     "name": "휠, 타이어 시스템",
+     "name_en": "Wheel · Tire System",
+     "items": [],
+     "leaf": true
+    }
+   ]
+  },
+  {
+   "part": "B",
+   "name": "차체",
+   "name_en": "Body",
+   "key": "body",
+   "systems": [
+    {
+     "code": "3_1",
+     "name": "실내, 외부 트림, 장식",
+     "name_en": "Trim · Interior",
+     "items": [],
+     "leaf": true
+    },
+    {
+     "code": "3_2",
+     "name": "도어, 트렁크, 주유구",
+     "name_en": "Door · Trunk System",
+     "items": [
+      {
+       "code": "3_2_01",
+       "name": "윈도우"
+      },
+      {
+       "code": "3_2_02",
+       "name": "도어록"
+      },
+      {
+       "code": "3_2_03",
+       "name": "트렁크, 주유구"
+      }
+     ]
+    },
+    {
+     "code": "3_3",
+     "name": "미러, 시트, 경음기",
+     "name_en": "Mirror · Seat · Horn",
+     "items": [],
+     "leaf": true
+    },
+    {
+     "code": "3_4",
+     "name": "루프 개방, 컨버터블 탑",
+     "name_en": "Roof · Convertible",
+     "items": [
+      {
+       "code": "3_4_01",
+       "name": "루프 개방 (선루프)"
+      },
+      {
+       "code": "3_4_02",
+       "name": "컨버터블, 탑"
+      }
+     ]
+    },
+    {
+     "code": "3_5",
+     "name": "와이퍼, 와셔",
+     "name_en": "Wiper · Washer",
+     "items": [],
+     "leaf": true
+    },
+    {
+     "code": "3_6",
+     "name": "안전 에어백 시스템",
+     "name_en": "Airbag / SRS",
+     "items": [],
+     "leaf": true
+    },
+    {
+     "code": "3_7",
+     "name": "보안 및 잠금 시스템",
+     "name_en": "Immobilizer · Locking",
+     "items": [
+      {
+       "code": "3_7_01",
+       "name": "핸들잠금, 원격 도어제어"
+      },
+      {
+       "code": "3_7_02",
+       "name": "이모빌라이져, 도난방지"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "part": "E",
+   "name": "전기",
+   "name_en": "Electrical",
+   "key": "electrical",
+   "systems": [
+    {
+     "code": "4_1",
+     "name": "실내 온도 조절 시스템",
+     "name_en": "Temperature Control",
+     "items": [
+      {
+       "code": "4_1_01",
+       "name": "공조기 제어 및 블로워 작동"
+      },
+      {
+       "code": "4_1_02",
+       "name": "에어컨, 히터 컨트롤"
+      },
+      {
+       "code": "4_1_03",
+       "name": "소음, 악취"
+      }
+     ]
+    },
+    {
+     "code": "4_2",
+     "name": "계기판",
+     "name_en": "Instrument Cluster",
+     "items": [
+      {
+       "code": "4_2_01",
+       "name": "상태 표시등, 서비스 리셋"
+      },
+      {
+       "code": "4_2_02",
+       "name": "작동 불능"
+      }
+     ]
+    },
+    {
+     "code": "4_3",
+     "name": "운전자 지원 기능",
+     "name_en": "Driver Assistance",
+     "items": [
+      {
+       "code": "4_3_01",
+       "name": "주차 보조 시스템"
+      },
+      {
+       "code": "4_3_02",
+       "name": "자율 주행, 차선 유지"
+      },
+      {
+       "code": "4_3_03",
+       "name": "교통, 텔레메틱 신호"
+      },
+      {
+       "code": "4_3_04",
+       "name": "카메라 디스플레이"
+      }
+     ]
+    },
+    {
+     "code": "221",
+     "name": "정보 및 엔터테이먼트",
+     "name_en": "Infotainment",
+     "items": [],
+     "leaf": true
+    },
+    {
+     "code": "4_5",
+     "name": "배터리",
+     "name_en": "Battery System",
+     "items": [
+      {
+       "code": "4_5_01",
+       "name": "충전 시스템"
+      },
+      {
+       "code": "4_5_02",
+       "name": "암전류 (방전)"
+      },
+      {
+       "code": "4_5_03",
+       "name": "배터리 모니터링"
+      }
+     ]
+    },
+    {
+     "code": "4_6",
+     "name": "라이트",
+     "name_en": "Light",
+     "items": [],
+     "leaf": true
+    },
+    {
+     "code": "4_7",
+     "name": "모듈 통신 네트워크",
+     "name_en": "Module Network",
+     "items": [],
+     "leaf": true
+    }
+   ]
+  }
+ ]
+}
