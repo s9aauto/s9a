@@ -21,6 +21,7 @@
 | `pages/diag/powertrain.js` · `chassis.js` · `body.js` · `electrical.js` | 증상·고장코드 4분야 다이어그램 | 파워트레인·섀시·차체·전기 진단 다이어그램 (원본 OneDrive 008 디자인, 07-03~08-30판) | 없음 |
 | `pages/diag/back_<분야>.js` | 각 분야 게시판 상단 | 다이어그램으로 돌아가기 버튼 | 없음 |
 | `pages/diag_start.js` · `diag_start.app.js` | `/diag_start` | 정비 진단실 — 차량진단 · 고장사례 검색 · 사례 수정 · 보고서 (v16). `diag_start.js` 는 로더, 고칠 때는 `diag_start.app.js` | `diagAdminPw` |
+| `pages/diag_data_backup.js` · `diag_data_backup.app.js` | `/diag_data_backup` | 지난 정비사례 이관 · 직접 등록 (PPT·PDF·이미지 → AI 추출 → 저장, 자동 일괄 · 보완 모드). `diag_data_backup.js` 는 로더, 고칠 때는 `diag_data_backup.app.js` | 없음 |
 | `pages/assets/` | | 피트스톱 로고·아이콘·글꼴 (원본의 base64 그림을 파일로 뺌) · 소개 페이지 사진과 증서 이미지(`profile-*`) | |
 
 새 운영 페이지는 `pages/<이름>.js` 로 추가하고 위 표에 한 줄 적습니다.
@@ -101,3 +102,12 @@
 - 관리자 비밀번호는 저장소에 없고 위젯의 `diagAdminPw` 에서 읽습니다. 값이 없으면 관리자 확인 창에서 안내가 뜹니다
 - `diag_start.js`(로더)는 고치지 않습니다. `diag_start.app.js` 를 10분마다 바뀌는 주소로 부르므로 고친 내용이 10분 안에 보입니다
 - 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/diag_start.app.js` 를 엽니다
+
+## 정비사례 직접 등록 · 이관 (pages/diag_data_backup, 2026-12-19)
+```html
+<div id="s9-diag_data_backup"></div>
+<script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/diag_data_backup.js"></script>
+```
+- 원본 아임웹 코드 위젯을 그대로 옮긴 것입니다(바꾼 내용 없음). 구조와 반영 방법은 위 정비 진단실과 같습니다
+- supabase-js 와 JSZip 은 `diag_data_backup.app.js` 가 직접 불러오므로 위젯에 따로 넣지 않습니다
+- 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/diag_data_backup.app.js` 를 엽니다
