@@ -95,6 +95,12 @@ loader = r'''/* XIO 전용 진단기 온라인 과정 (%(brand)s) — jsDelivr �
   if(root.getAttribute('data-s9-done')) return; root.setAttribute('data-s9-done','1');
   var token=(root.getAttribute('data-token')||'').trim();
   var HTML=%(html)s;
+  /* iframe 안에서 쓰는 도우미: (1) 화면 전환 때 바깥 페이지를 과정 화면 위쪽으로 올림
+     (2) Vimeo 영상이 끝나면 알려 줌(시청 완료 → 강의 시험) */
+  var HELP="(function(){var fe=window.frameElement;if(fe){window.scrollTo=function(a,b){try{var y=(a&&typeof a==='object')?(a.top||0):(+b||0);var P=fe.ownerDocument.defaultView;var t=fe.getBoundingClientRect().top+y;if(t<0||t>P.innerHeight*0.5){P.scrollTo({top:Math.max(0,P.pageYOffset+t-140),behavior:'smooth'});}}catch(e){}};}"
+   +"var cur=null;function hook(){if(!cur)return;try{cur.f.contentWindow.postMessage(JSON.stringify({method:'addEventListener',value:'ended'}),'*');}catch(e){}}"
+   +"window.addEventListener('message',function(e){if(!cur||!/^https:\\/\\/player\\.vimeo\\.com$/.test(e.origin)||e.source!==cur.f.contentWindow)return;var d=e.data;if(typeof d==='string'){try{d=JSON.parse(d);}catch(x){return;}}if(!d)return;if(d.event==='ready')hook();if(d.event==='ended'&&!cur.done){cur.done=true;try{cur.cb();}catch(x){}}});"
+   +"window.__s9VimeoEnd=function(f,cb){if(!f)return;cur={f:f,cb:cb,done:false};f.addEventListener('load',function(){setTimeout(hook,300);});hook();};})();";
   function msg(t){ root.innerHTML='<div style="padding:40px 16px;text-align:center;font:15px/1.6 sans-serif;color:#555">'+t+'</div>'; }
   if(!token){ msg('이 과정은 회원 전용입니다. 로그인 후 다시 열어 주세요.'); return; }
   msg('강의를 불러오는 중입니다…');
@@ -103,6 +109,7 @@ loader = r'''/* XIO 전용 진단기 온라인 과정 (%(brand)s) — jsDelivr �
     .then(function(res){
       if(!res.ok||!res.j||!res.j.data){ msg((res.j&&res.j.message)||'강의를 열 수 없습니다. 관리자에게 문의해 주세요.'); return; }
       var inject='<script>window.__S9XIO='+JSON.stringify(res.j.data).replace(/<\//g,'<\\/')+';<\/script>';
+      inject+='<script>'+HELP+'<\/script>';
       var doc=HTML.replace(/<script>/,inject+'<script>');
       var f=document.createElement('iframe');
       f.setAttribute('title','XIO 온라인 과정');
