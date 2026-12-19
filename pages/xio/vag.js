@@ -14,8 +14,9 @@
   /* iframe 안에서 쓰는 도우미: (1) 화면 전환 때 바깥 페이지를 과정 화면 위쪽으로 올림
      (2) Vimeo 영상이 끝나면 알려 줌(시청 완료 → 강의 시험) */
   var HELP="(function(){var fe=window.frameElement;if(fe){window.scrollTo=function(a,b){try{var y=(a&&typeof a==='object')?(a.top||0):(+b||0);var P=fe.ownerDocument.defaultView;var t=fe.getBoundingClientRect().top+y;if(t<0||t>P.innerHeight*0.5){P.scrollTo({top:Math.max(0,P.pageYOffset+t-140),behavior:'smooth'});}}catch(e){}};}"
-   +"var cur=null;function hook(){if(!cur)return;try{cur.f.contentWindow.postMessage(JSON.stringify({method:'addEventListener',value:'ended'}),'*');}catch(e){}}"
-   +"window.addEventListener('message',function(e){if(!cur||!/^https:\\/\\/player\\.vimeo\\.com$/.test(e.origin)||e.source!==cur.f.contentWindow)return;var d=e.data;if(typeof d==='string'){try{d=JSON.parse(d);}catch(x){return;}}if(!d)return;if(d.event==='ready')hook();if(d.event==='ended'&&!cur.done){cur.done=true;try{cur.cb();}catch(x){}}});"
+   +"var cur=null;function hook(){if(!cur)return;['ended','timeupdate'].forEach(function(n){try{cur.f.contentWindow.postMessage(JSON.stringify({method:'addEventListener',value:n}),'*');}catch(e){}});}"
+   +"window.addEventListener('message',function(e){if(!cur||!/^https:\\/\\/player\\.vimeo\\.com$/.test(e.origin)||e.source!==cur.f.contentWindow)return;var d=e.data;if(typeof d==='string'){try{d=JSON.parse(d);}catch(x){return;}}if(!d||!d.event)return;if(d.event==='ready'){hook();return;}"
+   +"var x=d.data||{};var end=d.event==='ended'||(d.event==='timeupdate'&&x.duration>30&&(x.duration-x.seconds<=1.5||x.percent>=0.99));if(end&&!cur.done){cur.done=true;try{cur.cb();}catch(y){}}});"
    +"window.__s9VimeoEnd=function(f,cb){if(!f)return;cur={f:f,cb:cb,done:false};f.addEventListener('load',function(){setTimeout(hook,300);});hook();};})();";
   function msg(t){ root.innerHTML='<div style="padding:40px 16px;text-align:center;font:15px/1.6 sans-serif;color:#555">'+t+'</div>'; }
   if(!token){ msg('이 과정은 회원 전용입니다. 로그인 후 다시 열어 주세요.'); return; }
