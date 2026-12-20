@@ -158,3 +158,6 @@
 ```
 - 원본 아임웹 코드 위젯을 그대로 옮긴 것입니다(바꾼 내용 없음, 내장 글꼴 2개 포함). 원본은 `src/main/diag_cats.html`
 - 고칠 땐 원본을 고친 뒤 `python3 tools/wrap_widget.py src/main/diag_cats.html pages/main/diag_cats.js s9m2-root "메인 · 4분야"` → push → 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/main/diag_cats.js`
+
+## 로더와 .app.js (2026-12-21)
+`pages/main`·`pages/diag`·`pages/edu`·`pages/xio` 의 `X.js` 는 바뀌지 않는 로더이고, 실제 화면은 같은 폴더의 `X.app.js` 입니다. 로더가 `X.app.js` 를 10분마다 바뀌는 주소로 불러오므로, `X.app.js` 를 고쳐 push 하고 퍼지하면 방문자에게 10분 안에 반영됩니다. `wrap_widget.py`·`build_xio.py` 는 끝에서 `make_boot.py` 를 불러 자동으로 나눕니다. 아임웹 위젯 줄은 그대로입니다.

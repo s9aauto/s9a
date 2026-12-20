@@ -18,7 +18,7 @@
   <div id="s9xio-<브랜드>" data-token="이용권 토큰"></div>
   <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/xio/<브랜드>.js"></script>
 """
-import re, sys, json, base64, hashlib, os, subprocess
+import os, re, sys, json, base64, hashlib, os, subprocess
 sys.path.insert(0, os.path.dirname(__file__))
 from jsscan import match_end, strip_block_comments
 
@@ -131,3 +131,8 @@ open(out_js, 'w', encoding='utf-8').write(loader)
 if data_out:
     json.dump(extracted, open(data_out, 'w', encoding='utf-8'), ensure_ascii=False)
 print(out_js, len(loader), '자료', {k: len(json.dumps(v, ensure_ascii=False)) for k, v in extracted.items()})
+
+# 로더(바뀌지 않음) + 실제 화면(.app.js)으로 나눔 — 방문자 브라우저 7일 저장 문제 해결
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make_boot import make_boot
+make_boot(out_js)

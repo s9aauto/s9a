@@ -5,7 +5,7 @@
  · 원본 주석(<!-- -->)은 뺌. 원본 내용은 바꾸지 않음
  · 토큰처럼 보이는 문자열(S9test-, eyJhbGci, sk-ant, service_role)이 있으면 멈춤 — 공개 저장소이므로
 """
-import re, sys, json
+import os, re, sys, json
 src, out, root_id, desc = sys.argv[1:5]
 t = open(src, encoding='utf-8').read()
 for bad in ('S9test-', 'eyJhbGci', 'sk-ant', 'service_role'):
@@ -44,3 +44,8 @@ else:
 js.append('})();\n')
 open(out, 'w', encoding='utf-8').write(''.join(js))
 print(out, 'ext', len(ext), 'links', len(hrefs), 'styles', len(styles), 'scripts', len(scripts), 'markup', len(markup))
+
+# 로더(바뀌지 않음) + 실제 화면(.app.js)으로 나눔 — 방문자 브라우저 7일 저장 문제 해결
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make_boot import make_boot
+make_boot(out)
