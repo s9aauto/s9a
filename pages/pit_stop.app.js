@@ -369,7 +369,11 @@ table.reg tr:last-child td{border-bottom:none}
 .vtab[aria-selected="true"]{background:var(--brand);color:#fff}
 .vtab:hover:not([aria-selected="true"]){background:var(--tint);color:var(--brand-deep)}
 
-.tmonths{display:grid;grid-template-columns:1fr 1fr;gap:26px 22px;padding:20px}
+.wrap.w2{max-width:1240px}
+.pickbar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.pickbar .field{margin:0;flex:1;min-width:150px;max-width:260px}
+.pickbar .btn{width:auto;padding:10px 26px;flex:none}
+.tmonths{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 22px;padding:20px}
 .tm-h{display:flex;align-items:baseline;gap:8px;margin-bottom:11px;
   padding-bottom:7px;border-bottom:1.5px solid var(--rule)}
 .tm-h b{font-size:15px;font-weight:700;letter-spacing:-.04em}
@@ -416,7 +420,7 @@ table.reg tr:last-child td{border-bottom:none}
 .tsw.busy{background:#FFFCF4;border-color:#C08E2C;border-width:1.5px}
 .tsw.hol{background:#FCF1EF;border-color:transparent}
 
-.tsum{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule2)}
+.tsum{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule2)}
 .tsum .tsi{padding:16px 20px 18px;border-left:1px solid var(--rule2)}
 .tsum .tsi:first-child{border-left:none}
 .tsum .n{font-weight:700;font-size:28px;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
@@ -425,10 +429,12 @@ table.reg tr:last-child td{border-bottom:none}
 .tsum .l{font-size:10.5px;color:var(--ink3);margin-top:8px;font-weight:500}
 .tsum .who2{font-size:11px;color:var(--ink2);font-weight:300;margin-top:6px;line-height:1.5;letter-spacing:-.02em}
 
-@media (max-width:760px){ .tmonths{grid-template-columns:1fr;padding:16px} }
+@media (max-width:1120px){ .tmonths{grid-template-columns:1fr 1fr} }
+@media (max-width:720px){ .tmonths{grid-template-columns:1fr;padding:16px} }
 @media (max-width:560px){
   .tsum{grid-template-columns:1fr 1fr}
-  .tsum .tsi:nth-child(3){border-left:none;border-top:1px solid var(--rule2);grid-column:span 2}
+  .tsum .tsi:nth-child(n+3){border-top:1px solid var(--rule2)}
+  .tsum .tsi:nth-child(3){border-left:none}
   .tsum .n{font-size:24px}
   .tc{min-height:50px}
   .vtab{padding:6px 9px;font-size:11.5px}
@@ -442,7 +448,7 @@ table.reg tr:last-child td{border-bottom:none}
 }`;
   var st = document.createElement('style'); st.setAttribute('data-s9a', NAME);
   st.textContent = CSS.split('{{S9A_BASE}}').join(BASE); put(st);
-  var HTML = `<div class="top"><div class="wrap"><div class="top-in">
+  var HTML = `<div class="top"><div class="wrap hdr-wrap"><div class="top-in">
   <img class="logo" src="{{S9A_BASE}}assets/pitstop-logo.png" alt="S9 MOTORS">
   <span class="divider"></span>
   <span class="ttl">피트스톱<em>PIT&nbsp;STOP</em></span>
@@ -456,7 +462,7 @@ table.reg tr:last-child td{border-bottom:none}
   </div>
 </div></div></div>
 
-<div class="wrap"><div id="app"><div class="card"><div class="empty">불러오는 중…</div></div></div></div>
+<div class="wrap app-wrap"><div id="app"><div class="card"><div class="empty">불러오는 중…</div></div></div></div>
 
 <div class="ovl" id="regDoc" hidden>
 <div class="doc" role="dialog" aria-modal="true" aria-label="S9 연차 및 휴무 관리 규정">
@@ -781,27 +787,41 @@ window.PITSTOP = {
   var view = "mine";
   var busy = false, flash = "";
 
-  /* ---------- 본인 선택 ------------------------------------ */
+  /* ---------- 넓은 폭 전환 ------------------------------- */
+  function setWide(on) {
+    ["hdr-wrap", "app-wrap"].forEach(function (c) {
+      var el = document.querySelector("." + c);
+      if (el) el.classList.toggle("w2", !!on);
+    });
+  }
+
+  /* ---------- 메인 (본인 선택 + 전체 일정) ----------------- */
   function renderLogin() {
     document.getElementById("btnOut").hidden = true;
     document.getElementById("vtabs").hidden = true;
+    setWide(true);
+
     if (!P.S.employees.length) {
       app.innerHTML = '<div class="card"><div class="empty"><img src="' + window.S9A_BASE + 'assets/pitstop-icon.png" alt="">' +
         '<b>등록된 직원이 없습니다</b>관리자 페이지에서 직원을 먼저 등록해 주세요.</div></div>';
       return;
     }
+
     app.innerHTML =
-      '<div class="card" style="max-width:380px;margin:40px auto">' +
-        '<div class="card-h"><h2>본인 선택</h2><span class="sub">연차 신청</span></div>' +
-        '<div class="card-b">' +
+      '<div class="card"><div class="card-h"><h2>연차 신청</h2>' +
+        '<span class="sub">본인을 고르면 신청 화면으로 들어갑니다</span></div>' +
+        '<div class="card-b"><div class="pickbar">' +
           '<div class="field"><label for="who">성함</label><select class="in" id="who">' +
             P.S.employees.map(function (e) { return '<option value="' + e.id + '">' + P.esc(e.name) + '</option>'; }).join("") +
           '</select></div>' +
           '<button class="btn" id="go">시작하기</button>' +
-        '</div></div>';
+        '</div></div>' +
+      '</div>' + teamBody("");
+
     document.getElementById("go").onclick = function () {
       me = document.getElementById("who").value;
       sessionStorage.setItem("ps_emp", me);
+      view = "mine";
       render();
     };
   }
@@ -817,7 +837,8 @@ window.PITSTOP = {
     vt.querySelectorAll("[data-v]").forEach(function (b) {
       b.setAttribute("aria-selected", b.dataset.v === view);
     });
-    if (view === "team") { team(emp); return; }
+    if (view === "team") { team(); return; }
+    setWide(false);
 
     var s = P.summary(emp), res = collect(emp, s);
 
@@ -901,7 +922,14 @@ window.PITSTOP = {
 
 
   /* ---------- 전체 일정 ------------------------------------ */
-  function team(emp) {
+  function team() {
+    setWide(true);
+    app.innerHTML = teamBody(me);
+    bindTabs();
+  }
+
+  /* meId: 본인 일정을 검은 테두리로 표시할 직원 id (없으면 "") */
+  function teamBody(meId) {
     var ref = P.today();
     var names = {};
     P.S.employees.forEach(function (e) { names[e.id] = e.name; });
@@ -912,51 +940,57 @@ window.PITSTOP = {
       (byDate[r.date] = byDate[r.date] || []).push(r);
     });
     Object.keys(byDate).forEach(function (d) {
-      byDate[d].sort(function (a, b) {
-        var x = (names[a.empId] || ""), y = (names[b.empId] || "");
-        return x < y ? -1 : x > y ? 1 : 0;
+      byDate[d].sort(function (x, y) {
+        var p = (names[x.empId] || ""), q = (names[y.empId] || "");
+        return p < q ? -1 : p > q ? 1 : 0;
       });
     });
 
-    var m0 = new Date(ref.getFullYear(), ref.getMonth(), 1);
-    var m1 = new Date(ref.getFullYear(), ref.getMonth() + 1, 1);
+    var ms = [-1, 0, 1].map(function (k) {
+      return new Date(ref.getFullYear(), ref.getMonth() + k, 1);
+    });
+    var labels = ["저번 달", "이번 달", "다음 달"];
 
     var tISO = P.iso(ref);
     var offToday = (byDate[tISO] || []).map(function (r) {
       return (names[r.empId] || "?") +
         (r.type === "am" ? " 오전" : r.type === "pm" ? " 오후" : "");
     });
+
+    /* 앞으로 2명 이상 겹치는 날 */
+    var endISO = P.iso(new Date(ms[2].getFullYear(), ms[2].getMonth() + 1, 0));
     var busy = 0;
     Object.keys(byDate).forEach(function (d) {
-      var mo = d.slice(0, 7);
-      if ((mo === P.iso(m0).slice(0, 7) || mo === P.iso(m1).slice(0, 7)) && byDate[d].length >= 2) busy++;
+      if (d >= tISO && d <= endISO && byDate[d].length >= 2) busy++;
     });
 
-    app.innerHTML =
-      '<div class="card">' +
+    return '<div class="card">' +
         '<div class="who" style="padding-bottom:4px"><div style="flex:1">' +
           '<div class="who-name">전체 일정</div>' +
-          '<div class="who-meta">' + P.S.employees.length + '명 · ' +
-            (ref.getMonth() + 1) + '월 – ' + (m1.getMonth() + 1) + '월 휴무 현황</div>' +
+          '<div class="who-meta">직원 ' + P.S.employees.length + '명 · ' +
+            (ms[0].getMonth() + 1) + '월 – ' + (ms[2].getMonth() + 1) + '월 휴무 현황</div>' +
         '</div></div>' +
         '<div class="tsum">' +
           '<div class="tsi"><div class="n' + (offToday.length ? ' gold' : '') + '">' +
             offToday.length + '<small>명</small></div><div class="l">오늘 휴무</div>' +
             (offToday.length ? '<div class="who2">' + P.esc(offToday.join(", ")) + '</div>' : '') +
           '</div>' +
-          '<div class="tsi"><div class="n">' + P.num(monthUsed(byDate, m0)) +
-            '<small>일</small></div><div class="l">' + (m0.getMonth() + 1) + '월 사용</div></div>' +
-          '<div class="tsi"><div class="n">' + P.num(monthUsed(byDate, m1)) +
-            '<small>일</small></div><div class="l">' + (m1.getMonth() + 1) + '월 예정</div></div>' +
+          ms.map(function (m, i) {
+            return '<div class="tsi"><div class="n">' + P.num(monthUsed(byDate, m)) +
+              '<small>일</small></div><div class="l">' + labels[i] + ' ' +
+              (i === 2 ? '예정' : '사용') + '</div></div>';
+          }).join("") +
         '</div>' +
       '</div>' +
 
       (busy ? '<div class="card"><div class="card-b" style="padding-bottom:6px">' +
-        '<div class="note warn"><span class="k">!</span><span>이 기간에 <b>2명 이상</b>이 함께 쉬는 날이 ' +
+        '<div class="note warn"><span class="k">!</span><span>오늘 이후로 <b>2명 이상</b>이 함께 쉬는 날이 ' +
         '<b>' + busy + '일</b> 있습니다. 달력에서 노란 테두리로 표시됩니다.</span></div></div></div>' : '') +
 
       '<div class="card">' +
-        '<div class="tmonths">' + teamMonth(m0, byDate, names) + teamMonth(m1, byDate, names) + '</div>' +
+        '<div class="tmonths">' +
+          ms.map(function (m, i) { return teamMonth(m, byDate, names, meId, labels[i]); }).join("") +
+        '</div>' +
         '<div class="tlegend">' +
           '<span><i class="tsw"></i>종일</span>' +
           '<span><i class="tsw am"></i>오전 반차</span>' +
@@ -965,15 +999,7 @@ window.PITSTOP = {
           '<span><i class="tsw busy"></i>2명 이상</span>' +
           '<span><i class="tsw hol"></i>공휴일</span>' +
         '</div>' +
-      '</div>' +
-
-      '<div class="card"><div class="card-b">' +
-        '<div class="note info"><span class="k">i</span><span>' +
-          '본인 일정은 <b>검은 테두리</b>로 표시됩니다. 승인 대기 중인 신청도 함께 보이므로, ' +
-          '겹치는 날이 있으면 신청 전에 미리 조율해 주세요.</span></div>' +
-      '</div></div>';
-
-    bindTabs();
+      '</div>';
   }
 
   function monthUsed(byDate, m) {
@@ -985,7 +1011,7 @@ window.PITSTOP = {
     return n;
   }
 
-  function teamMonth(m, byDate, names) {
+  function teamMonth(m, byDate, names, meId, label) {
     var y = m.getFullYear(), mo = m.getMonth();
     var dim = new Date(y, mo + 1, 0).getDate(), lead = new Date(y, mo, 1).getDay();
     var tISO = P.iso(P.today()), cells = "";
@@ -1005,7 +1031,7 @@ window.PITSTOP = {
       list.slice(0, 3).forEach(function (r) {
         var c = "tchip" + (r.type === "full" ? "" : " " + r.type) +
                 (r.status === "pending" ? " wait" : "") +
-                (r.empId === me ? " mine" : "");
+                (meId && r.empId === meId ? " mine" : "");
         var lbl = { full: "종일", am: "오전 반차", pm: "오후 반차" }[r.type];
         var stt = { pending: "승인 대기", approved: "승인", rejected: "반려" }[r.status] || "";
         chips += '<span class="' + c + '" title="' + P.esc(names[r.empId] || "?") +
@@ -1020,7 +1046,8 @@ window.PITSTOP = {
 
     return '<div class="tm"><div class="tm-h">' +
       '<span class="yr">' + y + '</span><b>' + (mo + 1) + '월</b>' +
-      '<span class="cnt">휴무 <b>' + P.num(monthUsed(byDate, m)) + '일</b></span>' +
+      '<span class="cnt">' + (label ? label + ' · ' : '') +
+        '휴무 <b>' + P.num(monthUsed(byDate, m)) + '일</b></span>' +
       '</div><div class="tg">' +
       P.DOW.map(function (n, i) {
         return '<span class="tw' + (i === 0 ? ' sun' : i === 6 ? ' sat' : P.offDow(i) ? ' off' : '') +
