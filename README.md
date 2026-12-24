@@ -16,7 +16,7 @@
 | `pages/worklog.js` | `/worklog` | 작업일지 기록 (직원용) | 없음 |
 | `pages/work_admin.js` | `/work_admin` | 작업일지 검토 (관리자) | `workAdminKey` |
 | `pages/worklog_admin.js` | `/worklog_admin` | 작업시간 변경요청 승인 (관리자) | `laborAdminKey` |
-| `pages/pit_stop.js` | `/pit_stop` | 피트스톱 연차 신청 (직원용) | 없음 |
+| `pages/pit_stop.js` · `pit_stop.app.js` | `/pit_stop` | 피트스톱 연차 신청 (직원용) — 내 연차 · 전체 일정(전 직원 휴무 달력) 탭. `pit_stop.js` 는 로더, 고칠 때는 `pit_stop.app.js` | 없음 |
 | `pages/pit_stop_admin.js` | `/pit_stop_admin` | 피트스톱 연차 관리자 | `pitstopAdminPw` |
 | `pages/diag/powertrain.js` · `chassis.js` · `body.js` · `electrical.js` | 증상·고장코드 4분야 다이어그램 | 파워트레인·섀시·차체·전기 진단 다이어그램 (원본 OneDrive 008 디자인, 07-03~08-30판) | 없음 |
 | `pages/diag/back_<분야>.js` | 각 분야 게시판 상단 | 다이어그램으로 돌아가기 버튼 | 없음 |
