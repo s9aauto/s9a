@@ -362,6 +362,7 @@ table.reg tr:last-child td{border-bottom:none}
 }
 /* ══ 전체 일정 ════════════════════════════════════════ */
 .vtabs{display:flex;gap:3px;margin-right:4px}
+.vtabs[hidden]{display:none}
 .vtab{font-size:12.5px;padding:7px 14px;color:var(--ink2);border-radius:3px;font-weight:500;
   letter-spacing:-.02em;white-space:nowrap}
 .vtab[aria-selected="true"]{background:var(--brand);color:#fff}
