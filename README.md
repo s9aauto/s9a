@@ -48,14 +48,16 @@
 1. 맨 위 블록: 스타일(`CSS`)과 화면(`HTML`)을 로더 자리에 넣음 — 원본 `<style>`·마크업 그대로
 2. 그 아래 「원본 스크립트」: 원본 `<script>` 그대로, 키 값만 `window.S9_CFG` 에서 읽도록 바꿈
 
-## S9 지점 전용 페이지 — 아임웹 코드 위젯 2줄
+## S9 지점 전용 페이지 — 아임웹 코드 위젯 2줄 (2026-12-28 부터 커밋 고정)
 ```html
 <div id="s9-branch" data-branch=""></div>
-<script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/branch.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@<커밋 해시>/pages/branch.js"></script>
 ```
 - `data-branch="강남점"` 처럼 넣으면 헤더에 지점명 표시, 비우면 "지점 전용 페이지"
-- `branch.js` 가 같은 폴더의 `branch.css` 를 자동으로 불러옴
+- `branch.js` 가 같은 커밋의 `branch.css` 를 자동으로 불러옴
 - 링크 추가·수정: `branch.js` 의 `MARKUP` 안 `<ul class="bay">` 의 `<li>` 를 복사해 고침
+- 반영: push → 아임웹 `/s9team` 위젯(코드 설정)의 src 커밋 해시를 새 해시로 바꾸고 게시. `@main` + 퍼지 방식은 push 직후 퍼지하면 예전 내용이 다시 저장되는 일이 있어(12-28) 이 페이지는 커밋 고정으로 바꿈. 지금 위젯: `0c2962d32ac53dd0327a7e4efb122be321f99feb`
+- "데이터 검수함" 항목 옆 **대기 건수 배지**: 이 브라우저에 검수함(`/s9review`) 직원 로그인이 남아 있을 때만 표시(Edge `review` 의 `count`). 직원이 아니면 아무것도 안 보임
 
 ## 배선구 대표 소개 페이지 — 아임웹 코드 위젯 2줄
 ```html
