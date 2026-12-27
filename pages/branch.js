@@ -91,7 +91,7 @@
     <li>
       <a href="https://s9a.co.kr/s9review">
         <span class="ic admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v12H8l-4 4z"/><path d="M8.5 11l2.5 2.5 4.5-5"/></svg></span>
-        <span class="txt"><span class="t">데이터 검수함</span><span class="d"><span class="badge">관리자</span>회원 제안·AI 질문 등록 · 작업시간 변경요청 승인</span></span>
+        <span class="txt"><span class="t">데이터 검수함<span class="cnt" id="s9ReviewCnt" hidden></span></span><span class="d"><span class="badge">관리자</span>회원 제안·AI 질문 등록 · 작업시간 변경요청 승인</span></span>
         <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
       </a>
     </li>
@@ -134,4 +134,42 @@
     document.getElementById('s9Date').textContent =
       new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date());
   } catch (e) {}
+
+  /* 데이터 검수함 대기 건수 배지 (2026-12-28)
+     · 검수함(/s9review)에서 S9 회원 로그인을 한 직원 계정이 이 브라우저에 남아 있을 때만 표시 — 같은 저장 키(s9_member_session_v1)
+     · 직원이 아니거나 로그인이 없으면 조용히 생략. 실패해도 메뉴에는 영향 없음 */
+  (function () {
+    var SB = 'https://sdzcpjogqvhqkrbvzoxx.supabase.co', KEY = 'sb_publishable_LyJzLPc51UEWHtPtLJqqIg_ugA1D_78', LS = 's9_member_session_v1';
+    var el = document.getElementById('s9ReviewCnt'); if (!el) return;
+    var x = null; try { x = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
+    if (!x || !x.a) return;
+    function session() {
+      if (x.e - 60 > Date.now() / 1000) return Promise.resolve(x.a);
+      if (!x.r) return Promise.resolve('');
+      return fetch(SB + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': KEY }, body: JSON.stringify({ refresh_token: x.r }) })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !j.access_token) return '';
+          var y = { a: j.access_token, r: j.refresh_token, e: Math.floor(Date.now() / 1000) + (j.expires_in || 3600), m: (j.user && j.user.email) || x.m || '' };
+          try { localStorage.setItem(LS, JSON.stringify(y)); } catch (e) {}
+          return y.a;
+        }).catch(function () { return ''; });
+    }
+    session().then(function (t) {
+      if (!t) return;
+      return fetch(SB + '/functions/v1/review', { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': KEY }, body: JSON.stringify({ action: 'count', session: t }) })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !j.ok) return;
+          var n = (j.pending | 0), c = (j.changes | 0), m = (j.member | 0);
+          var parts = [];
+          if (n) parts.push('대기 ' + n + (m ? ' · 회원 ' + m : ''));
+          if (c) parts.push('변경요청 ' + c);
+          el.textContent = parts.length ? parts.join(' · ') : '대기 없음';
+          el.className = 'cnt' + ((n || c) ? ' hot' : '');
+          el.hidden = false;
+          if (n || c) { var a = el.closest('a'); if (a) a.setAttribute('href', 'https://s9a.co.kr/s9review' + (!n && c ? '?tab=changes' : '')); }
+        });
+    }).catch(function () {});
+  })();
 })();

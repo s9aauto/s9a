@@ -38,5 +38,8 @@
 #s9-branch .chev{display:grid; place-items:center; color:#A3ACB5}
 #s9-branch .chev svg{width:20px; height:20px}
 #s9-branch .badge{display:inline-block; margin-right:6px; padding:1px 7px; border-radius:999px; background:var(--accent-soft); color:var(--accent-ink); font-size:12px; font-weight:600; line-height:1.5}
+#s9-branch .cnt{display:inline-block; margin-left:8px; padding:1px 8px; border-radius:999px; background:#EEF1F4; color:#5B6671; font-size:12px; font-weight:700; line-height:1.6; vertical-align:2px; white-space:nowrap}
+#s9-branch .cnt.hot{background:#FEE2E2; color:#991B1B}
+#s9-branch .cnt[hidden]{display:none}
 #s9-branch .foot{margin-top:36px; font-size:13px; color:var(--faint)}
 #s9-branch .foot p{margin:0}
