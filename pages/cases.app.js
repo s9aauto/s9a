@@ -6,7 +6,7 @@
    · 주소: /cases/?bmode=view&idx=(게시글 번호) 에서 동작합니다. /cases/?s9case=(번호) 는 게시글 없이 한 건을 보는 확인용입니다.
    · 이 파일에 비밀값은 없습니다(KEY 는 공개용 키).
    · 고친 뒤: push → 5분쯤 뒤 https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/cases.app.js
-   v1 2026-12-27 */
+   v1 2026-12-27 · v1.1 같은 날: 확인용 주소의 공개 항목 제목 크기 고침 */
 (function () {
   'use strict';
   if (window.__s9casesLoaded) return;
@@ -122,9 +122,9 @@
     + '#s9cv .s9cv-who{margin-left:auto;font-size:13px;color:#555}'
     + '#s9cv .s9cv-who button{border:0;background:none;color:#555;text-decoration:underline;cursor:pointer;font-size:13px;padding:0 0 0 8px}'
     + '#s9cv .s9cv-body{padding:16px 18px 18px}'
-    + '#s9cv .s9cv-body h4{margin:18px 0 6px;font-size:15px;font-weight:700}'
+    + '#s9cv h4{margin:18px 0 6px;padding:0;font-size:15px;font-weight:700;line-height:1.5;color:#1a1a1a}'
     + '#s9cv .s9cv-body h4:first-child{margin-top:0}'
-    + '#s9cv .s9cv-body p{margin:0 0 8px}'
+    + '#s9cv p{margin:0 0 8px}'
     + '#s9cv .s9cv-sub{font-size:13px;color:#555;font-weight:400}'
     + '#s9cv ul.s9cv-toc{margin:8px 0 14px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}'
     + '#s9cv ul.s9cv-toc li{font-size:13px;padding:3px 10px;border:1px solid #d9dde3;border-radius:999px;background:#fafbfc}'
@@ -146,7 +146,8 @@
     + '#s9cv .s9cv-xio{margin:14px 0 0;padding:14px 18px;border:1px solid #d9dde3;border-radius:10px;background:#fafbfc;font-size:14px}'
     + '#s9cv .s9cv-xio a{font-weight:600;text-decoration:underline;color:#1a1a1a}'
     + '#s9cv .s9cv-pub{margin:0 0 14px;padding:16px 18px;border:1px solid #d9dde3;border-radius:10px;background:#fff}'
-    + '#s9cv .s9cv-pub h3{margin:0 0 10px;font-size:18px}'
+    + '#s9cv .s9cv-pub h3{margin:0 0 10px;padding:0;font-size:18px;font-weight:700;line-height:1.4;color:#1a1a1a}'
+    + '#s9cv .s9cv-pub h3 + h4{margin-top:0}'
     + '.s9cv-modal{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;font-size:15px;line-height:1.6;color:#1a1a1a}'
     + '.s9cv-modal[hidden]{display:none}'
     + '.s9cv-modal *{box-sizing:border-box}'
