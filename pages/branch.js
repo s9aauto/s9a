@@ -1,11 +1,12 @@
 /* S9 지점 전용 페이지 — jsDelivr 로더용 (원본 s9 지점전용 페이지_s9team_2612 · 옮김 2026-12-15)
-   아임웹 코드 위젯에는 아래 2줄만 둡니다.
+   아임웹 코드 위젯에는 아래 2줄만 둡니다. (2026-12-28 부터 커밋 고정 — @main 은 jsDelivr 퍼지 뒤에도 갱신이 늦어 배지 반영이 안 됐음)
      <div id="s9-branch" data-branch=""></div>
-     <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/branch.js"></script>
+     <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@<커밋 해시>/pages/branch.js"></script>
+   · 반영: git push → 위젯 src 의 커밋 해시를 새 해시로 바꿔 게시 (CSS 는 같은 커밋에서 자동으로 따라옴)
    · data-branch 에 지점명(예: "강남점")을 넣으면 헤더에 표시, 비우면 "지점 전용 페이지"
    · 접근 제한은 아임웹 회원 등급(페이지 접근 권한)으로 처리합니다. 이 파일 자체에는 잠금이 없습니다.
    · 링크를 추가·수정하려면 아래 MARKUP 의 <ul class="bay"> 안 <li> 를 복사해 고치면 됩니다.
-   수정 후: git push → https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/branch.js */
+   (예전 방식: @main + purge.jsdelivr.net — 더 쓰지 않음) */
 (function () {
   'use strict';
   var cs = document.currentScript;
