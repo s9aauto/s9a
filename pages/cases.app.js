@@ -6,7 +6,7 @@
    · 주소: /cases/?bmode=view&idx=(게시글 번호) 에서 동작합니다. /cases/?s9case=(번호) 는 게시글 없이 한 건을 보는 확인용입니다.
    · 이 파일에 비밀값은 없습니다(KEY 는 공개용 키).
    · 고친 뒤: push → 5분쯤 뒤 https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/cases.app.js
-   v1 2026-12-27 · v1.1 같은 날: 확인용 주소의 공개 항목 제목 크기 고침 */
+   v1 2026-12-27 · v1.1 같은 날: 확인용 주소의 공개 항목 제목 크기 고침 · v1.2: 확인용 주소에서 내려갈 때 상단 메뉴에 가리지 않게 */
 (function () {
   'use strict';
   if (window.__s9casesLoaded) return;
@@ -112,7 +112,7 @@
 
   // ── 모양 ──
   var CSS = ''
-    + '#s9cv{margin:28px 0 8px;font-size:15px;line-height:1.7;color:#1a1a1a;word-break:keep-all;overflow-wrap:anywhere}'
+    + '#s9cv{margin:28px 0 8px;font-size:15px;line-height:1.7;color:#1a1a1a;word-break:keep-all;overflow-wrap:anywhere;scroll-margin-top:200px}'
     + '#s9cv *{box-sizing:border-box}'
     + '#s9cv .s9cv-card{border:1px solid #d9dde3;border-radius:10px;background:#fff;overflow:hidden}'
     + '#s9cv .s9cv-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 18px;background:#f4f6f8;border-bottom:1px solid #d9dde3}'
