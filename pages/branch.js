@@ -19,7 +19,8 @@
 
   if (!document.querySelector('link[data-s9-branch-css]')) {
     var link = document.createElement('link');
-    link.rel = 'stylesheet'; link.href = base + 'branch.css'; link.setAttribute('data-s9-branch-css', '');
+    var ver = ((cs && cs.src || '').match(/[?&]v=([^&#]+)/) || [])[1] || '';   // 위젯 src 의 ?v= 를 CSS 에도 붙여 함께 새로 고침
+    link.rel = 'stylesheet'; link.href = base + 'branch.css' + (ver ? '?v=' + ver : ''); link.setAttribute('data-s9-branch-css', '');
     document.head.appendChild(link);
   }
 
