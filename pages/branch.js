@@ -89,16 +89,9 @@
       </a>
     </li>
     <li>
-      <a href="https://s9a.co.kr/worklog_admin">
-        <span class="ic admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span>
-        <span class="txt"><span class="t">작업시간 변경요청 승인</span><span class="d"><span class="badge">관리자</span>변경 요청 검토와 승인</span></span>
-        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-      </a>
-    </li>
-    <li>
       <a href="https://s9a.co.kr/s9review">
         <span class="ic admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v12H8l-4 4z"/><path d="M8.5 11l2.5 2.5 4.5-5"/></svg></span>
-        <span class="txt"><span class="t">데이터 검수함</span><span class="d"><span class="badge">관리자</span>회원 제안·AI 질문 작업시간 검수와 등록</span></span>
+        <span class="txt"><span class="t">데이터 검수함</span><span class="d"><span class="badge">관리자</span>회원 제안·AI 질문 등록 · 작업시간 변경요청 승인</span></span>
         <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
       </a>
     </li>
