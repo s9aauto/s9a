@@ -22,6 +22,7 @@
 | `pages/diag/back_<분야>.js` | 각 분야 게시판 상단 | 다이어그램으로 돌아가기 버튼 | 없음 |
 | `pages/diag_start.js` · `diag_start.app.js` | `/diag_start` | 정비 진단실 — 차량진단 · 고장사례 검색 · 사례 수정 · 보고서 (v16). `diag_start.js` 는 로더, 고칠 때는 `diag_start.app.js` | `diagAdminPw` |
 | `pages/diag_data_backup.js` · `diag_data_backup.app.js` | `/diag_data_backup` | 지난 정비사례 이관 · 직접 등록 (PPT·PDF·이미지 → AI 추출 → 저장, 자동 일괄 · 보완 모드). `diag_data_backup.js` 는 로더, 고칠 때는 `diag_data_backup.app.js` | 없음 |
+| `pages/cases.js` · `cases.app.js` | `/cases` | 고장코드별 정비사례 게시판 — 게시글 아래 "회원 전용 전체 내용" 칸 (서버 함수 `case-view` 가 회원·열람권을 확인한 뒤에만 유료 내용을 줌). `cases.js` 는 로더, 고칠 때는 `cases.app.js` | 없음 |
 | `pages/work_manual.js` · `work_manual.app.js` | `/work_manual` | 작업 매뉴얼 작성 v10.7 (구독자용 — 사진·PPTX·PDF → AI 읽기 → 적용 범위 → 접수·보완). `work_manual.js` 는 로더, 고칠 때는 `work_manual.app.js` | `memberToken` |
 | `pages/manual_admin.js` · `manual_admin.app.js` | `/manual_admin` | 작업 매뉴얼 승인 v6.3 (관리자 — 직접 수정·저장·승인·보완 요청·거절). `manual_admin.js` 는 로더, 고칠 때는 `manual_admin.app.js` | `laborAdminKey` · `memberToken` |
 | `pages/edu/s9edu.js` | `/s9edu` | 에스나인 전문가 과정 소개 (원본 `src/edu/s9edu.html`) | 없음 |
@@ -116,6 +117,19 @@
 - 원본 아임웹 코드 위젯을 그대로 옮긴 것입니다(바꾼 내용 없음). 구조와 반영 방법은 위 정비 진단실과 같습니다
 - supabase-js 와 JSZip 은 `diag_data_backup.app.js` 가 직접 불러오므로 위젯에 따로 넣지 않습니다
 - 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/diag_data_backup.app.js` 를 엽니다
+
+## 고장코드별 정비사례 (pages/cases, 2026-12-27)
+```html
+<div id="s9-cases"></div>
+<script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/cases.js"></script>
+```
+- 공개 게시판 `/cases` 의 게시글 아래에 "회원 전용 전체 내용" 칸을 그립니다. 공개 글(게시판 본문)은 건드리지 않습니다
+- 유료 내용은 서버 함수 `case-view` 가 회원과 열람권을 확인한 뒤에만 줍니다. 이 파일은 받은 것만 그립니다. 사례는 게시글 번호로만 찾고 사례 번호는 쓰지 않습니다
+- 로그인은 정비제원(4시리즈) 페이지와 같은 S9 회원 계정이고 브라우저 저장 키도 같습니다(`s9_member_session_v1`). 정기구독 회원은 `/s9_sub` 의 키로 확인합니다
+- 사례 출력표(`s9d_case_pub`)에 없는 게시글에는 칸이 생기지 않습니다. 판매를 켜지 않은 사례는 "검수 중"으로 나옵니다
+- 확인용 주소 `/cases/?s9case=<게시글 번호>` 는 게시글 없이 한 건을 봅니다(테스트 사례용)
+- "전문가를 찾는다면" 칸은 꺼 두었습니다(`XIO_ON`). XIO 업체 동의를 확인한 뒤에 켭니다
+- `cases.js`(로더)는 고치지 않습니다. 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/cases.app.js` 를 엽니다
 
 ## 작업 매뉴얼 작성 (pages/work_manual, 2026-12-19)
 ```html
