@@ -24,11 +24,12 @@
 | `pages/diag_start.js` · `diag_start.app.js` | `/diag_start` | 정비 진단실 — 차량진단 · 고장사례 검색 · 사례 수정 · 보고서 (v16). `diag_start.js` 는 로더, 고칠 때는 `diag_start.app.js` | `diagAdminPw` |
 | `pages/diag_data_backup.js` · `diag_data_backup.app.js` | `/diag_data_backup` | 지난 정비사례 이관 · 직접 등록 (PPT·PDF·이미지 → AI 추출 → 저장, 자동 일괄 · 보완 모드). `diag_data_backup.js` 는 로더, 고칠 때는 `diag_data_backup.app.js` | 없음 |
 | `pages/cases.js` · `cases.app.js` | `/cases` | 고장코드별 정비사례 게시판 — 게시글 아래 "회원 전용 전체 내용" 칸 (서버 함수 `case-view` 가 회원·열람권을 확인한 뒤에만 유료 내용을 줌). `cases.js` 는 로더, 고칠 때는 `cases.app.js` | 없음 |
-| `pages/side.js` · `side.app.js` | 증상별 게시판 좌측 칸 (2027-01-01 엔진냉각 `/1_1_01_001` 부터) | 내 기여 카드 — 로그인한 S9 계정의 프로필(표시 이름·업체명·이메일·뺏지) · 이용권(무제한 / 열람권 남은 건수와 결제 단추) · 작업일지·작업시간 제안·제원정보 업로드·정비사례 요약, 운영진에게는 검수 대기와 「회원 기여 현황 열기」 (서버 함수 `member-profile` 의 `my_card` · `my_card_save`). PC 화면 전용. `side.js` 는 로더, 고칠 때는 `side.app.js` | 없음 (로그인에 쓰는 공개 키는 `side.js` 에 — `branch.js` 와 같은 값) |
+| `pages/side.js` · `side.app.js` | 증상별 게시판 좌측 칸 (2027-01-01 엔진냉각 `/1_1_01_001` 부터) | 내 기여 카드 — 로그인한 S9 계정의 프로필(표시 이름·업체명·이메일·뺏지) · 수강 과정(XIO 과정 기한·강의실 입장, 2027-01-02) · 이용권(무제한 / 열람권 남은 건수와 결제 단추) · 작업일지·작업시간 제안·제원정보 업로드·정비사례 요약, 운영진에게는 검수 대기와 「회원 기여 현황 열기」 (서버 함수 `member-profile` 의 `my_card` · `my_card_save`). PC 화면 전용. `side.js` 는 로더, 고칠 때는 `side.app.js` | 없음 (로그인에 쓰는 공개 키는 `side.js` 에 — `branch.js` 와 같은 값) |
 | `pages/work_manual.js` · `work_manual.app.js` | `/work_manual` | 작업 매뉴얼 작성 v10.7 (구독자용 — 사진·PPTX·PDF → AI 읽기 → 적용 범위 → 접수·보완). `work_manual.js` 는 로더, 고칠 때는 `work_manual.app.js` | `memberToken` |
 | `pages/manual_admin.js` · `manual_admin.app.js` | `/manual_admin` | 작업 매뉴얼 승인 v6.3 (관리자 — 직접 수정·저장·승인·보완 요청·거절). `manual_admin.js` 는 로더, 고칠 때는 `manual_admin.app.js` | `laborAdminKey` · `memberToken` |
 | `pages/edu/s9edu.js` | `/s9edu` | 에스나인 전문가 과정 소개 (원본 `src/edu/s9edu.html`) | 없음 |
 | `pages/xio/members.js` | `/xio_members` | XIO 자격증 이수자 확인 — 지도·목록 (원본 `src/xio/members.html`, Supabase `xio_members` 공개 읽기) | 없음 |
+| `pages/xio/bmw.js` · `benz.js` · `vag.js` (+ `.app.js`) | `/xio_bmw` · `/xio_benz` · `/xio_vag` | XIO 전용진단기 과정 강의실 — 화면만 여기 있고 강의 자료는 서버 함수 `xio-course` 가 권한을 확인한 뒤에만 줌. BMW 는 2027-01-02 부터 S9 회원 로그인(좌측 카드) + 수강권으로 열림(아래 「XIO 전용 진단기 온라인 과정」). `.js` 는 로더, 만들 때는 `tools/build_xio.py` · `tools/rewrap_xio.py` | 없음 (BMW) · 위젯의 `data-token` (벤츠·VAG, 예전 방식) |
 | `pages/xio/lab.js` | `/XIO_lab` | XIO 전용진단기 과정 입구 — 브랜드별 수강생 입장·결제 연결 (원본 `src/xio/lab.html`, 주소는 스크립트 맨 위 COURSE·PAY) | 없음 |
 | `pages/assets/` | | 피트스톱 로고·아이콘·글꼴 (원본의 base64 그림을 파일로 뺌) · 소개 페이지 사진과 증서 이미지(`profile-*`) | |
 
@@ -104,11 +105,20 @@
 - 파워트레인의 변속기 3개(오일 누유·레버 오작동·변속 이상)와 하이브리드·EV 3개 항목은 원본에서 링크가 비어 있음(`#`)
 
 
-## XIO 전용 진단기 온라인 과정 (pages/xio, 2026-12-17)
+## XIO 전용 진단기 온라인 과정 (pages/xio, 2026-12-17 · 2027-01-02 BMW 는 S9 회원 로그인으로)
 - 벤츠·BMW·VAG 과정의 **화면만** 있습니다. 강의 영상 번호·문제·정답·해설은 이 저장소에 없습니다.
-- 회원 전용 아임웹 페이지의 코드 위젯이 `data-token` 을 Supabase 함수 `xio-course` 에 보내면, 확인된 경우에만 자료를 받아 화면(iframe) 안에 넣습니다.
-- 원본 HTML을 고친 뒤 `python3 tools/build_xio.py <benz|bmw|vag> <원본.html> <자료.json>` 로 다시 만들고 push → `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/xio/<브랜드>.js`
-- 자료.json 은 절대 이 저장소에 넣지 마세요.
+- 강의 자료는 Supabase 함수 `xio-course` 가 권한을 확인한 뒤에만 보내고, 로더가 받아서 화면(iframe) 안에 넣습니다. 확인하는 길은 둘입니다.
+  - **S9 회원 로그인 + 수강권 (BMW, 2027-01-02)** — 게시판 좌측 「내 기여 카드」의 S9 로그인과 같은 로그인입니다(저장 자리 `s9_member_session_v1`). 로더는 로그인 토큰만 보내고, 누구인지·수강권이 있는지는 서버가 확인합니다(DB 함수 `xio_course_access_for`). 수강권이 있으면 「교육생 확인」(이름·휴대폰 뒷자리) 없이 바로 열리고, 진도는 서버가 알려 준 교육생 번호(`s9:회원번호`)로 저장됩니다. 영상 유의사항 동의 창은 처음 한 번 그대로 뜹니다.
+  - **페이지 토큰 (예전 방식 — 벤츠·VAG 는 아직 이 방식)** — 위젯의 `data-token` 을 보내면, DB 표 `xio_course_access` 에 그 과정의 토큰이 켜져(`active`) 있을 때만 통합니다. 이때는 예전처럼 「교육생 확인」 화면이 나옵니다. **BMW 의 토큰은 2027-01-02 에 껐습니다**(페이지가 로그인 없이 열리는 상태였고 토큰이 페이지 소스에 보였음). 아임웹 위젯에 남아 있는 `data-token` 은 이제 쓰이지 않으니 지워도 됩니다.
+- **결제 → 수강권 (자동)**: 과정 상품표 `xio_course_products`(아임웹 상품 번호 → 과정·이용 일수)에 켜진 상품의 결제를 `s9-pay` 가 5분마다 확인해, 결제한 계정(사이트 가입 이메일)의 S9 회원에 수강권(`xio_course_grants`)을 넣습니다(DB 함수 `xio_course_grant`, 장부 `xio_pay_orders`). 지금 켜진 상품: **320 = BMW, 결제 시각부터 30일**. 계정이 없으면 열람권 결제와 같은 규칙으로 만들어집니다(처음 비밀번호 = 휴대폰 번호 뒤 네 자리, 첫 로그인 때 바꿔야 열림). 유효한 수강권이 있는 과정을 다시 결제하면 그 끝에서 이어 붙고, 취소·환불이 접수된 주문은 장부에 `review` 로 남아 담당자가 확인합니다(수강권을 자동으로 끄지 않음).
+- **승인 → 수강권 (담당자)**: 결제와 상관없이 이메일에 직접 넣을 때 — SQL 편집기에서 `select public.xio_course_approve('이메일', 'bmw', 30, '메모', '이름', '휴대폰 뒤 네 자리');` 끄기는 `update public.xio_course_grants set active = false where id = <번호>;`
+- 운영진(S9지점 명단 `s9_branch` 의 `ops`)은 수강권이 없어도 강의실이 열립니다(확인·관리용). 화면 위쪽 줄에 「운영진 계정으로 열람 중」이라고 나옵니다.
+- 화면: 로그인 전에는 안내와 [S9 로그인]·[과정 결제하기]. [S9 로그인]은 좌측 카드가 보이는 화면에서는 카드의 로그인을 열고(카드가 `data-s9-login` 을 가로챔), 카드가 없는 좁은 화면에서는 그 자리에서 로그인합니다(처음 비밀번호 바꾸기 · 비밀번호 다시 정하기 포함). 수강권이 없는 계정에는 결제 안내와 「결제했어요 · 결제 확인」(`s9-pay` 의 `check`)이 나옵니다. 열린 뒤에는 위쪽 줄에 이름·수강 기한·로그아웃이 보입니다.
+- 만들기: 로더 틀은 `tools/xio_loader.js`(그대로도 문법이 맞는 JS), 과정 이름·결제 주소는 `tools/xio_loader.py` 의 `COURSE`.
+  - 원본 HTML 을 고쳤을 때: `python3 tools/build_xio.py <benz|bmw|vag> <원본.html> <자료.json>` → push → 퍼지. 자료.json 은 절대 이 저장소에 넣지 마세요(서버의 `xio_course_data` 에 올립니다).
+  - 로더만 바꿀 때(화면은 그대로): `python3 tools/rewrap_xio.py <benz|bmw|vag>` → push → 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/xio/<브랜드>.app.js`
+- **벤츠·VAG 를 같은 방식으로 바꿀 때**: ① `xio_course_products` 에 상품 줄 추가(벤츠 321 · VAG 322, `mode` 는 `dry` 로 먼저 보고 `on`) ② `python3 tools/rewrap_xio.py benz vag` 후 push·퍼지 — 그 전에 원본 화면이 교육생 번호를 받는 자리(`window.IMWEB_MEMBER`)를 BMW 와 같게 쓰는지 확인(2027-01-02 기준 벤츠·VAG 원본은 BMW 와 조금 다름) ③ 실제 페이지에서 확인한 뒤 `update public.xio_course_access set active = false where brand = '<브랜드>';` 로 토큰을 끔. 지금은 `/xio_benz`·`/xio_vag` 도 로그인 없이 열리는 상태입니다.
+- 되돌리기(BMW 를 예전 방식으로): `update public.xio_course_access set active = true where brand = 'bmw';` — 토큰이 다시 통해 누구나 「교육생 확인」으로 들어올 수 있게 됩니다. 로더는 그대로 두어도 됩니다(로그인한 수강생은 회원 방식, 나머지는 토큰 방식으로 열림).
 
 
 ## 정비 진단실 (pages/diag_start, 2026-12-19)
@@ -144,7 +154,7 @@
 - "전문가를 찾는다면" 칸은 꺼 두었습니다(`XIO_ON`). XIO 업체 동의를 확인한 뒤에 켭니다
 - `cases.js`(로더)는 고치지 않습니다. 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/cases.app.js` 를 엽니다
 
-## 게시판 좌측 칸 — 내 기여 카드 (pages/side, 2027-01-01 · 같은 날 밤 2판 · 2027-01-02 2.1판 로그인 한 곳으로)
+## 게시판 좌측 칸 — 내 기여 카드 (pages/side, 2027-01-01 · 같은 날 밤 2판 · 2027-01-02 2.1판 로그인 한 곳으로 · 2.2판 XIO 과정 수강권)
 ```html
 <div id="s9-side"></div>
 <script async src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/side.js"></script>
@@ -162,6 +172,10 @@
   - 카드에서 로그인·로그아웃·비밀번호 바꾸기를 마치면, S9 로그인을 쓰는 화면이 있는 페이지(`window.S9Member` 가 있음)는 새로 불러옵니다(그 화면이 새 로그인으로 다시 열리게 — 화면 안 로그인도 같은 방식이었음). 그런 화면이 없는 게시판 페이지는 카드만 바뀝니다
   - 카드 로그인 창으로 옮겨 온 것: 처음 비밀번호 안내 · 로그인이 안 되면 결제 확인을 한 번 돌리고 다시 로그인(방금 결제한 분, 페이지당 한 번) · 비밀번호 다시 정하기(메일 인증번호 — Supabase 로그인 서버의 `recover`·`verify`) · 카카오톡 문의
   - 정기구독(사이트 로그인)으로 열린 화면에서는 카드에 그 사실을 적습니다(그 화면은 구독자 키로 열려 열람권이 차감되지 않음). 정비사례 화면의 [로그아웃]을 누르면 카드도 로그인 전 모양으로 따라갑니다
+- **XIO 과정 수강권(2.2판, 2027-01-02)**: 과정 결제(또는 담당자 승인)로 수강권이 들어온 계정에는 프로필 아래 「수강 과정」 칸이 생깁니다 — 과정 이름 · 기한(남은 날) · 「강의실 입장」 단추(`/xio_bmw` 등), 뺏지 「수강 BMW」
+  - 값은 서버가 `my_card` 의 이용권(`plan`) 안에 `courses` 로 함께 줍니다(DB 함수 `s9_profile_card` — 지금 유효한 수강권만, 과정마다 가장 늦은 기한). 함수 `member-profile` 은 `plan` 을 통째로 넘기므로 고치지 않았습니다. 열람권 칸은 과정과 별개라 그대로 나옵니다
+  - 강의실 페이지(XIO 로더가 `window.S9Xio` 를 둠)에서는 로그인 전 문구가 「과정 수강생은 여기서 로그인해 주세요」로 바뀌고, 그 과정은 단추 대신 「지금 이 화면이 강의실이에요」로 나옵니다. 강의실의 [S9 로그인] 단추도 이 카드의 로그인을 엽니다(자리 이름 `s9-xio-<브랜드>-page` 안의 `data-s9-login` — 2.1판의 가로채기 그대로)
+  - 강의실 로더는 `window.S9Member` 를 만들므로(정비사례 화면과 같은 것), 카드에서 로그인·로그아웃·비밀번호 바꾸기를 마치면 강의실 페이지도 새로 불러와집니다
 - 누구의 것인지는 **서버가 로그인 토큰으로 확인**합니다(Supabase 함수 `member-profile` 의 `my_card` → DB 함수 `s9_profile_card`, 서비스 롤 전용). 화면은 동작 이름과 로그인 토큰(꾸미기 저장 때는 두 칸도)만 보내고, 이메일·회원번호·역할·이용권을 보내지 않습니다. 답에는 이메일·전화·번호·다른 사람 이름이 없습니다(이메일은 화면이 이 브라우저의 로그인 것을 보여 줌)
 - 받은 값은 1분 동안 브라우저에 두었다가 다시 씁니다(`s9_side_card_v2` — 남은 건수가 보이므로 짧게. 1판은 5분). 좌측 칸이 숨겨진 화면에서는 서버를 부르지 않습니다
 - 너비(2판): 아임웹 좌측 칸(200px)과 본문은 그대로 두고, 화면이 넓어 좌측 칸 왼쪽에 빈 여백이 있으면 **카드만 그 여백으로 넓힙니다**(화면 끝에서 12px, 최대 400px, 24px 미만이면 그대로). `margin-left:-N` + `min-width:calc(100% + N)` 으로 적습니다 — px 로 못 박으면 표의 칸인 좌측 칸이 스스로 넓어져 본문을 밉니다. 카드 자체는 `width:0; min-width:100%` 라 긴 글(이메일 등)이 좌측 칸을 넓히지 못합니다. 브라우저 가로 1,920px 에서 약 364px, 1,600px 이하에서는 185px 그대로
@@ -169,7 +183,7 @@
 - `side.js`(로더)는 고치지 않습니다. 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/side.app.js` 를 엽니다. 퍼지 뒤에 CDN 파일이 새 것인지 꼭 확인하고, 옛 내용이면 몇 분 뒤 다시 퍼지합니다(2027-01-01: push 5분 뒤 퍼지에서는 옛 내용이 다시 잡혔고, 11분 뒤 퍼지에서 바뀜)
 - 내릴 때: 가장 확실한 길은 아임웹에서 좌측 칸의 코드 위젯을 지우고 게시하는 것입니다. 아임웹을 건드리지 않으려면 `side.app.js` 를 빈 파일로 바꿔 push·퍼지합니다 — 퍼지가 제대로 먹으면 10분쯤 뒤부터 카드가 사라지지만, 위 줄처럼 퍼지가 옛 내용을 다시 잡으면 더 걸립니다
 - 아임웹은 코드 위젯의 `<script>` 를 위젯 자리에서 빼서 본문 끝으로 옮겨 싣습니다(`async` 는 그대로). 그래서 자리 `<div id="s9-side"></div>` 가 꼭 있어야 카드가 좌측 칸에 뜹니다
-- 넣은 곳: 엔진냉각 `/1_1_01_001` (위젯 ID `w20270101c851d3e895fb2`, 2027-01-01) · 브랜드 선택 페이지 7곳 `/bmw_select` `/benz_select` `/landrover_select` `/porsche_select` `/vw_select` `/audi_select` `/mini_select` (대표가 엔진냉각의 위젯을 복사해 넣음, 2027-01-02 소스에서 확인). 좌측 칸 윗선에서 20px 내려 시작합니다(본문 쪽 첫 위젯과 윗선 맞춤)
+- 넣은 곳: 엔진냉각 `/1_1_01_001` (위젯 ID `w20270101c851d3e895fb2`, 2027-01-01) · 브랜드 선택 페이지 7곳 `/bmw_select` `/benz_select` `/landrover_select` `/porsche_select` `/vw_select` `/audi_select` `/mini_select` (대표가 엔진냉각의 위젯을 복사해 넣음, 2027-01-02 소스에서 확인) · XIO 강의실 3곳 `/xio_bmw` `/xio_benz` `/xio_vag` (같은 날 소스에서 확인, `/xio_bmw` 의 위젯 ID `w2027010295658d79e1a27`). 좌측 칸 윗선에서 20px 내려 시작합니다(본문 쪽 첫 위젯과 윗선 맞춤)
 
 ## 작업 매뉴얼 작성 (pages/work_manual, 2026-12-19)
 ```html

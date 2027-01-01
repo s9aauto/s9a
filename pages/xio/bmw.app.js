@@ -1,13 +1,25 @@
-/* XIO 전용 진단기 온라인 과정 (bmw) — jsDelivr 로더 (tools/build_xio.py 로 만듦, 직접 고치지 마세요)
-   아임웹 회원 전용 페이지 코드 위젯:
-     <div id="s9xio-bmw" data-token="이용권 토큰"></div>
+/* XIO 전용 진단기 온라인 과정 (bmw) — jsDelivr 로더 (tools/build_xio.py · tools/rewrap_xio.py 가 tools/xio_loader.js 로 만듦, 직접 고치지 마세요)
+   아임웹 페이지 코드 위젯:
+     <div id="s9xio-bmw"></div>
      <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/xio/bmw.js"></script>
-   화면만 공개 저장소에 있고, 강의 영상 번호·문제·정답은 Supabase 함수 xio-course 가 토큰을 확인한 뒤에만 보냅니다. */
+   화면만 공개 저장소에 있고, 강의 영상 번호·문제·정답은 Supabase 함수 xio-course 가 권한을 확인한 뒤에만 보냅니다.
+   권한 확인 (2027-01-02 부터 S9 회원 로그인):
+     · 게시판 좌측 「내 기여 카드」의 S9 로그인과 같은 로그인입니다(같은 저장 자리 s9_member_session_v1). 이 파일은 로그인 토큰만 서버에 보내고,
+       누구인지·수강권이 있는지는 서버가 확인합니다. 수강권은 과정 결제가 확인되면(s9-pay) 결제한 계정에 자동으로 들어갑니다.
+     · 수강권이 있으면 「교육생 확인」(이름·휴대폰 뒷자리) 없이 바로 열리고, 진도는 서버가 알려 준 교육생 번호(s9:회원번호)로 저장됩니다.
+     · 로그인 전: 로그인 안내. 좌측 카드가 보이는 화면에서는 [S9 로그인]이 카드의 로그인을 열고(카드가 가로챔 — data-s9-login),
+       카드가 없는 화면(좁은 화면)에서는 이 자리에서 로그인합니다(처음 비밀번호 바꾸기 · 비밀번호 다시 정하기 포함).
+     · 수강권이 없는 계정: 결제 안내와 「결제했어요 · 결제 확인」(s9-pay 의 check — 좌측 카드와 같은 호출)
+   예전 방식(위젯의 data-token)은 서버에서 그 과정의 토큰이 켜져 있을 때만 통합니다(그때는 예전처럼 「교육생 확인」 화면이 나옵니다). */
 (function(){
   'use strict';
+  var BRAND="bmw", TITLE="BMW 전용진단기 기본과정", URL_PAY="https://s9a.co.kr/1524/?idx=320";
+  var ROOT='s9xio-'+BRAND;
+  var SB='https://sdzcpjogqvhqkrbvzoxx.supabase.co', KEY='sb_publishable_LyJzLPc51UEWHtPtLJqqIg_ugA1D_78';   // 다른 페이지 파일(side.js · cases.app.js)에 이미 들어 있는 공개 값
+  var FUNC=SB+'/functions/v1/xio-course', FN_PAY=SB+'/functions/v1/s9-pay', URL_ASK='https://pf.kakao.com/_xnmmjxj/chat', LS='s9_member_session_v1';
   var cs=document.currentScript;
-  var root=document.getElementById("s9xio-bmw");
-  if(!root){ root=document.createElement('div'); root.id="s9xio-bmw"; (cs&&cs.parentNode?cs.parentNode:document.body).insertBefore(root, cs||null); }
+  var root=document.getElementById(ROOT);
+  if(!root){ root=document.createElement('div'); root.id=ROOT; (cs&&cs.parentNode?cs.parentNode:document.body).insertBefore(root, cs||null); }
   if(root.getAttribute('data-s9-done')) return; root.setAttribute('data-s9-done','1');
   var token=(root.getAttribute('data-token')||'').trim();
   var HTML="<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>에스나인정비연구소 — BMW 전용 진단기 교육과정</title>\n<style>\n  /* ── 폰트: Gmarket Sans (대주제 Bold / 중주제 Medium / 내용 Light) + 한국기계연구원 Bold ── */\n  @font-face{font-family:'GmarketSans';font-weight:700;font-style:normal;font-display:swap;\n    src:url(https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/xio/fonts/bmw-a82ee72eb9.woff) format('woff');}\n  @font-face{font-family:'GmarketSans';font-weight:500;font-style:normal;font-display:swap;\n    src:url(https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/xio/fonts/bmw-fbd20a8077.woff) format('woff');}\n  @font-face{font-family:'GmarketSans';font-weight:300;font-style:normal;font-display:swap;\n    src:url(https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/xio/fonts/bmw-669082cfd6.woff) format('woff');}\n  @font-face{font-family:'KIMM';font-weight:700;font-style:normal;font-display:swap;\n    src:url(https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/xio/fonts/bmw-2b881cac7e.woff) format('woff');}\n\n  :root{\n    --white:#FFFFFF;\n    --bg-soft:#F6F6F6;\n    --line:#E6E6E6;\n    --ink:#262626;\n    --gray:#6F6F6F;\n    --bmw-blue:#1C69D4;      /* BMW 디지털 블루 */\n    --bmw-blue-dark:#0653B6;\n    --m-light:#009ADA;       /* M 스트라이프 */\n    --m-navy:#16588E;\n    --m-red:#E7222E;\n    --ok:#0F8A4B;\n    --radius:4px;            /* BMW 스타일: 각진 모서리 */\n  }\n  *{margin:0;padding:0;box-sizing:border-box}\n  body{\n    background:var(--white);color:var(--ink);\n    font-family:'GmarketSans',\"Apple SD Gothic Neo\",\"Malgun Gothic\",Arial,sans-serif;\n    font-weight:300;             /* 내용: Light */\n    line-height:1.6;\n  }\n  .wrap{max-width:1000px;margin:0 auto;padding:0 20px 90px}\n\n  /* ── M 스트라이프 (시그니처) ── */\n  .m-stripe{display:flex;height:4px;width:100%}\n  .m-stripe span{flex:1}\n  .m-stripe .s1{background:var(--m-light)}\n  .m-stripe .s2{background:var(--m-navy)}\n  .m-stripe .s3{background:var(--m-red)}\n  .m-stripe.slim{width:56px;height:3px}\n\n  /* ── 헤더 ── */\n  header{padding:34px 0 24px;border-bottom:1px solid var(--line);\n    display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}\n  .brand small{display:block;font-size:11px;letter-spacing:.24em;color:var(--bmw-blue);\n    font-weight:700;margin:10px 0 8px;text-transform:uppercase}\n  .brand h1{font-size:27px;font-weight:700;letter-spacing:-.02em}\n  .brand p{color:var(--gray);font-size:14px;margin-top:5px}\n\n  /* 이수율 링 */\n  .gauge{display:flex;align-items:center;gap:16px}\n  .ring{position:relative;width:92px;height:92px}\n  .ring svg{transform:rotate(-90deg)}\n  .ring circle{fill:none;stroke-width:7}\n  .ring .bg{stroke:#EDEDED}\n  .ring .fg{stroke:var(--bmw-blue);stroke-linecap:butt;transition:stroke-dashoffset .6s ease}\n  .ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;\n    font-size:18px;font-weight:700;color:var(--bmw-blue)}\n  .gauge-label{font-size:13px;color:var(--gray)}\n  .gauge-label b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}\n\n  /* ── 진행 바 ── */\n  .track{margin:22px 0 30px}\n  .track-bar{height:5px;background:#EDEDED;overflow:hidden}\n  .track-fill{height:100%;background:var(--bmw-blue);width:0%;transition:width .6s ease}\n  .track-meta{display:flex;justify-content:space-between;margin-top:8px;\n    font-size:11.5px;color:var(--gray);letter-spacing:.14em;font-weight:600}\n\n  /* ── 챕터 리스트 ── */\n  .chapter{border:1px solid var(--line);margin-bottom:14px;background:var(--white);\n    transition:border-color .15s}\n  .chapter:hover{border-color:var(--bmw-blue)}\n  .chapter.done{border-left:4px solid var(--ok)}\n  .chapter.prep{opacity:.55}\n  .ch-head{display:flex;align-items:center;gap:16px;padding:18px 20px;cursor:pointer;\n    background:none;border:none;width:100%;text-align:left;font:inherit;color:inherit}\n  .ch-head:focus-visible{outline:2px solid var(--bmw-blue);outline-offset:-2px}\n  .ch-num{font-size:12px;font-weight:700;color:var(--bmw-blue);letter-spacing:.1em;\n    min-width:88px;text-transform:uppercase}\n  .ch-title{flex:1}\n  .ch-title h3{font-size:16px;font-weight:700;letter-spacing:-.01em}\n  .ch-title p{font-size:12.5px;color:var(--gray);margin-top:2px}\n  .badge{font-size:11px;padding:4px 11px;font-weight:700;letter-spacing:.04em;white-space:nowrap}\n  .badge.done{background:#E8F5EE;color:var(--ok)}\n  .badge.open{background:#EAF1FB;color:var(--bmw-blue)}\n  .badge.prep{background:#F0F0F0;color:#9A9A9A}\n  .badge.prog{background:#FFF4E3;color:#B4740E}\n  .chev{color:#B5B5B5;font-size:13px;transition:transform .2s}\n  .chapter.expanded .chev{transform:rotate(90deg)}\n\n  /* 강의 목록 */\n  .ch-body{display:none;border-top:1px solid var(--line);background:var(--bg-soft)}\n  .chapter.expanded .ch-body{display:block}\n  /* 강의 행: [체크 · 강의명 재생영역] + [강의별 이수 확인 시험] */\n  .lecture{display:flex;align-items:center;gap:12px;padding:9px 20px 9px 34px;\n    border-bottom:1px solid var(--line)}\n  .lecture:last-of-type{border-bottom:none}\n  .lec-open{display:flex;align-items:center;gap:14px;flex:1;min-width:0;\n    background:none;border:none;padding:7px 0;cursor:pointer;\n    text-align:left;font:inherit;color:inherit}\n  .lec-open:hover .lec-name{color:var(--bmw-blue)}\n  .lec-open:focus-visible{outline:2px solid var(--bmw-blue);outline-offset:2px}\n  .lec-check{width:19px;height:19px;border:1.5px solid #C6C6C6;border-radius:50%;\n    display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;flex-shrink:0}\n  .lecture.watched .lec-check{background:var(--bmw-blue);border-color:var(--bmw-blue)}\n  .lecture.passed .lec-check{background:var(--ok);border-color:var(--ok)}\n  .lec-name{flex:1;font-size:13.5px;transition:color .12s}\n  .lecture.passed .lec-name{color:var(--gray)}\n  .lec-play{font-size:12px;color:var(--bmw-blue);font-weight:700;white-space:nowrap}\n  .lec-exam{display:flex;align-items:center;gap:9px;flex-shrink:0}\n  .lec-exam .note{font-size:11.5px;color:#9A9A9A;white-space:nowrap}\n  .lec-exam .ok{font-size:11.5px;color:var(--ok);font-weight:500;white-space:nowrap}\n  .btn.mini{padding:7px 13px;font-size:12px}\n  .ch-quiz-row{padding:13px 20px 14px 34px;border-top:1px solid var(--line);\n    background:#F1F1F1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}\n  .ch-quiz-note{font-size:12.5px;color:var(--gray)}\n  @media (max-width:640px){\n    .lecture{flex-wrap:wrap;padding-left:20px}\n    .lec-exam{width:100%;padding-left:33px;padding-bottom:4px}\n    .ch-quiz-row{padding-left:20px}\n  }\n\n  /* ── 버튼 ── */\n  .btn{background:var(--bmw-blue);color:#fff;border:none;border-radius:var(--radius);\n    padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;\n    transition:background .15s;letter-spacing:.01em}\n  .btn:hover{background:var(--bmw-blue-dark)}\n  .btn.ghost{background:var(--white);color:var(--ink);border:1px solid var(--line)}\n  .btn.ghost:hover{border-color:var(--bmw-blue);color:var(--bmw-blue);background:var(--white)}\n  .btn:disabled{background:#D8D8D8;cursor:not-allowed}\n\n  /* ── 플레이어 화면 ── */\n  .home.hidden{display:none}\n  .player{display:none}\n  .player.active{display:block}\n  .back{background:none;border:none;color:var(--bmw-blue);font-size:14px;cursor:pointer;\n    padding:22px 0 6px;font-weight:700;font-family:inherit}\n  .player .crumb{font-size:12px;color:var(--gray);letter-spacing:.08em;font-weight:600;\n    text-transform:uppercase;margin-bottom:4px}\n  .player h2{font-size:21px;font-weight:700;letter-spacing:-.015em;margin-bottom:16px}\n  .video-box{position:relative;padding-top:56.25%;background:#000;overflow:hidden;\n    border:1px solid var(--line)}\n  .video-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}\n  .player .actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}\n  .watch-hint{font-size:12.5px;color:var(--gray)}\n\n  /* ── 퀴즈 화면 ── */\n  .quizview{display:none}\n  .quizview.active{display:block}\n  .quizview h2{font-size:21px;font-weight:700;margin:4px 0 4px}\n  .quizview .rule{font-size:13.5px;color:var(--gray);margin-bottom:20px}\n  .q{border:1px solid var(--line);padding:16px 18px;margin-bottom:12px;background:var(--white)}\n  .q p{font-size:14.5px;font-weight:700;margin-bottom:10px}\n  .q label{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;font-size:13.5px;\n    cursor:pointer;color:#4B4B4B}\n  .q label:hover{background:var(--bg-soft)}\n  .q input{margin-top:3px;accent-color:var(--bmw-blue)}\n  .q.correct{border-color:var(--ok);border-left-width:4px}\n  .q.wrong{border-color:var(--m-red);border-left-width:4px}\n  .q .no{display:inline-block;min-width:17px;color:var(--gray);font-weight:500}\n  .q.graded label{cursor:default}\n  .q.graded label:hover{background:none}\n  .q.graded .answer{background:#EFF7F2;color:var(--ok);font-weight:500}\n  .q .exp{display:none;margin-top:11px;padding:10px 13px;background:var(--bg-soft);\n    border-left:3px solid var(--bmw-blue);font-size:12.5px;color:#4B4B4B;line-height:1.55}\n  .q.graded .exp{display:block}\n  .q .exp b{font-weight:500;color:var(--ink)}\n  .quiz-score{display:flex;align-items:baseline;gap:10px;margin-bottom:18px}\n  .quiz-score .n{font-size:13px;color:var(--gray)}\n  .quiz-result{margin-top:14px;font-size:15px;font-weight:700;display:none}\n  .quiz-result.show{display:block}\n  .quiz-result.pass{color:var(--ok)}\n  .quiz-result.fail{color:var(--m-red)}\n\n  /* ── 수료 배너 ── */\n  .cert{display:none;margin-top:26px;padding:0;border:1px solid var(--bmw-blue)}\n  .cert.show{display:block}\n  .cert-inner{padding:22px 24px}\n  .cert b{font-size:17px;color:var(--bmw-blue)}\n  .cert p{font-size:13.5px;color:var(--gray);margin-top:4px}\n\n  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);\n    background:var(--ink);color:#fff;padding:12px 22px;font-size:14px;opacity:0;\n    transition:all .3s;pointer-events:none;z-index:50;border-radius:var(--radius)}\n  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}\n\n\n  /* ── 타이포그래피 위계 ──\n     대주제  : GmarketSans Bold(700)\n     중주제  : GmarketSans Medium(500)\n     내용    : GmarketSans Light(300)\n     브랜드  : 한국기계연구원 Bold        */\n  .brand h1, .player h2, .quizview h2, .cert b{font-weight:700}\n  .ch-title h3, .ch-num, .badge, .btn, .lec-play, .q p,\n  .gauge-label b, .ring .pct, .track-meta, .quiz-result,\n  .back, .crumb, .ch-quiz-note b{font-weight:500}\n  .brand p, .ch-title p, .lec-name, .q label, .gauge-label,\n  .watch-hint, .ch-quiz-note, .rule, .cert p{font-weight:300}\n  .brand small{\n    font-family:'KIMM','GmarketSans',sans-serif;font-weight:700;\n    font-size:15px;letter-spacing:.06em;text-transform:none;\n  }\n\n\n  /* ── 교육생 확인 게이트 ── */\n  .gate{position:fixed;inset:0;background:rgba(255,255,255,.97);z-index:100;\n    display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}\n  .gate.show{display:block}\n  .gate-center{min-height:100%;box-sizing:border-box;display:flex;\n    align-items:center;justify-content:center;padding:24px 16px}\n  .gate-box{width:100%;max-width:400px;border:1px solid var(--line);padding:30px 28px;background:#fff;margin:0 auto}\n  .gate-box h2{font-size:20px;font-weight:700;margin-bottom:6px}\n  .gate-box p{font-size:13px;color:var(--gray);margin-bottom:18px;line-height:1.6}\n  .gate-box label{display:block;font-size:12.5px;font-weight:500;margin:12px 0 6px}\n  .gate-box input{width:100%;border:1px solid var(--line);padding:11px 12px;font-size:14px;\n    font-family:inherit;border-radius:var(--radius)}\n  .gate-box input:focus{outline:none;border-color:var(--bmw-blue)}\n  .gate-err{color:var(--m-red)!important;font-weight:500;margin-top:10px;display:none}\n  .gate-err.show{display:block}\n  .gate-foot{margin-top:16px;padding-top:13px;border-top:1px solid var(--line);text-align:center}\n  .gate-foot a{font-size:11.5px;font-weight:400;color:#9FA3A7;text-decoration:none;letter-spacing:.04em}\n  .gate-foot a:hover{color:var(--bmw-blue);text-decoration:underline;text-underline-offset:2px}\n\n  /* ── 영상 유의사항 동의 체크 ── */\n  .agree{display:flex;align-items:flex-start;gap:9px;margin-top:18px;\n    border:1px solid var(--line);background:var(--bg-soft);padding:12px 13px;border-radius:var(--radius)}\n  .agree input[type=checkbox]{width:17px;height:17px;flex:0 0 17px;margin:2px 0 0;accent-color:var(--bmw-blue);cursor:pointer}\n  .agree .txt{font-size:12.5px;font-weight:300;line-height:1.55}\n  .agree label{display:inline;margin:0;font-size:12.5px;font-weight:300;cursor:pointer}\n  .agree .req{color:var(--m-red);font-weight:500}\n  .linkbtn{background:none;border:0;padding:0;font-family:inherit;font-size:12.5px;color:var(--bmw-blue);\n    font-weight:500;text-decoration:underline;text-underline-offset:2px;cursor:pointer}\n\n  /* ── 약관 전문 모달 ── */\n  .terms{position:fixed;inset:0;background:rgba(38,38,38,.55);z-index:120;\n    display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}\n  .terms.show{display:block}\n  .terms-center{min-height:100%;box-sizing:border-box;display:flex;\n    align-items:center;justify-content:center;padding:20px 16px}\n  .terms-box{width:100%;max-width:640px;max-height:calc(100vh - 40px);background:#fff;border:1px solid var(--line);\n    display:flex;flex-direction:column;border-radius:var(--radius);overflow:hidden;margin:0 auto}\n\n  /* iframe(아임웹) 안에 삽입된 경우 — 화면 상단 쪽에 노출 (VAG 페이지와 동일 동작) */\n  .embedded .gate-center,\n  .embedded .terms-center{align-items:flex-start;padding-top:32px}\n  @media (max-height:640px){\n    .gate-box{padding:22px 20px}\n    .gate-center,.terms-center{align-items:flex-start;padding-top:20px}\n  }\n  .terms-hd{padding:18px 24px 14px;border-bottom:1px solid var(--line)}\n  .terms-hd h3{font-size:17px;font-weight:700}\n  .terms-hd p{font-size:12px;color:var(--gray);margin-top:4px;font-weight:300}\n  .terms-body{padding:18px 24px 22px;overflow-y:auto;font-size:13px;font-weight:300;line-height:1.72}\n  .terms-body h4{font-size:13px;font-weight:500;margin:16px 0 5px;color:var(--bmw-blue)}\n  .terms-body h4:first-child{margin-top:0}\n  .terms-body ul{margin:2px 0 0 17px}\n  .terms-body li{margin-bottom:2px}\n  .terms-body .warn{border:1px solid var(--m-red);border-left-width:3px;background:#FDF5F5;\n    padding:12px 14px;margin:16px 0}\n  .terms-body .warn b{font-weight:500;color:var(--m-red)}\n  .terms-body .note{font-size:11.5px;color:var(--gray);margin-top:18px;padding-top:13px;border-top:1px solid var(--line)}\n  .terms-ft{padding:13px 24px;border-top:1px solid var(--line);background:var(--bg-soft);\n    display:flex;gap:9px;justify-content:flex-end;align-items:center;flex-wrap:wrap}\n\n  /* ── 하단 고지 ── */\n  .site-foot{margin-top:38px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;\n    font-weight:300;color:var(--gray);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}\n\n  .who{font-size:12px;color:var(--gray);margin-top:6px}\n  .who b{color:var(--bmw-blue);font-weight:500}\n  .logout{display:none;margin-left:9px;padding:3px 10px;border:1px solid var(--line);background:#fff;\n    font-family:inherit;font-size:11.5px;font-weight:500;color:var(--gray);cursor:pointer;\n    border-radius:var(--radius);vertical-align:1px;transition:.15s}\n  .logout:hover{border-color:var(--bmw-blue);color:var(--bmw-blue)}\n  .logout.show{display:inline-block}\n  .sync-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#C6C6C6;margin-right:5px;vertical-align:1px}\n  .sync-dot.on{background:var(--ok)}\n\n  @media (prefers-reduced-motion:reduce){*{transition:none!important}}\n  @media (max-width:560px){\n    .ch-num{min-width:auto}\n    .ch-head{flex-wrap:wrap;gap:8px}\n  }\n</style>\n</head>\n<body>\n<div class=\"m-stripe\"><span class=\"s1\"></span><span class=\"s2\"></span><span class=\"s3\"></span></div>\n<div class=\"wrap\">\n\n  <header>\n    <div class=\"brand\">\n      <small>에스나인정비연구소</small>\n      <h1>BMW 전용 진단기 교육과정</h1>\n      <p>ISTA-D · ISTA/P · ETK · KSD — 총 7개 챕터 · 강의마다 이수 확인 시험</p>\n      <p class=\"who\" id=\"who\"><span class=\"sync-dot\" id=\"syncDot\"></span><span id=\"whoText\">교육생 확인 전</span><button type=\"button\" class=\"logout\" id=\"btnLogout\" onclick=\"logout()\">로그아웃</button></p>\n    </div>\n    <div class=\"gauge\">\n      <div class=\"ring\">\n        <svg width=\"92\" height=\"92\" viewBox=\"0 0 92 92\">\n          <circle class=\"bg\" cx=\"46\" cy=\"46\" r=\"40\"></circle>\n          <circle class=\"fg\" id=\"ringFg\" cx=\"46\" cy=\"46\" r=\"40\"\n                  stroke-dasharray=\"251.33\" stroke-dashoffset=\"251.33\"></circle>\n        </svg>\n        <div class=\"pct\" id=\"ringPct\">0%</div>\n      </div>\n      <div class=\"gauge-label\"><b>교육 이수율</b><span id=\"doneCount\">0</span> / <span id=\"availCount\">0</span> 강의 이수<br><span id=\"chDone\">0</span> / <span id=\"chTotal\">0</span> 챕터 수료</div>\n    </div>\n  </header>\n\n  <div class=\"track\">\n    <div class=\"track-bar\"><div class=\"track-fill\" id=\"trackFill\"></div></div>\n    <div class=\"track-meta\"><span>COURSE PROGRESS</span><span id=\"trackPct\">0%</span></div>\n  </div>\n\n  \n  <main class=\"home\" id=\"home\">\n    <div id=\"chapters\"></div>\n    <div class=\"cert\" id=\"cert\">\n      <div class=\"m-stripe\"><span class=\"s1\"></span><span class=\"s2\"></span><span class=\"s3\"></span></div>\n      <div class=\"cert-inner\">\n        <b>전 과정 이수 완료</b>\n        <p>현재 개설된 모든 챕터를 수료하셨습니다. 수료증 발급을 신청할 수 있습니다.</p>\n      </div>\n    </div>\n  </main>\n\n  \n  <section class=\"player\" id=\"player\">\n    <button class=\"back\" onclick=\"goHome(true)\">← 챕터 목록으로</button>\n    <p class=\"crumb\" id=\"plCrumb\"></p>\n    <h2 id=\"plTitle\"></h2>\n    <div class=\"video-box\"><iframe id=\"plVideo\" src=\"\" allow=\"autoplay; fullscreen; picture-in-picture\" allowfullscreen title=\"교육 영상\"></iframe></div>\n    <div class=\"actions\">\n      <button class=\"btn\" id=\"btnWatched\" onclick=\"markWatched()\">이 강의 시청 완료</button>\n      <button class=\"btn ghost\" id=\"btnExam\" onclick=\"openQuiz(curCh,curLec)\">이수 확인 시험 응시</button>\n      <button class=\"btn ghost\" id=\"btnNextLec\" onclick=\"nextLecture()\">다음 강의 →</button>\n      <span class=\"watch-hint\" id=\"watchHint\">시청 완료로 표시하면 이 강의의 이수 확인 시험이 열립니다.</span>\n    </div>\n  </section>\n\n  \n  <section class=\"quizview\" id=\"quizview\">\n    <button class=\"back\" onclick=\"goHome(true)\">← 챕터 목록으로</button>\n    <p class=\"crumb\" id=\"qzCrumb\"></p>\n    <h2 id=\"qzTitle\">이수 확인 시험</h2>\n    <p class=\"rule\" id=\"qzRule\"></p>\n    <div id=\"quizBody\"></div>\n    <div class=\"actions\" style=\"display:flex;gap:10px;margin-top:6px\">\n      <button class=\"btn\" onclick=\"gradeQuiz()\">채점하기</button>\n      <button class=\"btn ghost\" onclick=\"renderQuiz()\">다시 풀기</button>\n    </div>\n    <p class=\"quiz-result\" id=\"quizResult\"></p>\n  </section>\n\n  <div class=\"site-foot\">\n    <span>© 에스나인정비연구소 · 본 과정의 모든 영상과 자료는 저작권법으로 보호됩니다. 무단 촬영·복제·공유 시 법적 책임이 따릅니다.</span>\n    <button type=\"button\" class=\"linkbtn\" onclick=\"openTerms()\">영상 저작권 및 수강 유의사항</button>\n    <a class=\"admin-link\" href=\"admin.html\" target=\"_blank\" rel=\"noopener\"\n       style=\"margin-left:auto;font-size:11.5px;color:#9FA3A7;text-decoration:none\">관리자</a>\n  </div>\n\n</div>\n\n\n<div class=\"gate\" id=\"gate\">\n  <div class=\"gate-center\">\n  <div class=\"gate-box\">\n    <div class=\"m-stripe\" style=\"margin-bottom:18px\"><span class=\"s1\"></span><span class=\"s2\"></span><span class=\"s3\"></span></div>\n    <h2>교육생 확인</h2>\n    <p>학습 진행 상황을 저장하기 위해 본인 확인이 필요합니다.<br>최초 1회만 입력하면 됩니다.</p>\n    <label>이름</label>\n    <input type=\"text\" id=\"gateName\" placeholder=\"예) 홍길동\" autocomplete=\"name\">\n    <label>휴대폰 번호 뒷 4자리</label>\n    <input type=\"tel\" id=\"gatePhone\" placeholder=\"예) 1234\" maxlength=\"4\" inputmode=\"numeric\">\n    <div class=\"agree\">\n      <input type=\"checkbox\" id=\"gateAgree\">\n      <span class=\"txt\">\n        <label for=\"gateAgree\"><span class=\"req\">[필수]</span> 영상에 대한 주의사항에 동의합니다.</label><br>\n        <button type=\"button\" class=\"linkbtn\" onclick=\"openTerms()\">영상 저작권 및 수강 유의사항 전문 보기</button>\n      </span>\n    </div>\n    <button class=\"btn\" style=\"width:100%;margin-top:14px\" onclick=\"gateSubmit()\">학습 시작하기</button>\n    <p class=\"gate-err\" id=\"gateErr\"></p>\n    <p class=\"gate-foot\"><a class=\"admin-link\" href=\"admin.html\" target=\"_blank\" rel=\"noopener\">관리자 페이지</a></p>\n  </div>\n  </div>\n</div>\n\n<div class=\"terms\" id=\"terms\" onclick=\"if(!event.target.closest('.terms-box'))closeTerms()\">\n  <div class=\"terms-center\">\n  <div class=\"terms-box\">\n    <div class=\"m-stripe\"><span class=\"s1\"></span><span class=\"s2\"></span><span class=\"s3\"></span></div>\n    <div class=\"terms-hd\">\n      <h3>영상 저작권 및 수강 유의사항</h3>\n      <p>에스나인정비연구소 · BMW 전용 진단기 교육과정 &nbsp;|&nbsp; 필수 동의 사항</p>\n    </div>\n    <div class=\"terms-body\" id=\"termsBody\">\n      <h4>제1조 (저작권의 귀속)</h4>\n      본 과정의 강의 영상, 교안, 이미지, 시험 문항 등 모든 콘텐츠에 대한 저작권은 에스나인정비연구소에 있으며,\n      「저작권법」에 따라 보호됩니다.\n\n      <h4>제2조 (이용 범위)</h4>\n      <ul>\n        <li>수강을 신청한 <b>본인 1인</b>이 개인 학습 목적으로 시청할 권리만 부여됩니다.</li>\n        <li>접속 링크·계정 정보를 타인에게 공유, 양도, 대여할 수 없습니다.</li>\n        <li>하나의 수강 등록으로 여러 사람이 함께 시청하는 것(사업장 단위 공동 시청 포함)은 허용되지 않습니다.</li>\n      </ul>\n\n      <h4>제3조 (금지 행위)</h4>\n      <ul>\n        <li>화면 녹화·촬영·캡처, 음성 녹음, 영상 파일의 다운로드 및 저장</li>\n        <li>SNS·메신저·카페·동영상 플랫폼 등 온·오프라인 매체를 통한 전송, 게시, 배포, 공중송신</li>\n        <li>영상의 편집, 자막 삽입, 번역 등 2차적 저작물의 작성</li>\n        <li>영업·교육·홍보 목적의 무단 상영, 유상 판매 및 재판매</li>\n      </ul>\n\n      <div class=\"warn\">\n        <b>제4조 (위반 시 손해배상액의 예정)</b><br>\n        제2조 및 제3조를 위반한 경우, 콘텐츠 무단 유출로 발생하는 손해액을 개별적으로 산정하기 어려운 사정을 고려하여\n        <b>위반 행위 1건당 해당 과정 교육비의 10배</b>에 해당하는 금액을 「민법」 제398조에 따른 손해배상액의 예정으로 청구합니다.\n        실제 손해액이 예정액을 초과하는 경우 그 초과분은 별도로 청구할 수 있습니다.\n      </div>\n\n      <h4>제5조 (수강 자격의 제한)</h4>\n      위반 사실이 확인된 경우 사전 통지 없이 수강 자격을 정지 또는 해지할 수 있으며,\n      이 경우 잔여 교육비는 환불되지 않습니다.\n\n      <h4>제6조 (법적 조치)</h4>\n      콘텐츠의 무단 복제·배포는 「저작권법」 제136조에 따라 5년 이하의 징역 또는 5천만원 이하의 벌금에 처해질 수 있으며,\n      이는 위 제4조의 민사상 손해배상 책임과 별도로 부과됩니다.\n\n      <h4>제7조 (학습 기록의 수집 · 이용)</h4>\n      <ul>\n        <li>수집 항목: 이름, 휴대폰 번호 뒷 4자리, 강의 시청 및 시험 응시 기록, 동의 일시, 접속 기록</li>\n        <li>이용 목적: 수강 관리, 이수 및 수료 확인, 무단 공유 등 부정 이용 확인</li>\n        <li>보유 기간: 수료 후 3년 (관계 법령상 보관 의무가 있는 경우 해당 기간)</li>\n        <li>부정 이용 확인을 위해 영상 화면에 수강자 식별 정보가 표시될 수 있습니다.</li>\n      </ul>\n\n      <h4>제8조 (동의의 효력)</h4>\n      동의 항목에 체크하는 것은 위 내용을 충분히 읽고 이해하였음을 의미하며, 동의한 일시가 학습 기록과 함께 저장됩니다.\n\n      <p class=\"note\">\n        본 약관 제4조의 손해배상액의 예정은 「민법」 제398조 제2항에 따라 법원이 부당히 과다하다고 인정하는 경우 감액될 수 있습니다.\n        본 약관은 대한민국 법령에 따라 해석되며, 명시되지 않은 사항은 관계 법령 및 일반 상관례에 따릅니다.<br>\n        시행일 2026년 7월 27일 · 에스나인정비연구소\n      </p>\n    </div>\n    <div class=\"terms-ft\" id=\"termsFt\"></div>\n  </div>\n  </div>\n</div>\n\n<div class=\"toast\" id=\"toast\"></div>\n\n<script src=\"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2\"></script>\n<script>\n\nconst CHAPTERS = (window.__S9XIO||{})[\"CHAPTERS\"];\n\n\nfunction passMark(q){ return q.pass || Math.max(1, Math.ceil(q.items.length * 2 / 3)); }\nfunction lecQuiz(ci, li){\n  const l = CHAPTERS[ci] && CHAPTERS[ci].lectures[li];\n  return (l && l.quiz && l.quiz.items && l.quiz.items.length) ? l.quiz : null;\n}\n\nconst KW = (ci, li) => ci + \"-\" + li;            // 시청 완료\nconst KP = (ci, li) => \"pass:\" + ci + \"-\" + li;  // 시험 합격\nfunction isWatched(ci, li){ return !!watched[KW(ci, li)]; }\nfunction isPassed(ci, li){ return !!watched[KP(ci, li)]; }\n\nfunction lecDone(ci, li){ return lecQuiz(ci, li) ? isPassed(ci, li) : isWatched(ci, li); }\nfunction chDoneCount(ci){ return CHAPTERS[ci].lectures.filter((_, li) => lecDone(ci, li)).length; }\nfunction chapterDone(ci){\n  const c = CHAPTERS[ci];\n  return !c.preparing && c.lectures.length > 0 && chDoneCount(ci) === c.lectures.length;\n}\n\nlet watched = {};        // {\"3-0\":true, \"pass:3-0\":true, ...}\nlet completed = [];      // 챕터 수료 여부 (자동 계산 후 저장)\nlet curCh = -1, curLec = -1, quizCh = -1, quizLec = -1;\n\nconst availableIdx = CHAPTERS.map((c,i)=>c.preparing?null:i).filter(v=>v!==null);\nconst TOTAL_LEC = availableIdx.reduce((n,i)=>n+CHAPTERS[i].lectures.length, 0);\n\n\nconst SUPABASE_URL = \"https://sdzcpjogqvhqkrbvzoxx.supabase.co\";   // ← Project URL\nconst SUPABASE_KEY = \"sb_publishable_LyJzLPc51UEWHtPtLJqqIg_ugA1D_78\";               // ← anon public 키\n\n\n\nconst sb = (SUPABASE_URL.includes(\"YOUR_\") || SUPABASE_KEY.includes(\"YOUR_\"))\n  ? null\n  : window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);\n\nlet STUDENT = null;   // {id, name}\n\nfunction detectStudent(){\n  try{ if(sessionStorage.getItem(\"s9-signout\") === \"1\") return null; }catch(e){}\n  const p = new URLSearchParams(location.search);\n  if(window.IMWEB_MEMBER && window.IMWEB_MEMBER.id)\n    return {id:String(window.IMWEB_MEMBER.id), name:window.IMWEB_MEMBER.name||\"\"};\n  if(p.get(\"uid\"))\n    return {id:p.get(\"uid\"), name:p.get(\"uname\")||\"\"};\n  try{\n    const s = localStorage.getItem(\"s9-student\");\n    if(s) return JSON.parse(s);\n  }catch(e){}\n  return null;\n}\nfunction gateSubmit(){\n  const name = document.getElementById(\"gateName\").value.trim();\n  const phone = document.getElementById(\"gatePhone\").value.trim();\n  const err = document.getElementById(\"gateErr\");\n  if(!name || !/^[0-9]{4}$/.test(phone)){\n    err.textContent = \"이름과 전화번호 뒷 4자리를 정확히 입력해주세요.\";\n    err.classList.add(\"show\"); return;\n  }\n  if(!document.getElementById(\"gateAgree\").checked){\n    err.textContent = \"영상에 대한 주의사항 동의가 필요합니다.\";\n    err.classList.add(\"show\"); return;\n  }\n  STUDENT = {id:name+\"-\"+phone, name};\n  try{\n    localStorage.setItem(\"s9-student\", JSON.stringify(STUDENT));\n    sessionStorage.removeItem(\"s9-signout\");\n  }catch(e){}\n  document.getElementById(\"gate\").classList.remove(\"show\");\n  updateWho();\n  loadProgress().then(recordAgree);\n}\n\n\nconst AGREE_KEY = \"agree\";   // watched 객체에 동의 일시를 함께 저장 (DB 스키마 변경 불필요)\nfunction agreeLocalKey(){ return \"s9-bmw-agree-\" + (STUDENT ? STUDENT.id : \"anon\"); }\nfunction hasAgreed(){\n  if(watched && watched[AGREE_KEY]) return true;\n  try{ return !!localStorage.getItem(agreeLocalKey()); }catch(e){ return false; }\n}\nfunction recordAgree(){\n  const now = new Date().toISOString();\n  try{ localStorage.setItem(agreeLocalKey(), now); }catch(e){}\n  if(!watched[AGREE_KEY]){ watched[AGREE_KEY] = now; saveProgress(); }\n}\nlet termsRequire = false;\nfunction openTerms(require){\n  termsRequire = !!require;\n  document.getElementById(\"termsFt\").innerHTML = termsRequire\n    ? '<span style=\"font-size:12px;color:var(--gray);margin-right:auto\">계속하려면 동의가 필요합니다.</span>'\n      + '<button class=\"btn\" onclick=\"agreeFromTerms()\">위 내용에 동의합니다</button>'\n    : '<button class=\"btn ghost\" onclick=\"closeTerms()\">닫기</button>';\n  document.getElementById(\"terms\").classList.add(\"show\");\n  document.getElementById(\"terms\").scrollTop = 0;\n  document.getElementById(\"termsBody\").scrollTop = 0;\n}\nfunction closeTerms(){\n  if(termsRequire) return;\n  document.getElementById(\"terms\").classList.remove(\"show\");\n}\nfunction agreeFromTerms(){\n  recordAgree();\n  termsRequire = false;\n  document.getElementById(\"terms\").classList.remove(\"show\");\n  toast(\"영상 유의사항 동의가 기록되었습니다.\");\n}\nfunction updateWho(){\n  const dot = document.getElementById(\"syncDot\");\n  const t = document.getElementById(\"whoText\");\n  const lo = document.getElementById(\"btnLogout\");\n  if(STUDENT){\n    dot.classList.toggle(\"on\", !!sb);\n    t.innerHTML = `<b>${STUDENT.name || STUDENT.id}</b> 님 · ` +\n      (sb ? \"학습 기록 서버 저장 중\" : \"이 기기에만 저장 중 (Supabase 미설정)\");\n    lo.classList.add(\"show\");\n  }else{\n    dot.classList.remove(\"on\");\n    t.textContent = \"교육생 확인 전\";\n    lo.classList.remove(\"show\");\n  }\n}\n\n\nfunction logout(){\n  if(!confirm(\"로그아웃 하시겠습니까?\\n학습 기록은 서버에 저장되어 있어, 같은 이름과 번호로 다시 입력하면 그대로 이어집니다.\")) return;\n  try{\n    localStorage.removeItem(\"s9-student\");\n    sessionStorage.setItem(\"s9-signout\", \"1\");   // 새로고침 시 자동 로그인 방지\n  }catch(e){}\n  STUDENT = null;\n  watched = {};\n  completed = [];\n  document.getElementById(\"plVideo\").src = \"\";\n  document.getElementById(\"gateName\").value = \"\";\n  document.getElementById(\"gatePhone\").value = \"\";\n  document.getElementById(\"gateAgree\").checked = false;\n  document.getElementById(\"gateErr\").classList.remove(\"show\");\n  show(\"home\");\n  updateWho();\n  render();\n  showGate();\n}\n\n\nasync function loadProgress(){\n  completed = new Array(CHAPTERS.length).fill(false);\n  watched = {};\n  try{\n    if(sb && STUDENT){\n      const {data, error} = await sb.from(\"training_progress\")\n        .select(\"watched, completed\").eq(\"member_id\", STUDENT.id).maybeSingle();\n      if(error) throw error;\n      if(data){\n        watched = data.watched || {};\n        (data.completed || []).forEach((v,i)=>completed[i]=v);\n      }\n    }else{\n      const s = localStorage.getItem(\"s9-progress-\"+(STUDENT?STUDENT.id:\"anon\"));\n      if(s){ const d = JSON.parse(s); watched=d.watched||{}; (d.completed||[]).forEach((v,i)=>completed[i]=v); }\n    }\n  }catch(e){ console.warn(\"load failed\", e); toast(\"서버 연결 실패 — 이 기기 저장으로 전환합니다.\"); }\n  render();\n}\nlet saveTimer = null;\nasync function saveProgress(){\n  try{\n    localStorage.setItem(\"s9-progress-\"+(STUDENT?STUDENT.id:\"anon\"), JSON.stringify({watched, completed}));\n  }catch(e){}\n  if(!(sb && STUDENT)) return;\n  clearTimeout(saveTimer);\n  saveTimer = setTimeout(async ()=>{\n    try{\n      const done = availableIdx.filter(i=>completed[i]).length;\n      const pct = Math.round(done/availableIdx.length*100);\n      const {error} = await sb.from(\"training_progress\").upsert({\n        member_id: STUDENT.id,\n        name: STUDENT.name || \"\",\n        watched, completed,\n        progress_pct: pct,\n        updated_at: new Date().toISOString(),\n      }, {onConflict:\"member_id\"});\n      if(error) throw error;\n    }catch(e){ console.warn(\"save failed\", e); toast(\"서버 저장 실패 — 네트워크를 확인해주세요.\"); }\n  }, 400);\n}\n\n\nconst expanded = new Set([0]);\nconst NUM = [\"①\",\"②\",\"③\",\"④\",\"⑤\"];\n\nfunction syncCompleted(){ CHAPTERS.forEach((c,i)=>completed[i] = chapterDone(i)); }\n\nfunction examCellHTML(ci, li){\n  const q = lecQuiz(ci, li);\n  if(!q) return `<span class=\"note\">시험 준비중</span>`;\n  if(isPassed(ci, li))\n    return `<span class=\"ok\">✓ 이수</span>\n            <button class=\"btn ghost mini\" onclick=\"openQuiz(${ci},${li})\">시험 다시 보기</button>`;\n  if(!isWatched(ci, li))\n    return `<span class=\"note\">영상 시청 후 응시</span>\n            <button class=\"btn mini\" disabled>이수 확인 시험 응시</button>`;\n  return `<button class=\"btn mini\" onclick=\"openQuiz(${ci},${li})\">이수 확인 시험 응시</button>`;\n}\n\nfunction render(){\n  syncCompleted();\n  const root = document.getElementById(\"chapters\");\n  root.innerHTML = \"\";\n\n  CHAPTERS.forEach((c,i)=>{\n    const isPrep = !!c.preparing;\n    const dc = isPrep ? 0 : chDoneCount(i);\n    const status = isPrep ? \"prep\" : completed[i] ? \"done\" : dc>0 ? \"prog\" : \"open\";\n    const badgeText = {prep:\"준비중\", done:\"이수 완료\",\n      prog:`수강 중 ${dc}/${c.lectures.length}`, open:\"수강 가능\"}[status];\n    const examCount = isPrep ? 0 : c.lectures.filter((_,li)=>lecQuiz(i,li)).length;\n\n    const div = document.createElement(\"div\");\n    div.className = \"chapter\" + (completed[i]?\" done\":\"\") + (isPrep?\" prep\":\"\")\n                  + (expanded.has(i)&&!isPrep?\" expanded\":\"\");\n\n    const head = document.createElement(\"button\");\n    head.className = \"ch-head\";\n    head.innerHTML = `\n      <span class=\"ch-num\">Chapter ${i+1}</span>\n      <span class=\"ch-title\"><h3>${c.title}</h3>\n        <p>${isPrep ? \"콘텐츠 준비 중입니다\"\n            : `강의 ${c.lectures.length}개 · 강의별 이수 확인 시험 ${examCount}개`}</p></span>\n      <span class=\"badge ${status}\">${badgeText}</span>\n      <span class=\"chev\">▶</span>`;\n    if(!isPrep) head.onclick = ()=>{ expanded.has(i)?expanded.delete(i):expanded.add(i); render(); };\n    div.appendChild(head);\n\n    if(!isPrep){\n      const body = document.createElement(\"div\");\n      body.className = \"ch-body\";\n\n      c.lectures.forEach((lec,li)=>{\n        const row = document.createElement(\"div\");\n        row.className = \"lecture\" + (isWatched(i,li)?\" watched\":\"\") + (isPassed(i,li)?\" passed\":\"\");\n        row.innerHTML = `\n          <button class=\"lec-open\" onclick=\"openLecture(${i},${li})\">\n            <span class=\"lec-check\">${lecDone(i,li)?\"✓\":isWatched(i,li)?\"✓\":\"\"}</span>\n            <span class=\"lec-name\">${lec.name}</span>\n            <span class=\"lec-play\">▶ 재생</span>\n          </button>\n          <span class=\"lec-exam\">${examCellHTML(i,li)}</span>`;\n        body.appendChild(row);\n      });\n\n      const qrow = document.createElement(\"div\");\n      qrow.className = \"ch-quiz-row\";\n      qrow.innerHTML = completed[i]\n        ? `<span class=\"ch-quiz-note\" style=\"color:var(--ok);font-weight:700\">✓ 모든 강의 이수 — Chapter ${i+1} 수료</span>`\n        : `<span class=\"ch-quiz-note\">강의 이수 현황 <b>${dc}</b> / ${c.lectures.length}\n             — 강의별 이수 확인 시험에 합격하면 이수로 인정됩니다.</span>`;\n      body.appendChild(qrow);\n      div.appendChild(body);\n    }\n    root.appendChild(div);\n  });\n\n  const lecDoneTotal = availableIdx.reduce((n,i)=>n+chDoneCount(i), 0);\n  const pct = TOTAL_LEC ? Math.round(lecDoneTotal/TOTAL_LEC*100) : 0;\n  document.getElementById(\"doneCount\").textContent = lecDoneTotal;\n  document.getElementById(\"availCount\").textContent = TOTAL_LEC;\n  document.getElementById(\"chDone\").textContent = availableIdx.filter(i=>completed[i]).length;\n  document.getElementById(\"chTotal\").textContent = availableIdx.length;\n  document.getElementById(\"ringPct\").textContent = pct+\"%\";\n  document.getElementById(\"trackPct\").textContent = pct+\"%\";\n  document.getElementById(\"trackFill\").style.width = pct+\"%\";\n  document.getElementById(\"ringFg\").style.strokeDashoffset = (2*Math.PI*40)*(1-pct/100);\n  document.getElementById(\"cert\").classList.toggle(\"show\", pct===100);\n}\n\n\nfunction show(id){\n  document.getElementById(\"home\").classList.toggle(\"hidden\", id!==\"home\");\n  document.getElementById(\"player\").classList.toggle(\"active\", id===\"player\");\n  document.getElementById(\"quizview\").classList.toggle(\"active\", id===\"quizview\");\n  window.scrollTo({top:0});\n}\nfunction goHome(){ document.getElementById(\"plVideo\").src=\"\"; show(\"home\"); render(); }\n\n\nfunction openLecture(ci, li){\n  curCh = ci; curLec = li;\n  const c = CHAPTERS[ci], lec = c.lectures[li];\n  document.getElementById(\"plCrumb\").textContent = `Chapter ${ci+1} — ${c.title}`;\n  document.getElementById(\"plTitle\").textContent = lec.name;\n  document.getElementById(\"plVideo\").src = `https://player.vimeo.com/video/${lec.vimeo}`;\n  \n  if(window.__s9VimeoEnd) window.__s9VimeoEnd(document.getElementById(\"plVideo\"), function(){\n    if(!document.getElementById(\"player\").classList.contains(\"active\")) return;\n    if(!isWatched(curCh, curLec)) markWatched();\n    if(lecQuiz(curCh, curLec) && !isPassed(curCh, curLec)) openQuiz(curCh, curLec);\n  });\n  document.getElementById(\"btnWatched\").textContent = isWatched(ci,li) ? \"✓ 시청 완료됨\" : \"이 강의 시청 완료\";\n  document.getElementById(\"btnNextLec\").style.display = li < c.lectures.length-1 ? \"\" : \"none\";\n  syncPlayerExam();\n  show(\"player\");\n}\nfunction syncPlayerExam(){\n  const q = lecQuiz(curCh, curLec);\n  const btn = document.getElementById(\"btnExam\");\n  const hint = document.getElementById(\"watchHint\");\n  if(!q){\n    btn.style.display = \"none\";\n    hint.textContent = \"이 강의는 이수 확인 시험이 준비 중입니다. 시청 완료로 이수 처리됩니다.\";\n    return;\n  }\n  const mark = passMark(q);\n  btn.style.display = \"\";\n  if(isPassed(curCh, curLec)){\n    btn.textContent = \"이수 확인 시험 다시 보기\";\n    hint.textContent = \"이 강의는 이수 완료되었습니다.\";\n  }else if(isWatched(curCh, curLec)){\n    btn.textContent = \"이수 확인 시험 응시\";\n    hint.textContent = `${q.items.length}문항 중 ${mark}문항 이상 정답 시 이수 인정됩니다.`;\n  }else{\n    btn.textContent = \"이수 확인 시험 응시\";\n    hint.textContent = \"시청 완료로 표시하면 이 강의의 이수 확인 시험이 열립니다.\";\n  }\n}\nfunction markWatched(){\n  watched[KW(curCh, curLec)] = true;\n  saveProgress();\n  document.getElementById(\"btnWatched\").textContent = \"✓ 시청 완료됨\";\n  syncPlayerExam();\n  if(lecQuiz(curCh, curLec) && !isPassed(curCh, curLec))\n    toast(\"이수 확인 시험이 열렸습니다.\");\n  else\n    toast(\"시청 완료로 표시되었습니다.\");\n}\nfunction nextLecture(){ openLecture(curCh, curLec+1); }\n\n\nfunction openQuiz(ci, li){\n  const q = lecQuiz(ci, li);\n  if(!q){ toast(\"이 강의는 시험이 준비 중입니다.\"); return; }\n  if(!isWatched(ci, li) && !isPassed(ci, li)){ toast(\"영상을 시청 완료한 후 응시할 수 있습니다.\"); return; }\n  quizCh = ci; quizLec = li;\n  document.getElementById(\"plVideo\").src = \"\";   \n  document.getElementById(\"qzCrumb\").textContent =\n    `Chapter ${ci+1} — ${CHAPTERS[ci].title}`;\n  document.getElementById(\"qzTitle\").textContent =\n    `${CHAPTERS[ci].lectures[li].name} 이수 확인 시험`;\n  document.getElementById(\"qzRule\").textContent =\n    `문항 수 ${q.items.length}문항 · 객관식 ${q.items[0].a.length}지선다형 · 합격 기준 ${passMark(q)}문항 이상 정답`;\n  renderQuiz();\n  show(\"quizview\");\n}\nfunction renderQuiz(){\n  const q = lecQuiz(quizCh, quizLec);\n  const body = document.getElementById(\"quizBody\");\n  body.innerHTML = \"\";\n  q.items.forEach((it,qi)=>{\n    const div = document.createElement(\"div\");\n    div.className = \"q\"; div.id = \"q\"+qi;\n    div.innerHTML = `<p>${qi+1}. ${it.q}</p>` + it.a.map((opt,oi)=>\n      `<label id=\"q${qi}o${oi}\"><input type=\"radio\" name=\"q${qi}\" value=\"${oi}\">\n        <span><span class=\"no\">${NUM[oi]||oi+1}</span> ${opt}</span></label>`).join(\"\")\n      + (it.e ? `<div class=\"exp\"><b>정답 ${NUM[it.c]}</b> · ${it.e}</div>` : \"\");\n    body.appendChild(div);\n  });\n  document.getElementById(\"quizResult\").className = \"quiz-result\";\n}\nfunction gradeQuiz(){\n  const q = lecQuiz(quizCh, quizLec);\n  const mark = passMark(q);\n  let score = 0, answered = 0;\n\n  q.items.forEach((it,qi)=>{\n    const sel = document.querySelector(`input[name=\"q${qi}\"]:checked`);\n    if(sel) answered++;\n  });\n  if(answered < q.items.length){ toast(\"모든 문항에 답해주세요.\"); return; }\n\n  q.items.forEach((it,qi)=>{\n    const sel = document.querySelector(`input[name=\"q${qi}\"]:checked`);\n    const box = document.getElementById(\"q\"+qi);\n    box.classList.remove(\"correct\",\"wrong\");\n    box.classList.add(\"graded\");\n    if(+sel.value === it.c){ score++; box.classList.add(\"correct\"); }\n    else box.classList.add(\"wrong\");\n    const ans = document.getElementById(`q${qi}o${it.c}`);\n    if(ans) ans.classList.add(\"answer\");\n    box.querySelectorAll(\"input\").forEach(el=>el.disabled = true);\n  });\n\n  const res = document.getElementById(\"quizResult\");\n  if(score >= mark){\n    res.textContent = `합격 (${score}/${q.items.length}) — ${CHAPTERS[quizCh].lectures[quizLec].name} 이수 완료`;\n    res.className = \"quiz-result show pass\";\n    if(!isPassed(quizCh, quizLec)){\n      watched[KP(quizCh, quizLec)] = true;\n      watched[KW(quizCh, quizLec)] = true;\n      syncCompleted();\n      saveProgress();\n    }\n    const chJustDone = chapterDone(quizCh);\n    setTimeout(()=>{\n      toast(chJustDone ? `Chapter ${quizCh+1} 전 강의 이수 완료` : \"강의 이수 완료\");\n      expanded.add(quizCh); goHome();\n    }, 1600);\n  }else{\n    res.textContent = `불합격 (${score}/${q.items.length}) — 합격 기준 ${mark}문항입니다. 해설을 확인한 뒤 다시 응시해 주세요.`;\n    res.className = \"quiz-result show fail\";\n  }\n}\n\nfunction toast(msg){\n  const t = document.getElementById(\"toast\");\n  t.textContent = msg; t.classList.add(\"show\");\n  setTimeout(()=>t.classList.remove(\"show\"), 2200);\n}\n\n\n\nconst ADMIN_URL = \"https://s9a.co.kr/bmw_xio_admin\";\ndocument.querySelectorAll(\"a.admin-link\").forEach(a=>{ a.href = ADMIN_URL; });\n\n\ntry{\n  if(window.self !== window.top) document.documentElement.classList.add(\"embedded\");\n}catch(e){ document.documentElement.classList.add(\"embedded\"); }\n\nfunction showGate(){\n  const g = document.getElementById(\"gate\");\n  g.classList.add(\"show\");\n  g.scrollTop = 0;\n}\n\nSTUDENT = detectStudent();\nif(STUDENT){\n  updateWho();\n  loadProgress().then(()=>{ if(!hasAgreed()) openTerms(true); });\n}\nelse{ render(); showGate(); }\n</script>\n</body>\n</html>";
@@ -18,25 +30,304 @@
    +"window.addEventListener('message',function(e){if(!cur||!/^https:\\/\\/player\\.vimeo\\.com$/.test(e.origin)||e.source!==cur.f.contentWindow)return;var d=e.data;if(typeof d==='string'){try{d=JSON.parse(d);}catch(x){return;}}if(!d||!d.event)return;if(d.event==='ready'){hook();return;}"
    +"var x=d.data||{};var end=d.event==='ended'||(d.event==='timeupdate'&&x.duration>30&&(x.duration-x.seconds<=1.5||x.percent>=0.99));if(end&&!cur.done){cur.done=true;try{cur.cb();}catch(y){}}});"
    +"window.__s9VimeoEnd=function(f,cb){if(!f)return;cur={f:f,cb:cb,done:false};f.addEventListener('load',function(){setTimeout(hook,300);});hook();};})();";
-  function msg(t){ root.innerHTML='<div style="padding:40px 16px;text-align:center;font:15px/1.6 sans-serif;color:#555">'+t+'</div>'; }
-  if(!token){ msg('이 과정은 회원 전용입니다. 로그인 후 다시 열어 주세요.'); return; }
-  msg('강의를 불러오는 중입니다…');
-  fetch("https://sdzcpjogqvhqkrbvzoxx.supabase.co/functions/v1/xio-course",{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand:"bmw",token:token})})
-    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
-    .then(function(res){
-      if(!res.ok||!res.j||!res.j.data){ msg((res.j&&res.j.message)||'강의를 열 수 없습니다. 관리자에게 문의해 주세요.'); return; }
-      var inject='<script>window.__S9XIO='+JSON.stringify(res.j.data).replace(/<\//g,'<\\/')+';<\/script>';
-      inject+='<script>'+HELP+'<\/script>';
-      var doc=HTML.replace(/<script>/,inject+'<script>');
-      var f=document.createElement('iframe');
-      f.setAttribute('title','XIO 온라인 과정');
-      f.setAttribute('allow','autoplay; fullscreen; picture-in-picture');
-      f.setAttribute('allowfullscreen','');
-      f.style.cssText='width:100%;border:0;display:block;min-height:600px';
-      root.innerHTML=''; root.appendChild(f);
-      f.srcdoc=doc;
-      var fit=function(){ try{ var d=f.contentDocument; if(d&&d.documentElement){ f.style.height=Math.max(600,d.documentElement.scrollHeight)+'px'; } }catch(e){} };
-      f.addEventListener('load',function(){ fit(); try{ new ResizeObserver(fit).observe(f.contentDocument.documentElement); }catch(e){ setInterval(fit,1000); } });
-    })
-    .catch(function(){ msg('네트워크 오류로 강의를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'); });
+
+  // ── S9 회원 로그인 (정비제원·정비사례 화면의 S9Member 와 같은 방식, 같은 저장 키). 이미 있으면 그것을 쓴다 ──
+  //   좌측 카드는 이 값이 있는 페이지를 「S9 로그인을 쓰는 화면」으로 보고, 카드에서 로그인·로그아웃·비밀번호 바꾸기를 마치면 페이지를 새로 불러온다
+  if (!window.S9Member) (function () {
+    function load() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
+    function save(x) { try { if (x) localStorage.setItem(LS, JSON.stringify(x)); else localStorage.removeItem(LS); } catch (e) { /* 저장 못 해도 계속 */ } }
+    function keep(j) { if (!j || !j.access_token) return null; var x = { a: j.access_token, r: j.refresh_token, e: Math.floor(Date.now() / 1000) + (j.expires_in || 3600), m: (j.user && j.user.email) || '' }; save(x); return x; }
+    async function auth(path, body) {
+      var res = await fetch(SB + '/auth/v1/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': KEY }, body: JSON.stringify(body) });
+      var j = {}; try { j = await res.json(); } catch (e) { /* 빈 응답 */ }
+      return { ok: res.ok, j: j, st: res.status };
+    }
+    var busy = null;
+    async function token() {
+      var x = load(); if (!x || !x.a) return '';
+      if (x.e - 60 > Date.now() / 1000) return x.a;
+      if (!busy) busy = (async function () { var r = await auth('token?grant_type=refresh_token', { refresh_token: x.r }); busy = null; if (r.ok) { var y = keep(r.j); if (y && !y.m) { y.m = x.m; save(y); } return y ? y.a : ''; } save(null); return ''; })();
+      return busy;
+    }
+    window.S9Member = {
+      token: token,
+      email: function () { var x = load(); return x && x.m || ''; },
+      signedIn: function () { var x = load(); return !!(x && x.a); },
+      mustChange: function () { try { return !!load() && localStorage.getItem('s9_member_mustpw') === '1'; } catch (e) { return false; } },
+      login: async function (email, pw) {
+        var r = await auth('token?grant_type=password', { email: String(email || '').trim().toLowerCase(), password: String(pw || '') });
+        if (r.ok && keep(r.j)) { try { if (String(pw) === '1234') localStorage.setItem('s9_member_mustpw', '1'); else localStorage.removeItem('s9_member_mustpw'); } catch (e) { /* 계속 */ } return { ok: true }; }
+        return { ok: false, msg: (r.j && (r.j.error_code === 'email_not_confirmed')) ? '메일 인증이 아직 안 됐어요. 받은 메일의 링크를 먼저 눌러 주세요.' : '아이디(이메일) 또는 비밀번호가 맞지 않아요.' };
+      },
+      setPassword: async function (pw) {
+        var t = await token(); if (!t) return { ok: false, msg: '로그인이 만료됐어요. 다시 로그인해 주세요.' };
+        var res = await fetch(SB + '/auth/v1/user', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'apikey': KEY, 'Authorization': 'Bearer ' + t }, body: JSON.stringify({ password: String(pw || '') }) });
+        var j = {}; try { j = await res.json(); } catch (e) { /* 빈 응답 */ }
+        if (res.ok) { try { localStorage.removeItem('s9_member_mustpw'); } catch (e) { /* 계속 */ } return { ok: true }; }
+        return { ok: false, msg: (j && j.error_code === 'same_password') ? '지금 비밀번호와 달라야 해요.' : (j && j.error_code === 'weak_password') ? '더 어려운 비밀번호로 정해 주세요.' : '비밀번호를 바꾸지 못했어요. 잠시 후 다시 해 주세요.' };
+      },
+      recover: async function (email) {
+        var r = await auth('recover', { email: String(email || '').trim().toLowerCase() }); if (r.ok) return { ok: true };
+        var c = String((r.j && (r.j.error_code || r.j.code)) || '');
+        return { ok: false, code: c, msg: (c === 'email_address_not_authorized') ? '지금은 이 주소로 메일을 보낼 수 없어요. 카카오톡으로 문의해 주세요.' : (r.st === 429 || /rate_limit/.test(c)) ? '메일을 너무 자주 요청했어요. 잠시 후 다시 해 주세요.' : '메일을 보내지 못했어요. 잠시 후 다시 해 주세요.' };
+      },
+      verifyCode: async function (email, code) {
+        var r = await auth('verify', { type: 'recovery', email: String(email || '').trim().toLowerCase(), token: String(code || '').replace(/\D/g, '') });
+        if (r.ok && keep(r.j)) return { ok: true };
+        return { ok: false, msg: '인증번호가 맞지 않거나 시간이 지났어요. 다시 확인하거나 새로 받아 주세요.' };
+      },
+      logout: async function () {
+        var x = load(); save(null); try { localStorage.removeItem('s9_member_mustpw'); } catch (e) { /* 계속 */ }
+        if (x && x.a) { try { await fetch(SB + '/auth/v1/logout', { method: 'POST', headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + x.a } }); } catch (e) { /* 계속 */ } }
+      }
+    };
+  })();
+  var M=window.S9Member;
+  window.S9Xio={ brand:BRAND, title:TITLE };   // 좌측 카드가 이 페이지가 강의실임을 알고 로그인 전 문구를 맞춘다
+
+  // ── 모양: 사이트 공통 모양(단추·입력 칸)에 덮이지 않게 모든 규칙을 자리(#s9xio-…) 아래에 두고, 이름 앞에 s9xg- 를 붙인다 ──
+  var P='#'+ROOT;
+  var CSS=[
+    P+' .s9xg{display:block;box-sizing:border-box;max-width:560px;margin:36px auto 56px;padding:0 0 26px;border:1px solid #dfe5e1;border-radius:12px;background:#fff;text-align:left;font:15px/1.65 Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic","맑은 고딕",sans-serif;color:#1b2521;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden}',
+    P+' .s9xg *{box-sizing:border-box;font-family:inherit;letter-spacing:0}',
+    P+' .s9xg>*{margin-left:26px;margin-right:26px}',
+    P+' .s9xg-bar{display:flex;height:5px;margin:0 0 22px;padding:0}',
+    P+' .s9xg-bar span{display:block;flex:1 1 0;height:5px}',
+    P+' .s9xg-bar span:nth-child(1){background:#0F3D2E}',
+    P+' .s9xg-bar span:nth-child(2){background:#1A5A43}',
+    P+' .s9xg-bar span:nth-child(3){background:#C6A15B}',
+    P+' .s9xg-eb{display:block;margin-top:0;margin-bottom:2px;padding:0;font-size:12px;line-height:1.5;font-weight:700;color:#7a5410}',
+    P+' .s9xg-ti{display:block;margin-top:0;margin-bottom:12px;padding:0;font-size:21px;line-height:1.35;font-weight:800;color:#0F3D2E}',
+    P+' .s9xg-p{display:block;margin-top:0;margin-bottom:8px;padding:0;font-size:15px;line-height:1.65;color:#1b2521}',
+    P+' .s9xg-ul{display:block;margin-top:0;margin-bottom:10px;padding:0 0 0 18px;list-style:disc;font-size:13.5px;line-height:1.65;color:#5b6660}',
+    P+' .s9xg-ul li{display:list-item;margin:0;padding:0;list-style:disc}',
+    P+' .s9xg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;margin-bottom:0;padding:0}',
+    P+' .s9xg-btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 180px;width:auto;height:auto;min-height:46px;float:none;margin:0;padding:10px 14px;border:1px solid #0F3D2E;border-radius:10px;background:#0F3D2E;color:#fff;font-size:15px;line-height:1.4;font-weight:700;text-align:center;text-decoration:none;text-transform:none;text-indent:0;text-shadow:none;white-space:normal;vertical-align:baseline;box-shadow:none;opacity:1;cursor:pointer}',
+    P+' .s9xg-btn:hover{background:#1A5A43;border-color:#1A5A43;color:#fff;text-decoration:none}',
+    P+' .s9xg-btn.s9xg-line{background:#fff;color:#0F3D2E}',
+    P+' .s9xg-btn.s9xg-line:hover{background:#f1f6f3;border-color:#0F3D2E;color:#0F3D2E}',
+    P+' .s9xg-btn[disabled]{opacity:.55;cursor:default}',
+    P+' .s9xg-form{display:block;margin-top:0;margin-bottom:0;padding:0}',
+    P+' .s9xg-form .s9xg-btn{display:flex;width:100%;margin:14px 0 0}',
+    P+' .s9xg-lb{display:block;margin:12px 0 4px;padding:0;font-size:13px;line-height:1.4;font-weight:700;color:#5b6660}',
+    P+' .s9xg-lb span{font-weight:400;color:#8a948f}',
+    P+' .s9xg-in{display:block;width:100%;height:46px;min-height:0;float:none;margin:0;padding:0 12px;border:1px solid #cfd8d3;border-radius:8px;background:#fff;color:#1b2521;font-size:16px;line-height:44px;text-align:left;text-transform:none;text-indent:0;box-shadow:none;opacity:1;outline:0}',
+    P+' .s9xg-in:focus{border-color:#0F3D2E;box-shadow:0 0 0 2px rgba(15,61,46,.15)}',
+    P+' .s9xg-in[disabled]{background:#f1f6f3;color:#5b6660}',
+    P+' .s9xg-er{display:block;margin-top:8px;margin-bottom:0;padding:0;font-size:13.5px;line-height:1.5;color:#b42318}',
+    P+' .s9xg-er:empty{display:none}',
+    P+' .s9xg-msg{display:block;margin-top:8px;margin-bottom:0;padding:0;font-size:13.5px;line-height:1.5;color:#33423b}',
+    P+' .s9xg-msg:empty{display:none}',
+    P+' .s9xg-note{display:block;margin-top:14px;margin-bottom:0;padding:12px 0 0;border-top:1px solid #eef2ef;font-size:13px;line-height:1.6;color:#5b6660}',
+    P+' .s9xg-note a,'+P+' .s9xg-lk{display:inline;width:auto;height:auto;min-height:0;float:none;margin:0;padding:0;border:0;border-radius:0;background:none;color:#0F3D2E;font-size:13px;line-height:1.6;font-weight:700;text-align:left;text-decoration:underline;text-transform:none;text-indent:0;text-shadow:none;white-space:nowrap;vertical-align:baseline;box-shadow:none;opacity:1;cursor:pointer}',
+    P+' .s9xg-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 0;padding:12px 0 0;border-top:1px solid #eef2ef}',
+    P+' .s9xg-btn:focus-visible,'+P+' .s9xg-lk:focus-visible,'+P+' .s9xg-note a:focus-visible{outline:2px solid #0F3D2E;outline-offset:2px}',
+    P+' .s9xg-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;box-sizing:border-box;margin:0;padding:9px 14px;border:1px solid #dfe5e1;border-bottom:0;border-radius:10px 10px 0 0;background:#f1f6f3;font:13.5px/1.5 Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic","맑은 고딕",sans-serif;color:#33423b;letter-spacing:0;word-break:keep-all}',
+    P+' .s9xg-top b{font-weight:700;color:#0F3D2E}',
+    P+' .s9xg-top .s9xg-lk{font-weight:400;color:#5b6660}',
+    P+' .s9xg-wait{display:block;margin:0;padding:40px 16px;text-align:center;font:15px/1.6 sans-serif;color:#555}',
+    '@media (max-width:600px){'+P+' .s9xg{margin:18px 10px 36px}'+P+' .s9xg>*{margin-left:18px;margin-right:18px}'+P+' .s9xg-ti{font-size:19px}}'
+  ].join('\n');
+  if(!document.querySelector('style[data-s9xg-css="'+BRAND+'"]')){ var st=document.createElement('style'); st.setAttribute('data-s9xg-css',BRAND); st.textContent=CSS; (document.head||document.documentElement).appendChild(st); }
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function kdate(x){ var t=(x instanceof Date?x:new Date(x)).getTime(); return isFinite(t)?new Date(t+9*3600000).toISOString().slice(0,10):''; }   // 한국 날짜 YYYY-MM-DD
+  function cleanName(s){ return String(s==null?'':s).replace(/[<>&"'`\\]/g,' ').replace(/\s+/g,' ').trim().slice(0,40); }
+  var MSG={ network:'연결이 고르지 않아요. 잠시 뒤에 다시 해 주세요.', later:'지금은 강의실을 열지 못했어요. 잠시 뒤에 다시 열어 주세요.', expired:'로그인 시간이 지났어요. 다시 로그인해 주세요.' };
+
+  // ── 화면 ──
+  //   view: wait(여는 중) · login(로그인 안내) · form(이 자리 로그인) · pw(처음 비밀번호 바꾸기) · rs1/rs2(비밀번호 다시 정하기) · grant(수강권 없음) · error · open(강의실)
+  var S={ view:'', msg:'', busy:false, note:'', ended:'', rmail:'', rver:false, payTried:false, seq:0, sig:'' };
+  function sigNow(){ try{ var x=JSON.parse(localStorage.getItem(LS)||'null'); return (x&&typeof x.a==='string'&&x.a)?'1|'+String(x.m||''):''; }catch(e){ return ''; } }
+  function head(){ return '<div class="s9xg-bar" aria-hidden="true"><span></span><span></span><span></span></div><span class="s9xg-eb">수강생 전용 강의실</span><h2 class="s9xg-ti">'+esc(TITLE)+'</h2>'; }
+  function er(){ return '<span class="s9xg-er" role="alert" data-err>'+esc(S.msg)+'</span>'; }
+  function askLink(t){ return '<a href="'+URL_ASK+'" target="_blank" rel="noopener">'+t+'</a>'; }
+  function html(){
+    var v=S.view, mail=M.email(), dis=S.busy?' disabled':'';
+    if(v==='login') return head()
+      +'<span class="s9xg-p">과정을 결제한 계정으로 <b>S9 로그인</b>하면 강의실이 바로 열립니다.</span>'
+      +'<ul class="s9xg-ul"><li>아이디는 결제할 때 쓴 사이트 가입 이메일입니다.</li><li>처음 비밀번호는 가입하신 휴대폰 번호 뒤 네 자리이고, 처음 로그인할 때 새 비밀번호로 바꿉니다.</li><li>결제는 5분 안에 자동으로 확인됩니다.</li></ul>'+er()
+      +'<div class="s9xg-row"><button type="button" class="s9xg-btn" data-s9-login data-x="login">S9 로그인</button><a class="s9xg-btn s9xg-line" data-pay href="'+URL_PAY+'" target="_blank" rel="noopener">과정 결제하기</a></div>'
+      +'<span class="s9xg-note">로그인이 안 되면 '+askLink('카카오톡으로 문의')+'해 주세요.</span>';
+    if(v==='form') return head()
+      +'<form class="s9xg-form" novalidate data-xf="login">'
+      +'<span class="s9xg-p">정비제원·정비사례와 같은 S9 회원 계정이에요. 사이트 로그인과는 따로예요.</span>'
+      +'<span class="s9xg-p">처음 비밀번호는 가입하신 휴대폰 번호 뒤 네 자리예요.</span>'
+      +'<label class="s9xg-lb" for="s9xg-e">아이디(이메일)</label><input class="s9xg-in" id="s9xg-e" type="email" name="e" autocomplete="username" required>'
+      +'<label class="s9xg-lb" for="s9xg-p">비밀번호</label><input class="s9xg-in" id="s9xg-p" type="password" name="p" autocomplete="current-password" required>'+er()
+      +'<button type="submit" class="s9xg-btn"'+dis+'>로그인</button>'
+      +'<div class="s9xg-ft"><button type="button" class="s9xg-lk" data-x="forgot">비밀번호가 기억나지 않아요</button><button type="button" class="s9xg-lk" data-x="back">닫기</button></div></form>';
+    if(v==='pw') return head()
+      +'<form class="s9xg-form" novalidate data-xf="pw">'
+      +'<span class="s9xg-p">처음 비밀번호 상태예요. 새 비밀번호(6자 이상)를 정하면 강의실이 열립니다.</span>'
+      +'<label class="s9xg-lb" for="s9xg-n1">새 비밀번호</label><input class="s9xg-in" id="s9xg-n1" type="password" name="p" autocomplete="new-password" required>'
+      +'<label class="s9xg-lb" for="s9xg-n2">한 번 더</label><input class="s9xg-in" id="s9xg-n2" type="password" name="q" autocomplete="new-password" required>'+er()
+      +'<button type="submit" class="s9xg-btn"'+dis+'>비밀번호 바꾸기</button>'
+      +'<div class="s9xg-ft"><span>'+esc(mail)+'</span><button type="button" class="s9xg-lk" data-x="logout">로그아웃</button></div></form>';
+    if(v==='rs1') return head()
+      +'<form class="s9xg-form" novalidate data-xf="rs1">'
+      +'<span class="s9xg-p">S9 로그인에 쓰는 이메일로 인증번호를 보내 드려요. 그 번호를 넣으면 새 비밀번호를 정할 수 있어요.</span>'
+      +'<label class="s9xg-lb" for="s9xg-re">아이디(이메일)</label><input class="s9xg-in" id="s9xg-re" type="email" name="e" autocomplete="username" required value="'+esc(S.rmail)+'">'+er()
+      +'<button type="submit" class="s9xg-btn"'+dis+'>인증번호 받기</button>'
+      +'<div class="s9xg-ft"><button type="button" class="s9xg-lk" data-x="havecode">인증번호가 있어요</button><button type="button" class="s9xg-lk" data-x="toform">로그인으로</button></div></form>'
+      +'<span class="s9xg-note">메일이 오지 않으면 '+askLink('카카오톡으로 문의')+'해 주세요.</span>';
+    if(v==='rs2') return head()
+      +'<form class="s9xg-form" novalidate data-xf="rs2">'
+      +'<span class="s9xg-p" data-rmail>'+esc(S.rmail)+' 주소로 받은 인증번호를 넣어 주세요. S9 로그인에 등록된 주소가 아니면 메일이 가지 않아요.</span>'
+      +'<label class="s9xg-lb" for="s9xg-rc">인증번호</label><input class="s9xg-in" id="s9xg-rc" type="text" name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required'+(S.rver?' disabled':'')+'>'
+      +'<label class="s9xg-lb" for="s9xg-r1">새 비밀번호 <span>(6자 이상)</span></label><input class="s9xg-in" id="s9xg-r1" type="password" name="p" autocomplete="new-password" required>'
+      +'<label class="s9xg-lb" for="s9xg-r2">한 번 더</label><input class="s9xg-in" id="s9xg-r2" type="password" name="q" autocomplete="new-password" required>'+er()
+      +'<button type="submit" class="s9xg-btn"'+dis+'>비밀번호 바꾸기</button>'
+      +'<div class="s9xg-ft"><button type="button" class="s9xg-lk" data-x="resend">인증번호 다시 받기</button><button type="button" class="s9xg-lk" data-x="rcancel">취소</button></div></form>';
+    if(v==='grant'){
+      var ended=S.ended?kdate(S.ended):'';
+      return head()
+        +'<span class="s9xg-p" data-why>'+(mail?'<b>'+esc(mail)+'</b> 계정':'이 계정')+(ended?'의 수강 기간이 <b>'+esc(ended)+'</b>에 끝났습니다. 재수강은 문의해 주세요.':'에는 이 과정의 수강 권한이 없습니다.')+'</span>'
+        +'<span class="s9xg-p">과정을 결제하면 결제한 계정에 수강 권한이 자동으로 들어옵니다(5분 안).</span>'+er()
+        +'<div class="s9xg-row"><a class="s9xg-btn" data-pay href="'+URL_PAY+'" target="_blank" rel="noopener">과정 결제하기</a><button type="button" class="s9xg-btn s9xg-line" data-x="paycheck"'+dis+'>결제했어요 · 결제 확인</button></div>'
+        +'<span class="s9xg-msg" role="status" data-paymsg>'+esc(S.note)+'</span>'
+        +'<span class="s9xg-note">다른 계정으로 결제하셨다면 그 계정으로 다시 로그인해 주세요. <button type="button" class="s9xg-lk" data-x="logout">로그아웃</button> · '+askLink('카카오톡 문의')+'</span>';
+    }
+    if(v==='error') return head()+er()+'<div class="s9xg-row"><button type="button" class="s9xg-btn s9xg-line" data-x="retry">다시 열기</button></div>';
+    return '';
+  }
+  function show(view, msg, focus){
+    S.view=view; S.msg=msg||''; S.busy=false; S.sig=sigNow();
+    if(view==='wait'){ root.innerHTML='<div class="s9xg-wait">강의를 불러오는 중입니다…</div>'; return; }
+    root.innerHTML='<div id="s9-xio-'+BRAND+'-page" class="s9xg" data-view="'+view+'">'+html()+'</div>';   // 자리 이름(s9-…-page)과 data-s9-login: 좌측 카드가 이 단추를 자기 로그인으로 가로채는 표시
+    if(focus){ var f=root.querySelector(focus); if(f){ try{ f.focus({ preventScroll:true }); }catch(e){} } }
+  }
+  function setErr(msg, keepBusy){
+    S.msg=msg||''; if(!keepBusy) S.busy=false;
+    var el=root.querySelector('[data-err]'); if(el) el.textContent=S.msg;
+    var bs=root.querySelectorAll('form button[type="submit"], [data-x="paycheck"]'); for(var i=0;i<bs.length;i++) bs[i].disabled=!!S.busy;
+  }
+  function reload(){ try{ window.location.reload(); }catch(e){ start(); } }   // 로그인 상태가 바뀌면 페이지를 새로 불러 좌측 카드와 맞춘다
+
+  // ── 강의실 열기 ──
+  function topbar(j, name){
+    var until=(typeof j.until==='string'&&j.until)?kdate(j.until):'', left=until?Math.round((Date.parse(until)-Date.parse(kdate(new Date())))/86400000):0;
+    var t=until?'수강 기간 '+until+'까지 ('+(left>0?left+'일 남음':'오늘까지')+')':(j.ops?'운영진 계정으로 열람 중':'');
+    var bar=document.createElement('div'); bar.className='s9xg-top'; bar.setAttribute('data-top','');
+    bar.innerHTML='<span><b>'+esc(name)+'</b> 님'+(t?' · <span data-period>'+esc(t)+'</span>':'')+'</span><button type="button" class="s9xg-lk" data-x="logout">로그아웃</button>';
+    return bar;
+  }
+  function open(j){
+    var stu=(j.via==='member'&&j.student&&typeof j.student==='object'&&typeof j.student.id==='string'&&j.student.id)?j.student:null;
+    var name=stu?(cleanName(stu.name)||'S9 회원'):'';
+    var inject='<script>window.__S9XIO='+JSON.stringify(j.data).replace(/<\//g,'<\\/')+';';
+    // 회원 로그인으로 열린 경우: 서버가 알려 준 교육생 번호·이름을 넘겨 「교육생 확인」을 건너뛴다(원본 화면의 IMWEB_MEMBER 자리). 예전 로그아웃 표시는 지운다
+    if(stu) inject+='try{sessionStorage.removeItem("s9-signout");}catch(e){}window.IMWEB_MEMBER='+JSON.stringify({ id:stu.id, name:name }).replace(/<\//g,'<\\/')+';';
+    inject+='<\/script><script>'+HELP+'<\/script>';
+    if(stu) inject+='<style>#btnLogout{display:none!important}</style>';   // 로그아웃은 위쪽 줄(또는 좌측 카드)에서 한다
+    var doc=HTML.replace(/<script>/, function(){ return inject+'<script>'; });
+    var f=document.createElement('iframe');
+    f.setAttribute('title','XIO 온라인 과정');
+    f.setAttribute('allow','autoplay; fullscreen; picture-in-picture');
+    f.setAttribute('allowfullscreen','');
+    f.style.cssText='width:100%;border:0;display:block;min-height:600px';
+    S.view='open'; S.msg=''; S.busy=false; S.sig=sigNow();
+    root.innerHTML=''; if(stu) root.appendChild(topbar(j, name)); root.appendChild(f);
+    f.srcdoc=doc;
+    var fit=function(){ try{ var d=f.contentDocument; if(d&&d.documentElement){ f.style.height=Math.max(600,d.documentElement.scrollHeight)+'px'; } }catch(e){} };
+    f.addEventListener('load',function(){ fit(); try{ new ResizeObserver(fit).observe(f.contentDocument.documentElement); }catch(e){ setInterval(fit,1000); } });
+  }
+  // 서버에 묻기: 로그인 토큰(있으면)과 예전 페이지 토큰(있으면)만 보낸다. 이메일·이름은 보내지 않는다
+  function ask(){
+    return Promise.resolve().then(function(){ return M.token(); }).then(function(t){
+      if(!t&&!token) return { st:403, j:{ need:'login' }, had:false };
+      var b={ brand:BRAND }; if(t) b.session=t; if(token) b.token=token;
+      return fetch(FUNC,{ method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(b) }).then(function(r){
+        return r.json().then(function(j){ return { st:r.status, j:(j&&typeof j==='object')?j:{}, had:!!t }; }, function(){ return { st:r.status, j:{}, had:!!t }; }); });
+    });
+  }
+  function start(note){
+    var my=++S.seq; show('wait');
+    ask().then(function(res){
+      if(my!==S.seq) return;
+      var j=res.j||{};
+      if(res.st===200&&j.data){ open(j); return; }
+      if(j.need==='pw'){ show('pw', '', 'input[name="p"]'); return; }
+      if(j.need==='grant'){ S.ended=(typeof j.ended==='string')?j.ended:''; S.note=note||''; show('grant'); return; }
+      if(j.need==='login'||res.st===403){ show('login', (res.had||M.signedIn())?MSG.expired:''); return; }
+      show('error', (typeof j.message==='string'&&j.message)?j.message:(res.st===429?'요청이 많아요. 잠시 뒤에 다시 열어 주세요.':MSG.later));
+    }, function(){ if(my===S.seq) show('error', MSG.network); });
+  }
+  function payCheck(){   // 결제 확인: 좌측 카드·정비사례 화면과 같은 호출(아무것도 안 실음). 서버가 주문을 조회해 결제가 확인된 계정에 수강권을 넣는다
+    return fetch(FN_PAY,{ method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ action:'check' }) }).then(function(r){
+      return r.json().then(function(d){ return (r.ok&&d&&typeof d==='object'&&!d.error&&d.ready!==false)?(d.throttled?'wait':'ok'):'off'; }, function(){ return 'off'; });
+    }, function(){ return 'fail'; });
+  }
+  function fv(f,n){ var el=f.querySelector('[name="'+n+'"]'); return el?String(el.value||''):''; }
+
+  root.addEventListener('submit', function(e){
+    var f=e.target, kind=f&&f.getAttribute&&f.getAttribute('data-xf'); if(!kind) return; e.preventDefault();
+    if(S.busy) return;
+    if(kind==='login'){
+      var mail=fv(f,'e').trim().toLowerCase(), pw=fv(f,'p');
+      if(!mail||!pw){ setErr('아이디(이메일)와 비밀번호를 적어 주세요.'); return; }
+      S.busy=true; setErr('', true);
+      M.login(mail, pw).then(function(r){
+        if(r.ok){ reload(); return; }
+        if(S.payTried){ setErr(r.msg); return; }
+        // 방금 결제한 분: 결제 확인을 한 번 돌리고(계정·수강권이 만들어짐) 다시 로그인한다. 페이지당 한 번만 (좌측 카드의 로그인과 같은 동작)
+        S.payTried=true;
+        return payCheck().then(function(p){
+          if(p!=='ok'){ setErr(r.msg); return; }
+          return M.login(mail, pw).then(function(r2){ if(r2.ok){ reload(); return; } setErr(r2.msg); });
+        });
+      }).catch(function(){ setErr(MSG.network); });
+    } else if(kind==='pw'){
+      var p1=fv(f,'p'), p2=fv(f,'q');
+      if(p1.length<6){ setErr('새 비밀번호는 6자 이상으로 정해 주세요.'); return; }
+      if(p1!==p2){ setErr('두 칸의 비밀번호가 서로 달라요.'); return; }
+      S.busy=true; setErr('', true);
+      M.setPassword(p1).then(function(r){ if(r.ok){ reload(); return; } setErr(r.msg); }).catch(function(){ setErr(MSG.network); });
+    } else if(kind==='rs1'){
+      var rm=fv(f,'e').trim().toLowerCase();
+      if(!rm){ setErr('아이디(이메일)를 적어 주세요.'); return; }
+      S.rmail=rm; S.rver=false; S.busy=true; setErr('', true);
+      M.recover(rm).then(function(r){ if(r.ok){ show('rs2', '', 'input[name="c"]'); return; } setErr(r.msg); }).catch(function(){ setErr(MSG.network); });
+    } else if(kind==='rs2'){
+      var code=fv(f,'c').replace(/\D/g,''), n1=fv(f,'p'), n2=fv(f,'q');
+      if(!S.rver&&!code){ setErr('메일로 받은 인증번호를 적어 주세요.'); return; }
+      if(n1.length<6){ setErr('새 비밀번호는 6자 이상으로 정해 주세요.'); return; }
+      if(n1!==n2){ setErr('두 칸의 비밀번호가 서로 달라요.'); return; }
+      S.busy=true; setErr('', true);
+      var setPw=function(){ return M.setPassword(n1).then(function(r){ if(r.ok){ S.rver=false; S.rmail=''; reload(); return; } setErr(r.msg); }); };
+      if(S.rver){ setPw().catch(function(){ setErr(MSG.network); }); return; }   // 인증번호는 이미 확인됨(번호는 한 번만 쓸 수 있다) → 새 비밀번호만 다시
+      M.verifyCode(S.rmail, code).then(function(r){
+        if(r.ok){ S.rver=true; var ci=f.querySelector('[name="c"]'); if(ci) ci.disabled=true; return setPw(); }
+        setErr(r.msg);
+      }).catch(function(){ setErr(MSG.network); });
+    }
+  });
+  root.addEventListener('click', function(e){
+    var b=e.target&&e.target.closest&&e.target.closest('[data-x]'); if(!b||!root.contains(b)) return; var x=b.getAttribute('data-x');
+    if(x==='login') show('form', '', 'input[name="e"]');          // 좌측 카드가 보이는 화면에서는 카드가 이 누름을 먼저 받아 자기 로그인을 연다(여기까지 오지 않음)
+    else if(x==='back') show('login');
+    else if(x==='toform') show('form', '', 'input[name="e"]');
+    else if(x==='forgot'){ var fe=root.querySelector('form[data-xf="login"] [name="e"]'); S.rmail=fe?String(fe.value||'').trim().toLowerCase():''; S.rver=false; show('rs1', '', 'input[name="e"]'); }
+    else if(x==='havecode'){ var he=root.querySelector('form[data-xf="rs1"] [name="e"]'), hm=he?String(he.value||'').trim().toLowerCase():''; if(!hm){ setErr('아이디(이메일)를 먼저 적어 주세요.'); return; } S.rmail=hm; S.rver=false; show('rs2', '', 'input[name="c"]'); }
+    else if(x==='resend'){ if(!S.rver) show('rs1', '', 'input[name="e"]'); }
+    else if(x==='rcancel'){ if(S.rver){ S.rver=false; Promise.resolve(M.logout()).then(reload, reload); } else show('login'); }   // 인증번호만 확인하고 그만두면 로그인된 채로 두지 않는다
+    else if(x==='logout'){ if(S.busy) return; S.busy=true; Promise.resolve(M.logout()).then(reload, reload); }
+    else if(x==='retry') start();
+    else if(x==='paycheck'){
+      if(S.busy) return; S.busy=true; b.disabled=true;
+      var say=function(t){ S.note=t; var m=root.querySelector('[data-paymsg]'); if(m) m.textContent=t; };
+      say('결제를 확인하는 중…');
+      payCheck().then(function(p){
+        if(p==='off'){ S.busy=false; b.disabled=false; say('결제 자동 확인은 준비 중이에요. 담당자가 결제를 확인한 뒤 열어 드려요.'); return; }
+        if(p==='fail'){ S.busy=false; b.disabled=false; say('지금은 확인하지 못했어요. 잠시 뒤에 다시 눌러 주세요.'); return; }
+        start(p==='wait'?'방금 확인한 내용이에요. 결제 직후라면 1분쯤 뒤에 다시 눌러 주세요.':'결제 확인을 마쳤어요. 이 계정의 결제가 아직 보이지 않아요 — 결제한 계정이 맞는지 확인해 주세요.');
+      });
+    }
+  });
+  // 로그인 상태가 바뀌면(좌측 카드·다른 탭에서 로그인/로그아웃) 안내 화면을 다시 묻는다. 강의실이 열려 있거나 이 자리에서 무언가 적는 중에는 건드리지 않는다
+  function watch(){ if(S.busy||(S.view!=='login'&&S.view!=='grant'&&S.view!=='error')) return; if(sigNow()!==S.sig) start(); }
+  setInterval(watch, 1500);
+  window.addEventListener('storage', function(e){ if(!e||!e.key||e.key===LS) watch(); });
+
+  start();
 })();

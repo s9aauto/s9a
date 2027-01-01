@@ -1,4 +1,4 @@
-/* S9 게시판 좌측 칸 — 내 기여 카드 v2.1 (2027-01-01 밤 · 2027-01-02 로그인 한 곳으로)
+/* S9 게시판 좌측 칸 — 내 기여 카드 v2.2 (2027-01-01 밤 · 2027-01-02 로그인 한 곳으로 · 같은 날 XIO 과정 수강권)
    자리: 증상별 게시판 페이지의 좌측 칸(코드 위젯 2줄) → 로더 side.js → 이 파일
    · 로그인 전: 「S9 로그인」 단추 (정비제원·검수함과 같은 S9 회원 계정, 같은 저장 자리 s9_member_session_v1)
    · 로그인 뒤: 프로필(표시 이름 · 업체명 · 로그인한 이메일 · 뺏지) → 이용권 → 내 기여 → (운영진) 운영 현황
@@ -21,7 +21,11 @@
    · 화면 안 로그인이 하던 일을 옮겨 왔다: 처음 비밀번호 안내 · 방금 결제한 분의 결제 확인 뒤 다시 로그인(페이지당 한 번) ·
      비밀번호 다시 정하기(메일 인증번호 — Supabase 로그인 서버의 recover·verify) · 카카오톡 문의
    · 정기구독(사이트 로그인)으로 열린 화면에서는 이용권 줄에 그 사실을 적는다(그 화면은 구독자 키로 열려 열람권이 차감되지 않는다)
-   · 정비사례 화면의 [로그아웃]을 누르면 카드도 로그인 전 모양으로 따라간다 */
+   · 정비사례 화면의 [로그아웃]을 누르면 카드도 로그인 전 모양으로 따라간다
+   v2.2 (2027-01-02) XIO 전용진단기 과정 수강권 — 과정 결제가 확인된 계정은 이 로그인 하나로 강의실이 열린다
+   · 서버(my_card)가 이용권(plan) 안에 수강 과정(courses: 과정·기한·남은 날)을 함께 준다. 「수강 과정」 칸에 기한과 강의실 입장 단추를 보인다
+   · 강의실 페이지(XIO 로더가 window.S9Xio 를 둠)에서는 로그인 전 문구를 수강생용으로 바꾼다. 강의실의 [S9 로그인]도 이 카드의 로그인을 연다
+     (그 단추는 자리 이름 s9-xio-…-page 안의 data-s9-login 이라 아래 v2.1 가로채기에 그대로 걸린다 — 가로채기 쪽은 고치지 않았다) */
 (function(){
   'use strict';
   var cs=document.currentScript||document.querySelector('script[data-s9side-app]');
@@ -37,6 +41,7 @@
   var URL_PAY='https://s9a.co.kr/1532/?idx=440';        // 열람권 결제 페이지 (정비제원·정비사례 화면과 같은 주소)
   var FN_PAY=SB+'/functions/v1/s9-pay';                  // 결제 확인 (정비제원·정비사례 화면과 같은 함수)
   var URL_ASK='https://pf.kakao.com/_xnmmjxj/chat';      // 카카오톡 문의 (정비제원·정비사례 화면과 같은 주소)
+  var COURSE={ bmw:['BMW','https://s9a.co.kr/xio_bmw'], benz:['벤츠','https://s9a.co.kr/xio_benz'], vag:['VAG','https://s9a.co.kr/xio_vag'] };   // [v2.2] XIO 과정: 이름 · 강의실 주소
 
   // 사이트 공통 모양(단추·입력 칸 초기화)에 덮이지 않게 모든 규칙을 #s9-side.s9side 아래에 둔다
   // 위 여백 20px: 아임웹 좌측 칸은 섹션 맨 위에 붙어 시작한다. 본문 쪽 첫 위젯(다이어그램으로 돌아가기 단추)의 윗선과 맞춘다
@@ -96,6 +101,7 @@
     P+' .s9side-tag.full{background:#0F3D2E;color:#fff}',
     P+' .s9side-tag.basic{background:#e3eefc;color:#1d4e89}',
     P+' .s9side-tag.xi{background:#efe9fb;color:#4a2f8a}',
+    P+' .s9side-tag.co{background:#e6f1eb;color:#0F3D2E}',
     P+' .s9side-big{display:block;margin:2px 0 0;padding:0;font-size:18px;line-height:1.3;font-weight:800;color:#0F3D2E}',
     P+' .s9side-big.zero{color:#b42318}',
     P+' .s9side-note{display:block;margin:2px 0 0;padding:0;font-size:11px;line-height:1.5;font-weight:400;color:#5b6660}',
@@ -117,8 +123,9 @@
   function usesLogin(){ try{ return !!window.S9Member; }catch(e){ return false; } }
   function subOpen(){ try{ return !!(window.S9Sub&&typeof window.S9Sub.active==='function'&&window.S9Sub.active()); }catch(e){ return false; } }
   function syncPage(){ if(!usesLogin()) return false; try{ window.location.reload(); }catch(e){} return true; }
+  function xioHere(){ try{ var x=window.S9Xio; return (x&&typeof x.brand==='string'&&Object.prototype.hasOwnProperty.call(COURSE,x.brand))?x.brand:''; }catch(e){ return ''; } }   // [v2.2] 이 페이지가 XIO 강의실이면 그 과정
   var pageState='';
-  function pageKey(){ return (usesLogin()?'L':'')+(subOpen()?'S':''); }
+  function pageKey(){ return (usesLogin()?'L':'')+(subOpen()?'S':'')+(xioHere()?'X':''); }
   // 카드 넓히기: 본문(게시판 쪽)의 위치·너비는 그대로 두고, 카드의 왼쪽 끝만 화면 왼쪽 여백으로 옮긴다(오른쪽 끝은 제자리)
   //   · 좌측 칸이 본문보다 앞(왼쪽)에 있을 때만 한다. 여백이 없으면(좁은 화면) 칸 너비 그대로다
   //   · 왼쪽으로 옮긴 만큼(margin-left:-N)만 너비를 더한다(min-width:calc(100% + N)). 칸이 차지하는 자리는 달라지지 않는다 → 본문이 밀리지 않는다
@@ -202,6 +209,7 @@
     if(me.ops) b+='<span class="s9side-tag op" data-b="ops">운영진</span>';
     else if(me.branch) b+='<span class="s9side-tag br" data-b="branch">S9지점</span>';
     if(x&&x.linked&&xioWords(x)) b+='<span class="s9side-tag xi" data-b="xio">XIO '+esc(xioWords(x))+'</span>';
+    var cos=coursesOf(d); if(cos.length) b+='<span class="s9side-tag co" data-b="course">수강 '+cos.map(function(c){ return COURSE[c.brand][0]; }).join(' · ')+'</span>';   // [v2.2]
     if(b) h+='<div class="s9side-bdg" data-badges>'+b+'</div>';
     if(g){
       var nx=(g.next&&typeof g.next==='object'&&typeof g.next.name==='string')?g.next:null;
@@ -209,6 +217,23 @@
     }
     if(d.profile&&typeof d.profile==='object') h+='<span class="s9side-note"><button type="button" class="s9side-lk" data-c="edit">프로필 꾸미기</button>'+(shop?'':' · 업체명을 적어 보세요')+'</span>';
     return h;
+  }
+  // [v2.2] 수강 과정(XIO 전용진단기 과정): 서버가 준 것 가운데 아는 과정만. 지금 유효한 수강권만 온다(기한이 지나면 서버가 빼고 준다)
+  function coursesOf(d){
+    var a=(d&&d.plan&&typeof d.plan==='object'&&Array.isArray(d.plan.courses))?d.plan.courses:[], out=[];
+    for(var i=0;i<a.length;i++){ var c=a[i]; if(c&&typeof c==='object'&&typeof c.brand==='string'&&Object.prototype.hasOwnProperty.call(COURSE,c.brand)) out.push(c); }
+    return out;
+  }
+  function courseHtml(d){
+    var cs=coursesOf(d); if(!cs.length) return '';
+    var here=xioHere(), h='<div class="s9side-sec" data-courses><span class="s9side-sub g">수강 과정</span>';
+    for(var i=0;i<cs.length;i++){
+      var c=cs[i], m=COURSE[c.brand], until=(typeof c.until==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(c.until))?c.until:'', left=num(c.days_left);
+      h+='<span class="s9side-big" data-course="'+esc(c.brand)+'">'+m[0]+' 전용진단기 과정</span>'
+        +(until?'<span class="s9side-note" data-course-until>'+esc(until)+'까지 수강할 수 있어요'+(left?' ('+left+'일 남음)':' (오늘까지)')+'.</span>':'')
+        +(here===c.brand?'<span class="s9side-note" data-course-here>지금 이 화면이 강의실이에요.</span>':'<a class="s9side-btn line" data-course-go href="'+m[1]+'">'+m[0]+' 강의실 입장</a>');
+    }
+    return h+'</div>';
   }
   // 이용권: 무제한(정기구독) · 열람권(남은 건수) · 이용권 없음. 값은 서버가 준 것만 쓴다
   function planHtml(d){
@@ -247,7 +272,7 @@
     add('작업시간 제안', cnt(lab.reg), sm([num(lab.wait)?'검수 중 '+num(lab.wait)+'건':'']));
     add('제원정보 업로드', cnt(sp.reg), sm([num(sp.wait)?'검수 중 '+num(sp.wait)+'건':'', num(sp.fix)?'보완 요청 '+num(sp.fix)+'건':'']));
     add('정비사례', cnt(m.cases), '');
-    var out='<div class="s9side-card" data-view="card">'+profileHtml(d)+planHtml(d)
+    var out='<div class="s9side-card" data-view="card">'+profileHtml(d)+courseHtml(d)+planHtml(d)
       +'<div class="s9side-sec" data-contrib><span class="s9side-sub g">내 기여</span><div data-mine>'+h+'</div>';
     if(me.branch){
       if(!num(m.links)) out+='<span class="s9side-hint" data-hint>작업일지에서 S9 계정 이메일을 한 번 적으면 내 작업일지가 여기에 이어져요.</span>';
@@ -268,7 +293,7 @@
     var v=S.view, x=sess();
     if(v==='card'&&S.data) return cardHtml(S.data);
     if(v==='out') return '<div class="s9side-card" data-view="out"><div class="s9side-hd"><span class="s9side-ti">S9 회원</span></div>'
-      +'<span class="s9side-p" data-out>'+(subOpen()?'정기구독 회원으로 전체 자료를 보고 계세요. 로그인하면 내 등급과 기여가 보여요.':usesLogin()?'열람권 회원은 여기서 로그인해 주세요. 내 이용권과 기여도 함께 보여요.':'로그인하면 내 이용권과 기여가 보여요.')+'</span>'+er()
+      +'<span class="s9side-p" data-out>'+(xioHere()?'과정 수강생은 여기서 로그인해 주세요. 로그인하면 강의실이 열려요.':subOpen()?'정기구독 회원으로 전체 자료를 보고 계세요. 로그인하면 내 등급과 기여가 보여요.':usesLogin()?'열람권 회원은 여기서 로그인해 주세요. 내 이용권과 기여도 함께 보여요.':'로그인하면 내 이용권과 기여가 보여요.')+'</span>'+er()
       +'<button type="button" class="s9side-btn" data-c="open">S9 로그인</button></div>';
     if(v==='form') return '<form class="s9side-card s9side-form" novalidate data-form="login" data-view="form"><div class="s9side-hd"><span class="s9side-ti">S9 로그인</span></div>'
       +'<span class="s9side-p">정비제원·검수함과 같은 S9 회원 계정이에요. 사이트 로그인과는 따로예요.</span>'
