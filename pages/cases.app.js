@@ -16,7 +16,9 @@
      ② 복사한 사진을 글 칸에서 Ctrl+V 로 붙이기 ③ 붙인 사진 지우기(「삭제」를 두 번 누르면 파일까지 지움)
      ④ 이 사례에 저장된 사진을 답에 연결(사진과 답의 연결고리). 바꾼 곳은 [v1.4] 로 표시했습니다.
    v1.5 2027-01-01: (대표 지시) 정비사례로 부족한 사례를 관리자가 반려하거나 제외할 수 있습니다(되돌릴 수 있음).
-     제외한 사례는 회원과 방문자에게 보이지 않고, 관리자는 보강 목록에서 열어 되살립니다. 바꾼 곳은 [v1.5] 로 표시했습니다. */
+     제외한 사례는 회원과 방문자에게 보이지 않고, 관리자는 보강 목록에서 열어 되살립니다. 바꾼 곳은 [v1.5] 로 표시했습니다.
+   v1.6 2027-01-01: (대표 지시) 확인용 주소의 「증상별 페이지 보기」 링크를 본문과 다른 색으로 그리고, 누르면 새 창에서 엽니다.
+     바꾼 곳은 [v1.6] 으로 표시했습니다. */
 (function () {
   'use strict';
   if (window.__s9casesLoaded) return;
@@ -151,6 +153,8 @@
     + '#s9cv .s9cv-msg{font-size:13px;color:#0b5cad;min-height:1em;margin:6px 0 0}'
     + '#s9cv .s9cv-note{font-size:13px;color:#666;margin:8px 0 0}'
     + '#s9cv .s9cv-note a{color:#666;text-decoration:underline}'
+    + '#s9cv a.s9cv-go,#s9cv a.s9cv-go:visited{color:#0b5cad;font-weight:600;text-decoration:underline;text-underline-offset:2px}'   // [v1.6] 다른 쪽으로 가는 링크는 본문과 다른 색
+    + '#s9cv a.s9cv-go:hover,#s9cv a.s9cv-go:focus{color:#083f78}'
     + '#s9cv .s9cv-test{margin:0 0 10px;padding:8px 12px;border-radius:8px;background:#fff4d6;border:1px solid #e6c766;font-size:13px}'
     + '#s9cv .s9cv-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:6px 0 0}'
     + '#s9cv .s9cv-photos figure{margin:0;border:1px solid #d9dde3;border-radius:8px;overflow:hidden;background:#fafbfc}'
@@ -356,7 +360,7 @@
     else if (c.dtc_state === 'none') h += sec('고장코드', '<p>저장된 고장코드가 없었습니다.</p>');
     if (c.inspect && c.inspect.lines && c.inspect.lines.length) h += sec('점검 방법 (요약)', '<ol class="s9cv-parts">' + c.inspect.lines.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>', c.inspect.kind === 'record' ? '이 차량에서 실제로 한 순서' : '일반적인 점검 방향');
     h += sec('시스템 간략 설명', c.system_brief ? '<p>' + esc(c.system_brief) + '</p>' : '', '일반 설명');
-    if (c.category && c.category.name) h += sec('증상 분류', '<p>' + esc([c.category.area, c.category.system, c.category.name].filter(Boolean).join(' > ')) + (c.category.url ? ' · <a href="' + esc(c.category.url) + '">증상별 페이지 보기</a>' : '') + '</p>');
+    if (c.category && c.category.name) h += sec('증상 분류', '<p>' + esc([c.category.area, c.category.system, c.category.name].filter(Boolean).join(' > ')) + (c.category.url ? ' · <a class="s9cv-go" href="' + esc(c.category.url) + '" target="_blank" rel="noopener" title="새 창에서 열립니다">증상별 페이지 보기</a>' : '')   /* [v1.6] */ + '</p>');
     return h + '</div>';
   }
 
