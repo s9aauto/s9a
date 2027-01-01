@@ -22,9 +22,10 @@
   var URL_WORKLOG='https://s9a.co.kr/worklog', URL_CONTRIB='https://s9a.co.kr/s9team?view=contrib';
 
   // 사이트 공통 모양(단추·입력 칸 초기화)에 덮이지 않게 모든 규칙을 #s9-side.s9side 아래에 둔다
+  // 위 여백 20px: 아임웹 좌측 칸은 섹션 맨 위에 붙어 시작한다. 본문 쪽 첫 위젯(다이어그램으로 돌아가기 단추)의 윗선과 맞춘다
   var P='#s9-side.s9side';
   var css=[
-    P+'{display:block;box-sizing:border-box;width:100%;max-width:260px;margin:0 0 16px;padding:0;text-align:left;font:13px/1.5 Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic","맑은 고딕",sans-serif;color:#1b2521;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere}',
+    P+'{display:block;box-sizing:border-box;width:100%;max-width:260px;margin:20px 0 16px;padding:0;text-align:left;font:13px/1.5 Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic","맑은 고딕",sans-serif;color:#1b2521;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere}',
     P+' *{box-sizing:border-box;font-family:inherit;letter-spacing:0}',
     P+' .s9side-card{display:block;margin:0;padding:12px;border:1px solid #dfe5e1;border-radius:12px;background:#fff}',
     P+' .s9side-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 4px;padding:0}',
