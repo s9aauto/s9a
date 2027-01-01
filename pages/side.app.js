@@ -1,4 +1,4 @@
-/* S9 게시판 좌측 칸 — 내 기여 카드 v2 (2027-01-01 밤)
+/* S9 게시판 좌측 칸 — 내 기여 카드 v2.1 (2027-01-01 밤 · 2027-01-02 로그인 한 곳으로)
    자리: 증상별 게시판 페이지의 좌측 칸(코드 위젯 2줄) → 로더 side.js → 이 파일
    · 로그인 전: 「S9 로그인」 단추 (정비제원·검수함과 같은 S9 회원 계정, 같은 저장 자리 s9_member_session_v1)
    · 로그인 뒤: 프로필(표시 이름 · 업체명 · 로그인한 이메일 · 뺏지) → 이용권 → 내 기여 → (운영진) 운영 현황
@@ -13,7 +13,15 @@
      이메일·회원번호·역할을 보내지 않는다. 이메일은 이 브라우저에 저장된 로그인 것을 그대로 보여 준다
    · 받은 값은 1분 동안 브라우저에 두었다가 다시 쓴다(s9_side_card_v2 — 남은 건수가 보이므로 오래 두지 않는다). 로그아웃·저장·결제 확인 때 지운다
    · 좌측 칸이 숨겨지는 좁은 화면(아임웹이 991px 이하에서 숨김)에서는 서버를 부르지 않는다. 칸이 보이게 되면 그때 부른다
-   · 이 파일에는 키가 없다. Supabase 주소와 공개 키는 로더(side.js)가 속성(data-sb, data-key)으로 넘긴다 */
+   · 이 파일에는 키가 없다. Supabase 주소와 공개 키는 로더(side.js)가 속성(data-sb, data-key)으로 넘긴다
+   v2.1 (2027-01-02) 로그인 한 곳으로 — S9 로그인은 이 카드에서 한다
+   · 정비제원 화면의 [구독자 로그인](위 띠 · 구독 안내 창)과 정비사례 화면의 [로그인]을 눌러도 이 카드의 로그인이 열린다.
+     카드가 보일 때만 가로챈다(좁은 화면·카드가 없는 페이지는 화면 안 로그인 창 그대로). 화면 쪽 파일은 고치지 않았다
+   · 카드에서 로그인·로그아웃·비밀번호 바꾸기를 마치면, S9 로그인을 쓰는 화면(window.S9Member 가 있는 페이지)은 새로 불러온다
+   · 화면 안 로그인이 하던 일을 옮겨 왔다: 처음 비밀번호 안내 · 방금 결제한 분의 결제 확인 뒤 다시 로그인(페이지당 한 번) ·
+     비밀번호 다시 정하기(메일 인증번호 — Supabase 로그인 서버의 recover·verify) · 카카오톡 문의
+   · 정기구독(사이트 로그인)으로 열린 화면에서는 이용권 줄에 그 사실을 적는다(그 화면은 구독자 키로 열려 열람권이 차감되지 않는다)
+   · 정비사례 화면의 [로그아웃]을 누르면 카드도 로그인 전 모양으로 따라간다 */
 (function(){
   'use strict';
   var cs=document.currentScript||document.querySelector('script[data-s9side-app]');
@@ -28,6 +36,7 @@
   var URL_WORKLOG='https://s9a.co.kr/worklog', URL_CONTRIB='https://s9a.co.kr/s9team?view=contrib';
   var URL_PAY='https://s9a.co.kr/1532/?idx=440';        // 열람권 결제 페이지 (정비제원·정비사례 화면과 같은 주소)
   var FN_PAY=SB+'/functions/v1/s9-pay';                  // 결제 확인 (정비제원·정비사례 화면과 같은 함수)
+  var URL_ASK='https://pf.kakao.com/_xnmmjxj/chat';      // 카카오톡 문의 (정비제원·정비사례 화면과 같은 주소)
 
   // 사이트 공통 모양(단추·입력 칸 초기화)에 덮이지 않게 모든 규칙을 #s9-side.s9side 아래에 둔다
   // 위 여백 20px: 아임웹 좌측 칸은 섹션 맨 위에 붙어 시작한다. 본문 쪽 첫 위젯(다이어그램으로 돌아가기 단추)의 윗선과 맞춘다
@@ -92,7 +101,8 @@
     P+' .s9side-note{display:block;margin:2px 0 0;padding:0;font-size:11px;line-height:1.5;font-weight:400;color:#5b6660}',
     P+' .s9side-note.warn{color:#b42318}',
     P+' .s9side-msg{display:block;margin:6px 0 0;padding:0;font-size:11px;line-height:1.5;color:#33423b}',
-    P+' .s9side-msg:empty{display:none}'
+    P+' .s9side-msg:empty{display:none}',
+    P+'.s9side-hl .s9side-card{box-shadow:0 0 0 3px rgba(201,162,75,.8)}'
   ].join('\n');
   if(!document.querySelector('style[data-s9side-css]')){ var st=document.createElement('style'); st.setAttribute('data-s9side-css',''); st.textContent=css; (document.head||document.documentElement).appendChild(st); }
 
@@ -100,6 +110,15 @@
   function num(v){ if(typeof v==='string'&&/^\d+(\.\d+)?$/.test(v)) v=+v; return (typeof v==='number'&&isFinite(v)&&v>0)?Math.floor(v):0; }   // 숫자(또는 숫자 글자)만 받는다. 그 밖의 값·음수는 0
   function cnt(v){ return num(v)+'건'; }
   function visible(){ return !!(box.offsetWidth||box.offsetHeight||(box.getClientRects&&box.getClientRects().length)); }
+  // ── [v2.1] 로그인 한 곳으로: 같은 페이지의 다른 화면과 맞물리는 부분 ──
+  //   usesLogin: 이 페이지에 S9 로그인을 쓰는 화면(정비제원 번들·정비사례 화면)이 떠 있는가 — 둘 다 window.S9Member 를 만든다
+  //   subOpen:   그 화면이 정기구독(사이트 로그인 → 구독자 전용 키)으로 열려 있는가
+  //   syncPage:  카드에서 로그인 상태가 바뀐 뒤, 그 화면이 새 로그인으로 다시 열리도록 페이지를 새로 불러온다. 그런 화면이 없으면 아무것도 안 한다
+  function usesLogin(){ try{ return !!window.S9Member; }catch(e){ return false; } }
+  function subOpen(){ try{ return !!(window.S9Sub&&typeof window.S9Sub.active==='function'&&window.S9Sub.active()); }catch(e){ return false; } }
+  function syncPage(){ if(!usesLogin()) return false; try{ window.location.reload(); }catch(e){} return true; }
+  var pageState='';
+  function pageKey(){ return (usesLogin()?'L':'')+(subOpen()?'S':''); }
   // 카드 넓히기: 본문(게시판 쪽)의 위치·너비는 그대로 두고, 카드의 왼쪽 끝만 화면 왼쪽 여백으로 옮긴다(오른쪽 끝은 제자리)
   //   · 좌측 칸이 본문보다 앞(왼쪽)에 있을 때만 한다. 여백이 없으면(좁은 화면) 칸 너비 그대로다
   //   · 왼쪽으로 옮긴 만큼(margin-left:-N)만 너비를 더한다(min-width:calc(100% + N)). 칸이 차지하는 자리는 달라지지 않는다 → 본문이 밀리지 않는다
@@ -155,7 +174,7 @@
   }
 
   // ── 화면 ──
-  var S={ view:'', data:null, msg:'', busy:false, seq:0, waiting:false, pay:'', mail:'' };   // pay 결제 확인 안내 · mail 지금 화면이 어느 로그인의 것인지
+  var S={ view:'', data:null, msg:'', busy:false, seq:0, waiting:false, pay:'', mail:'', sync:false, rmail:'', rver:false };   // pay 결제 확인 안내 · mail 지금 화면이 어느 로그인의 것인지
   var MSG={ login:'로그인 시간이 지났어요. 다시 로그인해 주세요.', member:'이 로그인에 이어진 S9 회원 계정을 찾지 못했어요.',
             busy:'요청이 많아요. 잠시 뒤에 다시 해 주세요.', network:'연결이 고르지 않아요. 잠시 뒤에 다시 해 주세요.', later:'지금은 불러오지 못했어요. 잠시 뒤에 다시 해 주세요.' };
   function row(k,v,first){ return '<div class="s9side-row'+(first?' first':'')+'"><span class="s9side-k">'+k+'</span><span class="s9side-v">'+v+'</span></div>'; }
@@ -195,6 +214,7 @@
   function planHtml(d){
     var pl=d.plan; if(!pl||typeof pl!=='object'||typeof pl.tier!=='string') return '';
     var c=(pl.credits&&typeof pl.credits==='object')?pl.credits:null, h='<div class="s9side-sec" data-plan="'+esc(pl.tier)+'"><span class="s9side-sub g">이용권</span>';
+    if(pl.tier!=='full'&&subOpen()) h+='<span class="s9side-note" data-plan-sub>지금 이 화면은 정기구독(사이트 로그인)으로 열려 있어요. 열람권은 차감되지 않아요.</span>';   // [v2.1]
     var pay=function(label, line){ return '<a class="s9side-btn'+(line?' line':'')+'" data-pay href="'+URL_PAY+'" target="_blank" rel="noopener">'+label+'</a>'
       +'<span class="s9side-note"><button type="button" class="s9side-lk" data-c="paycheck">결제했어요 · 결제 확인</button></span><span class="s9side-msg" role="status" data-paymsg>'+esc(S.pay)+'</span>'; };
     if(pl.tier==='full'){
@@ -248,14 +268,29 @@
     var v=S.view, x=sess();
     if(v==='card'&&S.data) return cardHtml(S.data);
     if(v==='out') return '<div class="s9side-card" data-view="out"><div class="s9side-hd"><span class="s9side-ti">S9 회원</span></div>'
-      +'<span class="s9side-p">로그인하면 내 이용권과 기여가 보여요.</span>'+er()
+      +'<span class="s9side-p" data-out>'+(subOpen()?'정기구독 회원으로 전체 자료를 보고 계세요. 로그인하면 내 등급과 기여가 보여요.':usesLogin()?'열람권 회원은 여기서 로그인해 주세요. 내 이용권과 기여도 함께 보여요.':'로그인하면 내 이용권과 기여가 보여요.')+'</span>'+er()
       +'<button type="button" class="s9side-btn" data-c="open">S9 로그인</button></div>';
     if(v==='form') return '<form class="s9side-card s9side-form" novalidate data-form="login" data-view="form"><div class="s9side-hd"><span class="s9side-ti">S9 로그인</span></div>'
       +'<span class="s9side-p">정비제원·검수함과 같은 S9 회원 계정이에요. 사이트 로그인과는 따로예요.</span>'
+      +'<span class="s9side-p" data-first>처음 비밀번호는 가입하신 휴대폰 번호 뒤 네 자리예요.</span>'
       +'<label class="s9side-lb" for="s9side-e">아이디(이메일)</label><input class="s9side-in" id="s9side-e" type="email" name="e" autocomplete="username" required>'
       +'<label class="s9side-lb" for="s9side-p">비밀번호</label><input class="s9side-in" id="s9side-p" type="password" name="p" autocomplete="current-password" required>'+er()
       +'<button type="submit" class="s9side-btn"'+(S.busy?' disabled':'')+'>로그인</button>'
-      +'<div class="s9side-ft"><span></span><button type="button" class="s9side-lk" data-c="close">닫기</button></div></form>';
+      +'<div class="s9side-ft"><button type="button" class="s9side-lk" data-c="forgot">비밀번호가 기억나지 않아요</button><button type="button" class="s9side-lk" data-c="close">닫기</button></div></form>';
+    // [v2.1] 비밀번호 다시 정하기: ① 이메일로 인증번호 받기 → ② 인증번호와 새 비밀번호 (정비제원·정비사례 화면의 로그인 창에 있던 것과 같은 순서)
+    if(v==='rs1') return '<form class="s9side-card s9side-form" novalidate data-form="rs1" data-view="rs1"><div class="s9side-hd"><span class="s9side-ti">비밀번호 다시 정하기</span></div>'
+      +'<span class="s9side-p">S9 로그인에 쓰는 이메일로 인증번호를 보내 드려요. 그 번호를 넣으면 새 비밀번호를 정할 수 있어요.</span>'
+      +'<label class="s9side-lb" for="s9side-re">아이디(이메일)</label><input class="s9side-in" id="s9side-re" type="email" name="e" autocomplete="username" required value="'+esc(S.rmail)+'">'+er()
+      +'<button type="submit" class="s9side-btn"'+(S.busy?' disabled':'')+'>인증번호 받기</button>'
+      +'<span class="s9side-note">메일이 오지 않으면 <a class="s9side-lk" data-ask href="'+URL_ASK+'" target="_blank" rel="noopener">카카오톡으로 문의</a>해 주세요.</span>'
+      +'<div class="s9side-ft"><button type="button" class="s9side-lk" data-c="havecode">인증번호가 있어요</button><button type="button" class="s9side-lk" data-c="open">로그인으로</button></div></form>';
+    if(v==='rs2') return '<form class="s9side-card s9side-form" novalidate data-form="rs2" data-view="rs2"><div class="s9side-hd"><span class="s9side-ti">인증번호와 새 비밀번호</span></div>'
+      +'<span class="s9side-p" data-rmail>'+esc(S.rmail)+' 주소로 받은 인증번호를 넣어 주세요. S9 로그인에 등록된 주소가 아니면 메일이 가지 않아요.</span>'
+      +'<label class="s9side-lb" for="s9side-rc">인증번호</label><input class="s9side-in" id="s9side-rc" type="text" name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required'+(S.rver?' disabled':'')+'>'
+      +'<label class="s9side-lb" for="s9side-r1">새 비밀번호 <span>(6자 이상)</span></label><input class="s9side-in" id="s9side-r1" type="password" name="p" autocomplete="new-password" required>'
+      +'<label class="s9side-lb" for="s9side-r2">한 번 더</label><input class="s9side-in" id="s9side-r2" type="password" name="q" autocomplete="new-password" required>'+er()
+      +'<button type="submit" class="s9side-btn"'+(S.busy?' disabled':'')+'>비밀번호 바꾸기</button>'
+      +'<div class="s9side-ft"><button type="button" class="s9side-lk" data-c="resend">인증번호 다시 받기</button><button type="button" class="s9side-lk" data-c="rcancel">취소</button></div></form>';
     if(v==='pw') return '<form class="s9side-card s9side-form" novalidate data-form="pw" data-view="pw"><div class="s9side-hd"><span class="s9side-ti">비밀번호 바꾸기</span></div>'
       +'<span class="s9side-p">처음 비밀번호 상태예요. 새 비밀번호(6자 이상)를 정하면 내 이용권과 기여가 보여요.</span>'
       +'<label class="s9side-lb" for="s9side-n1">새 비밀번호</label><input class="s9side-in" id="s9side-n1" type="password" name="p" autocomplete="new-password" required>'
@@ -278,7 +313,7 @@
     return '<div class="s9side-card" data-view="wait"><span class="s9side-p">불러오는 중…</span></div>';
   }
   function show(view, msg, focus){
-    S.view=view; S.msg=msg||''; S.busy=false; box.innerHTML=html(); fit();
+    S.view=view; S.msg=msg||''; S.busy=false; box.innerHTML=html(); fit(); pageState=pageKey();
     if(focus){ var f=box.querySelector(focus); if(f){ try{ f.focus({ preventScroll:true }); }catch(e){} } }
   }
   function setErr(msg, keepBusy){
@@ -300,10 +335,10 @@
                  plan:(j.plan&&typeof j.plan==='object')?j.plan:null, profile:(j.profile&&typeof j.profile==='object')?j.profile:null,
                  grade:(j.grade&&typeof j.grade==='object')?j.grade:null, score:num(j.score) };
         var y=sess(); if(y) cachePut(y.m||'', S.data);
-        show('card'); return;
+        show('card'); if(S.sync){ S.sync=false; syncPage(); } return;   // [v2.1] 방금 카드에서 로그인했으면, 로그인을 쓰는 화면을 다시 연다
       }
       cacheDrop(); S.data=null;
-      var k=j.error;
+      var k=j.error; if(k!=='pw') S.sync=false;   // [v2.1] 비밀번호를 바꾸는 중이면 바꾼 뒤에 다시 연다
       if(r.st===401||k==='login'){ show('out', sess()?MSG.login:''); return; }
       if(k==='pw'){ show('pw'); return; }
       if(k==='member'){ show('err', MSG.member); return; }
@@ -311,8 +346,9 @@
     });
   }
   function logout(){
-    var x=sess(); S.seq++; S.data=null; S.pay=''; drop(); show('out');
-    if(x&&x.a){ try{ auth('POST','logout',null,x.a).catch(function(){}); }catch(e){} }
+    var x=sess(); S.seq++; S.data=null; S.pay=''; S.sync=false; S.rver=false; drop(); show('out');
+    var after=function(){ syncPage(); };                            // [v2.1] 로그인을 쓰는 화면이 떠 있으면 로그아웃 상태로 다시 연다
+    if(x&&x.a){ try{ auth('POST','logout',null,x.a).then(after, after); }catch(e){ after(); } } else after();
   }
   function fv(f,n){ var el=f.querySelector('[name="'+n+'"]'); return el?String(el.value||''):''; }
   var WORD={ display_name:[['공개 이름','표시 이름']], shop_name:[['상호는','업체명은'],['상호','업체명']] };   // 서버 안내(프로필 화면의 낱말) → 카드의 낱말(조사까지)
@@ -328,10 +364,21 @@
       var mail=fv(f,'e').trim().toLowerCase(), pw=fv(f,'p');
       if(!mail||!pw){ setErr('아이디(이메일)와 비밀번호를 적어 주세요.'); return; }
       S.busy=true; setErr('', true);
-      auth('POST','token?grant_type=password',{ email:mail, password:pw }).then(function(r){
-        if(r.ok&&keep(r.j, mail)){ cacheDrop(); S.busy=false; S.msg=''; load(true); return; }
-        setErr(r.st===429?'로그인을 너무 자주 시도했어요. 잠시 뒤에 다시 해 주세요.':(r.j&&r.j.error_code==='email_not_confirmed')?'메일 인증이 아직 안 됐어요. 받은 메일의 링크를 먼저 눌러 주세요.':'아이디(이메일)나 비밀번호가 맞지 않아요.');
-      }, function(){ setErr(MSG.network); });
+      var tryIn=function(){ return auth('POST','token?grant_type=password',{ email:mail, password:pw }); };
+      var okIn=function(){ cacheDrop(); S.busy=false; S.msg=''; S.sync=true; load(true); };   // [v2.1] 카드가 뜬 뒤, 로그인을 쓰는 화면이 있으면 그 화면을 다시 연다
+      var badIn=function(r){ setErr(r.st===429?'로그인을 너무 자주 시도했어요. 잠시 뒤에 다시 해 주세요.':(r.j&&r.j.error_code==='email_not_confirmed')?'메일 인증이 아직 안 됐어요. 받은 메일의 링크를 먼저 눌러 주세요.':'아이디(이메일)나 비밀번호가 맞지 않아요.'); };
+      tryIn().then(function(r){
+        if(r.ok&&keep(r.j, mail)){ okIn(); return; }
+        if(r.st===429||(r.j&&r.j.error_code==='email_not_confirmed')||payTried){ badIn(r); return; }
+        // [v2.1] 방금 결제한 분: 결제 확인을 한 번 돌리고(계정·열람권이 만들어짐) 다시 로그인한다. 페이지당 한 번만 (정비제원·정비사례 화면의 로그인과 같은 동작)
+        payTried=true;
+        return fetch(FN_PAY,{ method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ action:'check' }) }).then(function(q){
+          return q.json().then(function(d){ return !!(q.ok&&d&&typeof d==='object'&&d.ok&&!d.throttled); }, function(){ return false; });
+        }, function(){ return false; }).then(function(go){
+          if(!go){ badIn(r); return; }
+          return tryIn().then(function(r2){ if(r2.ok&&keep(r2.j, mail)){ okIn(); return; } badIn(r2); });
+        });
+      }).catch(function(){ setErr(MSG.network); });
     } else if(kind==='edit'){
       var dn=fv(f,'dn').replace(/\s+/g,' ').trim(), sn=fv(f,'sn').replace(/\s+/g,' ').trim();
       if(dn&&dn.length<2){ setErr('표시 이름은 2자 이상 적어 주세요.'); return; }
@@ -357,10 +404,37 @@
       token().then(function(t){
         if(!t){ show('out', MSG.login); return; }
         return auth('PUT','user',{ password:p1 },t).then(function(r){
-          if(r.ok){ try{ localStorage.removeItem(LS_PW); }catch(e){} S.busy=false; S.msg=''; load(true); return; }
+          if(r.ok){ try{ localStorage.removeItem(LS_PW); }catch(e){} S.busy=false; S.msg=''; S.sync=true; load(true); return; }
           if(r.st===401){ show('out', MSG.login); return; }
           setErr((r.j&&r.j.error_code==='same_password')?'지금 비밀번호와 달라야 해요.':(r.j&&r.j.error_code==='weak_password')?'더 어려운 비밀번호로 정해 주세요.':'비밀번호를 바꾸지 못했어요. 잠시 뒤에 다시 해 주세요.');
         });
+      }).catch(function(){ setErr(MSG.network); });
+    } else if(kind==='rs1'){                                         // [v2.1] 인증번호 받기
+      var rm=fv(f,'e').trim().toLowerCase();
+      if(!rm){ setErr('아이디(이메일)를 적어 주세요.'); return; }
+      S.rmail=rm; S.rver=false; S.busy=true; setErr('', true);
+      auth('POST','recover',{ email:rm }).then(function(r){
+        if(r.ok){ show('rs2', '', 'input[name="c"]'); return; }
+        var rc=String((r.j&&(r.j.error_code||r.j.code))||'');
+        setErr(rc==='email_address_not_authorized'?'지금은 이 주소로 메일을 보낼 수 없어요. 카카오톡으로 문의해 주세요.':(r.st===429||/rate_limit/.test(rc))?'메일을 너무 자주 요청했어요. 잠시 뒤에 다시 해 주세요.':'메일을 보내지 못했어요. 잠시 뒤에 다시 해 주세요.');
+      }, function(){ setErr(MSG.network); });
+    } else if(kind==='rs2'){                                         // [v2.1] 인증번호 확인 → 새 비밀번호
+      var code=fv(f,'c').replace(/\D/g,''), n1=fv(f,'p'), n2=fv(f,'q');
+      if(!S.rver&&!code){ setErr('메일로 받은 인증번호를 적어 주세요.'); return; }
+      if(n1.length<6){ setErr('새 비밀번호는 6자 이상으로 정해 주세요.'); return; }
+      if(n1!==n2){ setErr('두 칸의 비밀번호가 서로 달라요.'); return; }
+      S.busy=true; setErr('', true);
+      var setPw=function(){ return token().then(function(t){
+        if(!t){ S.rver=false; show('rs1', MSG.login); return; }
+        return auth('PUT','user',{ password:n1 },t).then(function(r){
+          if(r.ok){ try{ localStorage.removeItem(LS_PW); }catch(e){} S.rver=false; S.rmail=''; S.busy=false; S.msg=''; S.sync=true; cacheDrop(); load(true); return; }
+          if(r.st===401){ S.rver=false; show('rs1', MSG.login); return; }
+          setErr((r.j&&r.j.error_code==='same_password')?'지금 비밀번호와 달라야 해요.':(r.j&&r.j.error_code==='weak_password')?'더 어려운 비밀번호로 정해 주세요.':'비밀번호를 바꾸지 못했어요. 잠시 뒤에 다시 해 주세요.');
+        }); }); };
+      if(S.rver){ setPw().catch(function(){ setErr(MSG.network); }); return; }   // 인증번호는 이미 확인됨(번호는 한 번만 쓸 수 있다) → 새 비밀번호만 다시
+      auth('POST','verify',{ type:'recovery', email:S.rmail, token:code }).then(function(r){
+        if(r.ok&&keep(r.j, S.rmail)){ S.rver=true; var ci=f.querySelector('[name="c"]'); if(ci) ci.disabled=true; return setPw(); }
+        setErr('인증번호가 맞지 않거나 시간이 지났어요. 다시 확인하거나 새로 받아 주세요.');
       }).catch(function(){ setErr(MSG.network); });
     }
   });
@@ -374,9 +448,13 @@
     else if(c==='edit'){ if(S.data&&sess()) show('edit', '', 'input[name="dn"]'); }
     else if(c==='cancel'){ if(S.data&&sess()) show('card'); else show('out'); }
     else if(c==='paycheck') payCheck(b);
+    else if(c==='forgot'){ var fe=box.querySelector('form[data-form="login"] [name="e"]'); S.rmail=fe?String(fe.value||'').trim().toLowerCase():''; S.rver=false; show('rs1', '', 'input[name="e"]'); }   // [v2.1]
+    else if(c==='havecode'){ var he=box.querySelector('form[data-form="rs1"] [name="e"]'), hm=he?String(he.value||'').trim().toLowerCase():''; if(!hm){ setErr('아이디(이메일)를 먼저 적어 주세요.'); return; } S.rmail=hm; S.rver=false; show('rs2', '', 'input[name="c"]'); }
+    else if(c==='resend'){ if(!S.rver) show('rs1', '', 'input[name="e"]'); }
+    else if(c==='rcancel'){ if(S.rver) logout(); else show('out'); }   // 인증번호만 확인하고 그만두면 로그인된 채로 두지 않는다
   });
   // 결제 확인: 정비사례 화면과 같은 호출. 서버가 주문을 조회해 결제가 확인된 계정에 열람권을 준다. 그 뒤 카드를 다시 불러온다
-  var payBusy=false;
+  var payBusy=false, payTried=false;
   function payCheck(btn){
     if(payBusy||!sess()) return; payBusy=true;
     var say=function(t){ S.pay=t; var m=box.querySelector('[data-paymsg]'); if(m) m.textContent=t; };
@@ -405,6 +483,37 @@
   window.addEventListener('resize', function(){ clearTimeout(rf); rf=setTimeout(fit, 150); if(!S.waiting) return; clearTimeout(rz); rz=setTimeout(wake, 300); });
   window.addEventListener('load', function(){ fit(); wake(); });
   if(typeof ResizeObserver==='function'){ try{ new ResizeObserver(function(){ if(S.waiting) wake(); }).observe(box); }catch(e){} }
+
+  // ── [v2.1] 화면 안의 로그인 단추 → 이 카드의 로그인 ──
+  //   정비제원 화면: 위 띠의 [구독자 로그인](data-s9-login) · 구독 안내 창의 [구독자 로그인](data-sub-act="login")
+  //   정비사례 화면: [로그인]·[관리자 로그인](#s9cv 안의 data-act="login")
+  //   카드가 보일 때만 가로챈다. 화면 쪽 코드는 고치지 않았으므로, 가로채지 못한 경우에는 화면 안 로그인 창이 그대로 뜬다
+  var hlT=null;
+  function openHere(){
+    if(!(S.view==='card'&&sess())&&S.view!=='form'&&S.view!=='pw'&&S.view!=='edit'&&S.view!=='rs1'&&S.view!=='rs2'){ S.pay=''; show('form'); }
+    try{ var r=box.getBoundingClientRect(), vh=window.innerHeight||document.documentElement.clientHeight||0;
+      if(r.top<0||r.bottom>vh) box.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(e){ try{ box.scrollIntoView(); }catch(e2){} }
+    box.className=box.className.replace(/(^|\s)s9side-hl(?=\s|$)/g,'')+' s9side-hl'; clearTimeout(hlT);
+    hlT=setTimeout(function(){ box.className=box.className.replace(/(^|\s)s9side-hl(?=\s|$)/g,''); }, 2200);
+    var i=box.querySelector('input[name="e"]'); if(i){ try{ i.focus({ preventScroll:true }); }catch(e){} }
+  }
+  document.addEventListener('click', function(e){
+    var t=e.target; if(!t||!t.closest||box.contains(t)) return;
+    var a=t.closest('[id^="s9-"][id$="-page"] [data-s9-login], .s9-sub-ov [data-sub-act="login"], #s9cv [data-act="login"]'); if(!a) return;
+    if(!visible()) return;                                          // 칸이 숨겨진 화면: 화면 안 로그인 창 그대로
+    e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+    var ov=a.closest('.s9-sub-ov'); if(ov){ var cx=ov.querySelector('[data-subx]'); if(cx){ try{ cx.click(); }catch(e2){} } }   // 구독 안내 창은 닫는다
+    openHere();
+  }, true);
+  // 정비사례 화면의 [로그아웃]은 페이지를 새로 부르지 않고 그 칸만 다시 그린다 → 잠시 뒤 로그인이 없어졌으면 카드도 로그인 전 모양으로
+  function outCheck(){ if(!sess()&&S.view!=='out'&&S.view!=='form'&&S.view!=='rs1'&&S.view!=='rs2'){ S.seq++; S.data=null; S.pay=''; S.sync=false; cacheDrop(); show('out'); } }
+  document.addEventListener('click', function(e){
+    var t=e.target; if(!t||!t.closest||box.contains(t)||!t.closest('#s9cv [data-act="logout"]')) return;
+    setTimeout(outCheck, 900); setTimeout(outCheck, 2500);
+  }, true);
+  // 이 파일이 화면 번들보다 먼저 뜨는 경우: 로그인을 쓰는 화면인지·정기구독으로 열렸는지가 조금 뒤에 정해진다 → 정해지면 문구만 다시 그린다
+  function pageWatch(){ if(pageKey()===pageState) return; if(S.view==='out'||(S.view==='card'&&S.data)){ box.innerHTML=html(); fit(); } pageState=pageKey(); }
+  [400,1200,2500,5000,9000].forEach(function(ms){ setTimeout(pageWatch, ms); });
 
   try{ localStorage.removeItem('s9_side_card_v1'); }catch(e){}     // 1판이 받아 둔 값(모양이 다름)은 쓰지 않는다
   if(sess()) load(false); else show('out');
