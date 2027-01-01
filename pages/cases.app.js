@@ -18,7 +18,11 @@
    v1.5 2027-01-01: (대표 지시) 정비사례로 부족한 사례를 관리자가 반려하거나 제외할 수 있습니다(되돌릴 수 있음).
      제외한 사례는 회원과 방문자에게 보이지 않고, 관리자는 보강 목록에서 열어 되살립니다. 바꾼 곳은 [v1.5] 로 표시했습니다.
    v1.6 2027-01-01: (대표 지시) 확인용 주소의 「증상별 페이지 보기」 링크를 본문과 다른 색으로 그리고, 누르면 새 창에서 엽니다.
-     바꾼 곳은 [v1.6] 으로 표시했습니다. */
+     바꾼 곳은 [v1.6] 으로 표시했습니다.
+   v1.7 2027-01-01: (대표 지시) ① 사진 위치: 관리자가 보강 칸의 「사진 위치와 설명」에서 사진마다 넣을 칸과 설명을 정하면
+     회원 전용 내용의 그 칸 안에 사진이 나옵니다(저장은 서버 함수 case-fix 가 관리자 확인 뒤에 함).
+     ② 사진을 누르면 새 창 대신 이 화면 위에 크게 띄웁니다. ③ 확인용 주소와 보강 목록에서는 이 쪽의 게시판 목록을 가립니다(지우지 않음).
+     바꾼 곳은 [v1.7] 로 표시했습니다. */
 (function () {
   'use strict';
   if (window.__s9casesLoaded) return;
@@ -155,6 +159,28 @@
     + '#s9cv .s9cv-note a{color:#666;text-decoration:underline}'
     + '#s9cv a.s9cv-go,#s9cv a.s9cv-go:visited{color:#0b5cad;font-weight:600;text-decoration:underline;text-underline-offset:2px}'   // [v1.6] 다른 쪽으로 가는 링크는 본문과 다른 색
     + '#s9cv a.s9cv-go:hover,#s9cv a.s9cv-go:focus{color:#083f78}'
+    // [v1.7] 칸 안에 넣은 사진, 사진 위치와 설명(관리자), 사진 크게 보기
+    + '#s9cv .s9cv-photos.in{margin:8px 0 2px}'
+    + '#s9cv a[data-zoom]{display:block;cursor:zoom-in}'
+    + '#s9cv .s9fx-posbox{margin:12px 0 0;padding:12px 14px;border:1px solid #d9dde3;border-radius:8px;background:#fff}'
+    + '#s9cv .s9fx-pos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:0 0 8px}'
+    + '#s9cv .s9fx-pos figure{margin:0;border:1px solid #d9dde3;border-radius:8px;overflow:hidden;background:#fff}'
+    + '#s9cv .s9fx-pos img{display:block;width:100%;height:150px;object-fit:cover;background:#f1f3f5}'
+    + '#s9cv .s9fx-posf{padding:8px 10px 2px}'
+    + '#s9cv .s9fx-posf b{display:block;font-size:13px;margin:0 0 6px}'
+    + '#s9cv .s9fx-posf label{display:block;font-size:12px;color:#555;margin:0}'
+    + '#s9cv #s9fx .s9fx-posf select,#s9cv #s9fx .s9fx-posf input[type=text]{margin:2px 0 8px}'
+    + '.s9cv-zoom{position:fixed;left:0;top:0;right:0;bottom:0;z-index:100000;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:44px 56px 40px;box-sizing:border-box}'
+    + '.s9cv-zoom figure{margin:0;max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center}'
+    + '.s9cv-zoom img{display:block;max-width:100%;max-height:calc(100vh - 140px);width:auto;height:auto;background:#fff;border-radius:4px}'
+    + '.s9cv-zoom figcaption{color:#fff;font-size:14px;line-height:1.5;margin:10px 0 0;text-align:center;max-width:900px;word-break:keep-all}'
+    + '.s9cv-zoom button{position:absolute;border:0;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;border-radius:999px;width:44px;height:44px;font-size:26px;line-height:44px;padding:0;text-align:center}'
+    + '.s9cv-zoom button:hover,.s9cv-zoom button:focus{background:rgba(255,255,255,.32)}'
+    + '.s9cv-zoom .s9cv-zx{top:10px;right:12px}'
+    + '.s9cv-zoom .s9cv-zn.prev{left:8px;top:50%;margin-top:-22px}'
+    + '.s9cv-zoom .s9cv-zn.next{right:8px;top:50%;margin-top:-22px}'
+    + '.s9cv-zoom .s9cv-zc{position:absolute;left:0;right:0;bottom:10px;margin:0;color:#ddd;font-size:13px;text-align:center}'
+    + '@media (max-width:640px){.s9cv-zoom{padding:50px 8px 56px}.s9cv-zoom .s9cv-zn.prev,.s9cv-zoom .s9cv-zn.next{top:auto;bottom:6px;margin-top:0}}'
     + '#s9cv .s9cv-test{margin:0 0 10px;padding:8px 12px;border-radius:8px;background:#fff4d6;border:1px solid #e6c766;font-size:13px}'
     + '#s9cv .s9cv-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:6px 0 0}'
     + '#s9cv .s9cv-photos figure{margin:0;border:1px solid #d9dde3;border-radius:8px;overflow:hidden;background:#fafbfc}'
@@ -295,25 +321,31 @@
   function until(v) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((v && v.valid_until) || ''); return m ? (m[1] + '.' + m[2] + '.' + m[3]) : ''; }
   function sec(title, html, sub) { return html ? '<h4>' + esc(title) + (sub ? ' <span class="s9cv-sub">' + esc(sub) + '</span>' : '') + '</h4>' + html : ''; }
 
+  // [v1.7] 회원 전용 사진 한 장. i 는 사진 목록에서의 순서(보강 칸의 연결 표시가 이 값으로 사진을 찾는다). 누르면 이 화면 위에 크게 띄운다
+  function figHTML(x, i) {
+    return '<figure data-pi="' + i + '"><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-zoom><img loading="lazy" src="' + esc(x.url) + '" alt="' + esc(x.caption || '정비 사진') + '"></a>' + (x.caption ? '<figcaption>' + esc(x.caption) + '</figcaption>' : '') + '</figure>';
+  }
   function paidHTML(p) {
-    var h = '';
-    h += sec('점검 결과', p.inspect ? '<p>' + br(p.inspect) + '</p>' : '');
-    h += sec('그렇게 판단한 이유', p.basis ? '<p>' + br(p.basis) + '</p>' : '');
-    h += sec('원인', p.cause ? '<p>' + br(p.cause) + '</p>' : '', p.cause_confirmed === true ? '확정' : p.cause_confirmed === false ? '미확정' : '');
-    h += sec('실제 조치', p.action ? '<p>' + br(p.action) + '</p>' : '', p.action_state === 'recommended_only' ? '권고만 했고 실제 조치는 하지 않음' : p.action_state === 'not_performed' ? '조치하지 않음' : '');
-    h += sec('권고 사항', p.recommend ? '<p>' + br(p.recommend) + '</p>' : '', '실제로 하지는 않은 작업');
-    if (p.parts && p.parts.length) h += sec('교환 부품', '<ul class="s9cv-parts">' + p.parts.map(function (x) { return '<li>' + esc(x.name) + (x.pn ? ' · 품번 ' + esc(x.pn) : '') + '</li>'; }).join('') + '</ul>');
+    var h = '', ph = p.photos || [], used = {};
+    // [v1.7] 사진 위치: 관리자가 정한 칸(section)의 글 아래에 사진을 넣는다. 글이 없는 칸으로 정해진 사진과 위치를 정하지 않은 사진은 맨 아래 「사진」 칸에 나온다
+    function pin(key) { var a = []; ph.forEach(function (x, i) { if (x && x.section === key && !used[i]) { used[i] = 1; a.push(figHTML(x, i)); } }); return a.length ? '<div class="s9cv-photos in">' + a.join('') + '</div>' : ''; }
+    function put(key, title, html, sub) { return html ? sec(title, html + pin(key), sub) : ''; }
+    h += put('inspect', '점검 결과', p.inspect ? '<p>' + br(p.inspect) + '</p>' : '');
+    h += put('basis', '그렇게 판단한 이유', p.basis ? '<p>' + br(p.basis) + '</p>' : '');
+    h += put('cause', '원인', p.cause ? '<p>' + br(p.cause) + '</p>' : '', p.cause_confirmed === true ? '확정' : p.cause_confirmed === false ? '미확정' : '');
+    h += put('action', '실제 조치', p.action ? '<p>' + br(p.action) + '</p>' : '', p.action_state === 'recommended_only' ? '권고만 했고 실제 조치는 하지 않음' : p.action_state === 'not_performed' ? '조치하지 않음' : '');
+    h += put('recommend', '권고 사항', p.recommend ? '<p>' + br(p.recommend) + '</p>' : '', '실제로 하지는 않은 작업');
+    if (p.parts && p.parts.length) h += put('parts', '교환 부품', '<ul class="s9cv-parts">' + p.parts.map(function (x) { return '<li>' + esc(x.name) + (x.pn ? ' · 품번 ' + esc(x.pn) : '') + '</li>'; }).join('') + '</ul>');
     var ver = (p.verification || []).map(function (v) { return VERIFY[v]; }).filter(Boolean);
-    h += sec('작업 후 확인', (p.result ? '<p>' + br(p.result) + '</p>' : '') + (ver.length ? '<p class="s9cv-sub">확인 수준: ' + esc(ver.join(', ')) + '</p>' : ''));
+    h += put('result', '작업 후 확인', (p.result ? '<p>' + br(p.result) + '</p>' : '') + (ver.length ? '<p class="s9cv-sub">확인 수준: ' + esc(ver.join(', ')) + '</p>' : ''));
     var lab = '';
     if (p.labor_minutes != null) lab = '약 ' + p.labor_minutes + '분' + (p.labor_minutes >= 60 ? ' (' + (Math.round(p.labor_minutes / 6) / 10) + '시간)' : '');
     else if (p.labor_hours != null) lab = '약 ' + p.labor_hours + '시간';
-    h += sec('작업 시간', (lab || p.labor_note) ? '<p>' + esc(lab) + (lab && p.labor_note ? ' · ' : '') + esc(p.labor_note || '') + '</p>' : '', lab ? '이 차량에서 실제로 걸린 시간' : '');
-    h += sec('핵심 포인트', p.points ? '<p>' + br(p.points) + '</p>' : '');
-    h += sec('시스템 원리', p.principle ? '<p>' + br(p.principle) + '</p>' : '', '일반 설명');
-    if (p.photos && p.photos.length) h += sec('사진', '<div class="s9cv-photos">' + p.photos.map(function (x) {
-      return '<figure><a href="' + esc(x.url) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(x.url) + '" alt="' + esc(x.caption || '정비 사진') + '"></a>' + (x.caption ? '<figcaption>' + esc(x.caption) + '</figcaption>' : '') + '</figure>';
-    }).join('') + '</div>');
+    h += put('labor', '작업 시간', (lab || p.labor_note) ? '<p>' + esc(lab) + (lab && p.labor_note ? ' · ' : '') + esc(p.labor_note || '') + '</p>' : '', lab ? '이 차량에서 실제로 걸린 시간' : '');
+    h += put('points', '핵심 포인트', p.points ? '<p>' + br(p.points) + '</p>' : '');
+    h += put('principle', '시스템 원리', p.principle ? '<p>' + br(p.principle) + '</p>' : '', '일반 설명');
+    var rest = []; ph.forEach(function (x, i) { if (x && !used[i]) rest.push(figHTML(x, i)); });   // [v1.7] 칸에 들어가지 않은 사진
+    if (rest.length) h += sec('사진', '<div class="s9cv-photos">' + rest.join('') + '</div>');
     return h;
   }
 
@@ -402,7 +434,63 @@
   }
 
   // ── 누름 처리 ──
+  // ── [v1.7] 사진 크게 보기: 사진을 누르면 새 창을 열지 않고 이 화면 위에 크게 띄운다. Esc·바깥쪽·닫기 단추로 닫고, 여러 장이면 좌우로 넘긴다 ──
+  var zoom = { el: null, list: [], i: 0, back: null, over: '' };
+  function zoomShow() {
+    var z = zoom.el, it = zoom.list[zoom.i]; if (!z || !it) return;
+    var im = z.querySelector('img'), fc = z.querySelector('figcaption'), many = zoom.list.length > 1;
+    im.setAttribute('src', it.url); im.setAttribute('alt', it.cap || '정비 사진');
+    fc.textContent = it.cap || ''; fc.style.display = it.cap ? '' : 'none';
+    z.querySelector('.s9cv-zc').textContent = many ? (zoom.i + 1) + ' / ' + zoom.list.length : '';
+    Array.prototype.forEach.call(z.querySelectorAll('.s9cv-zn'), function (b) { b.style.display = many ? '' : 'none'; });
+  }
+  function zoomClose() {
+    if (!zoom.el) return;
+    zoom.el.remove(); zoom.el = null; zoom.list = [];
+    document.removeEventListener('keydown', zoomKey, true);
+    try { document.body.style.overflow = zoom.over; } catch (e) { /* 계속 */ }
+    try { if (zoom.back && zoom.back.focus) zoom.back.focus(); } catch (e) { /* 계속 */ }
+    zoom.back = null;
+  }
+  function zoomMove(d) { var n = zoom.list.length; if (n < 2) return; zoom.i = (zoom.i + d + n) % n; zoomShow(); }
+  function zoomKey(e) {
+    if (!zoom.el) return;
+    if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); e.stopPropagation(); zoomClose(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); zoomMove(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); zoomMove(1); }
+  }
+  function zoomOpen(a) {
+    var scope = (a.closest && (a.closest('.s9fx-paidin,.s9fx-item,.s9fx-posbox,.s9fx-id') || a.closest('.s9cv-card'))) || box || document;   // 같은 묶음의 사진끼리 넘긴다
+    var as = Array.prototype.slice.call(scope.querySelectorAll('a[data-zoom]'));
+    var list = as.map(function (x) {
+      var fg = x.parentNode, fc = fg && fg.querySelector ? fg.querySelector('figcaption') : null;
+      return { url: x.getAttribute('href') || '', cap: fc ? fc.textContent : (x.getAttribute('data-cap') || '') };
+    });
+    var at = as.indexOf(a); if (at < 0 || !/^https:\/\//.test(list[at].url)) return false;
+    zoomClose();
+    zoom.list = list; zoom.i = at; zoom.back = a;
+    var z = document.createElement('div'); z.className = 's9cv-zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-modal', 'true'); z.setAttribute('aria-label', '사진 크게 보기');
+    z.innerHTML = '<button type="button" class="s9cv-zx" data-zx aria-label="닫기">×</button>'
+      + '<button type="button" class="s9cv-zn prev" data-zn="-1" aria-label="이전 사진">‹</button>'
+      + '<figure><img alt=""><figcaption></figcaption></figure>'
+      + '<button type="button" class="s9cv-zn next" data-zn="1" aria-label="다음 사진">›</button><p class="s9cv-zc" aria-live="polite"></p>';
+    z.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var nv = t.closest('[data-zn]');
+      if (nv) { zoomMove(+nv.getAttribute('data-zn')); return; }
+      if (t === z || t.closest('[data-zx]') || t.tagName === 'FIGURE') zoomClose();   // 어두운 바깥쪽이나 닫기 단추
+    });
+    try { zoom.over = document.body.style.overflow || ''; document.body.style.overflow = 'hidden'; } catch (e) { zoom.over = ''; }
+    document.body.appendChild(z); zoom.el = z;
+    document.addEventListener('keydown', zoomKey, true);
+    zoomShow();
+    try { z.querySelector('[data-zx]').focus(); } catch (e) { /* 계속 */ }
+    return true;
+  }
+
   function onClick(e) {
+    var zm = e.target && e.target.closest ? e.target.closest('a[data-zoom]') : null;   // [v1.7] 사진 크게 보기. Ctrl·Shift 등과 함께 누르면 전처럼 새 창
+    if (zm && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && !e.button) { if (zoomOpen(zm)) e.preventDefault(); return; }
     var a = e.target && e.target.closest ? e.target.closest('[data-act]') : null; if (!a) return;
     var act = a.getAttribute('data-act'); e.preventDefault();
     if (act === 'login') loginOpen();
@@ -560,7 +648,8 @@
   var FX_MISS = { inspect: '점검 결과', basis: '판단 이유', cause: '원인', cause_confirm: '원인 확정 여부', action: '수리 내용', result: '작업 후 결과', verify: '작업 후 확인 방법', labor: '작업 시간', photo: '사진' };
   var FX_WARN = { plate: '차량번호', vin: '차대번호', phone: '전화번호', email: '메일 주소' };
   var FX_MAX = 8;
-  var fx = { j: null, forIdx: '', no: '', busy: false, drafts: {}, msg: {}, openPaid: false, pick: '', ask: '', dask: '' };   // [v1.5] dask: 반려·제외·되돌림을 한 번 누른 것
+  var SECS = [['inspect', '점검 결과'], ['basis', '그렇게 판단한 이유'], ['cause', '원인'], ['action', '실제 조치'], ['recommend', '권고 사항'], ['parts', '교환 부품'], ['result', '작업 후 확인'], ['labor', '작업 시간'], ['points', '핵심 포인트'], ['principle', '시스템 원리']];   // [v1.7] 사진을 넣을 수 있는 칸(서버와 같은 목록)
+  var fx = { j: null, forIdx: '', no: '', busy: false, drafts: {}, msg: {}, openPaid: false, pick: '', ask: '', dask: '', pos: null };   // [v1.5] dask: 반려·제외·되돌림을 한 번 누른 것 · [v1.7] pos: 사진 위치·설명에 적던 값
   //   // [v1.4] pick: 저장된 사진 고르는 칸이 열린 항목, ask: 삭제를 한 번 누른 사진
 
   async function fixCall(body) {
@@ -580,7 +669,7 @@
   }
   function fixDrop() { fx.j = null; var el = box && box.querySelector ? box.querySelector('#s9fx') : null; if (el) el.remove(); }
   function fixAfter(j) {   // 회원 전용 칸을 그린 뒤에 부름
-    if (!M.signedIn()) { fx.no = ''; fx.drafts = {}; fx.msg = {}; fx.pick = ''; fx.ask = ''; fx.dask = ''; fixDrop(); return; }
+    if (!M.signedIn()) { fx.no = ''; fx.drafts = {}; fx.msg = {}; fx.pick = ''; fx.ask = ''; fx.dask = ''; fx.pos = null; fixDrop(); return; }
     var want = FIXQ || !!(j && j.locked && j.locked.reason === 'not_ready');
     if (!want || fx.no === idx + '|' + M.email()) { fixDrop(); return; }
     if (fx.j && fx.forIdx === idx) { fixRender(); return; }
@@ -610,6 +699,10 @@
       var wy = it.querySelector('input[data-fxwhy]'); if (wy) d.why = wy.value;   // [v1.5] 반려·제외 사유
       var sel = it.querySelector('select[data-fxitem]'); if (sel) d.item = sel.value;
     });
+    if (fx.pos) {   // [v1.7] 사진 위치·설명에 적던 값
+      Array.prototype.forEach.call(el.querySelectorAll('select[data-fxsec]'), function (s) { var r = fx.pos.rows[+s.getAttribute('data-fxsec')]; if (r) r.section = s.value; });
+      Array.prototype.forEach.call(el.querySelectorAll('input[data-fxpcap]'), function (i) { var r = fx.pos.rows[+i.getAttribute('data-fxpcap')]; if (r) r.caption = i.value; });
+    }
   }
   function fixItemSelect(cur) {
     return '<select data-fxitem aria-label="항목">' + Object.keys(FX_ITEM).map(function (k) { return '<option value="' + k + '"' + ((cur || 'other') === k ? ' selected' : '') + '>' + esc(FX_ITEM[k]) + '</option>'; }).join('') + '</select>';
@@ -620,7 +713,7 @@
     var h = '<textarea data-fxtext rows="3" maxlength="4000" placeholder="' + esc(ph) + '">' + esc(d.text) + '</textarea>';
     if (d.photos.length) h += '<div class="s9fx-ph">' + d.photos.map(function (p, n) {
       var ask = fx.ask === key + '|' + n;
-      return '<figure' + (p.linked ? ' class="linked"' : '') + '><a href="' + esc(p.url) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(p.url) + '" alt="붙인 사진 ' + (n + 1) + '"></a>'
+      return '<figure' + (p.linked ? ' class="linked"' : '') + '><a href="' + esc(p.url) + '" target="_blank" rel="noopener" data-zoom><img loading="lazy" src="' + esc(p.url) + '" alt="붙인 사진 ' + (n + 1) + '"></a>'
         + (p.linked ? '<span class="s9fx-badge">저장된 사진</span>' : '')
         + '<input type="text" data-fxcap="' + n + '" maxlength="200" placeholder="사진 설명" value="' + esc(p.caption) + '">'
         + (p.linked ? '<button type="button" class="s9fx-link" data-act="fix-rm" data-n="' + n + '">연결 끊기</button>'
@@ -652,7 +745,7 @@
       + '<p class="s9cv-sub">' + (n.from === 'diag' ? '진단실 기록에서 가져왔습니다.' : '내부 기록에서 가져왔습니다.') + '</p>';
     else h += '<p class="s9cv-sub">이 사례는 번호가 글자로 저장돼 있지 않습니다. 아래 사진에서 확인해 주세요.</p>';
     if (ph.length) h += '<div class="s9cv-photos">' + ph.map(function (p, i) {
-      return '<figure><a href="' + esc(p.url) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(p.url) + '" alt="번호 확인용 사진 ' + (i + 1) + '"></a>'
+      return '<figure><a href="' + esc(p.url) + '" target="_blank" rel="noopener" data-zoom><img loading="lazy" src="' + esc(p.url) + '" alt="번호 확인용 사진 ' + (i + 1) + '"></a>'
         + (p.caption ? '<figcaption>' + esc(p.caption) + '</figcaption>' : '') + '</figure>';
     }).join('') + '</div>';
     return h + '</div>';
@@ -716,6 +809,7 @@
     if (dst === 'none') h += fixDecHTML(j);   // [v1.5]
     h += '<details class="s9fx-paid"' + (fx.openPaid ? ' open' : '') + '><summary>지금 저장된 회원 전용 내용 보기</summary><div class="s9fx-paidin">' + (paidHTML(j.paid || {}) || '<p class="s9cv-sub">저장된 내용이 없습니다.</p>') + '</div></details>';
     if (dst === 'excluded') { el.innerHTML = h + '<p class="s9cv-sub">제외한 사례는 되살린 뒤에 보강할 수 있습니다.</p></div></div>'; fixLinks(el, j, list); return; }   // [v1.5]
+    h += fixPosHTML(j);   // [v1.7] 사진 위치와 설명
     h += '<h4>보강 요청 ' + nOpen + '건 · 검수를 기다리는 답 ' + nAns + '건</h4>';
     list.forEach(function (f) {
       var key = 'f' + f.id;
@@ -736,6 +830,40 @@
     fixLinks(el, j, list);   // [v1.4]
   }
 
+  // ── [v1.7] 사진 위치와 설명: 이 사례에 저장된 사진을 회원 전용 내용의 어느 칸에 넣을지와 사진 설명을 정한다. 저장하면 회원 화면에 바로 반영된다(서버 함수가 관리자 확인 뒤 저장) ──
+  function fixPosDraft() {
+    var st = fixStored(), sig = st.map(function (p) { return p.path; }).join('|');
+    if (!fx.pos || fx.pos.sig !== sig) fx.pos = { sig: sig, rows: st.map(function (p) { return { path: p.path, url: p.url, section: p.section || '', caption: p.caption || '' }; }) };
+    return fx.pos;
+  }
+  function fixPosHTML(j) {
+    var d = fixPosDraft(); if (!d.rows.length) return '';
+    var p = j.paid || {};
+    var filled = { inspect: !!p.inspect, basis: !!p.basis, cause: !!p.cause, action: !!p.action, recommend: !!p.recommend, parts: !!(p.parts && p.parts.length),
+      result: !!(p.result || (p.verification || []).some(function (v) { return VERIFY[v]; })), labor: !!(p.labor_minutes != null || p.labor_hours != null || p.labor_note), points: !!p.points, principle: !!p.principle };
+    var h = '<div class="s9fx-posbox" data-fxkey="pos"><p class="s9fx-q"><b>사진 위치와 설명</b> <span class="s9cv-sub">사진마다 회원 전용 내용의 어느 칸에 넣을지 고르고 설명을 적습니다</span></p><div class="s9fx-pos">';
+    d.rows.forEach(function (r, i) {
+      h += '<figure><a href="' + esc(r.url) + '" target="_blank" rel="noopener" data-zoom data-cap="' + esc(r.caption) + '"><img loading="lazy" src="' + esc(r.url) + '" alt="사진 ' + (i + 1) + '"></a><div class="s9fx-posf"><b>사진 ' + (i + 1) + '</b>'
+        + '<label>넣을 칸<select data-fxsec="' + i + '"><option value="">맨 아래 「사진」 칸</option>'
+        + SECS.map(function (s) { return '<option value="' + s[0] + '"' + (r.section === s[0] ? ' selected' : '') + '>' + esc(s[1]) + (filled[s[0]] ? '' : ' (내용 없음)') + '</option>'; }).join('') + '</select></label>'
+        + '<label>사진 설명<input type="text" data-fxpcap="' + i + '" maxlength="300" placeholder="이 사진이 무엇을 보여 주는지" value="' + esc(r.caption) + '"></label></div></figure>';
+    });
+    return h + '</div><p class="s9cv-sub">「저장」을 누르면 회원 화면에 바로 반영됩니다. 내용이 없는 칸을 고른 사진은 맨 아래 「사진」 칸에 나옵니다. 설명에 차량번호·차대번호·고객 정보는 적지 마세요.</p>'
+      + '<div class="s9cv-btns"><button type="button" class="s9cv-btn" data-act="fix-pos">사진 위치·설명 저장</button></div><p class="s9cv-msg" data-fxmsg role="status">' + esc(fx.msg.pos || '') + '</p></div>';
+  }
+  async function fixPosSave(btn) {
+    var d = fx.pos; if (!d || !d.rows.length || btn.disabled) return;
+    btn.disabled = true; btn.textContent = '저장 중...';
+    var r = await fixCall({ action: 'photo_set', idx: idx, photos: d.rows.map(function (x) { return { path: x.path, section: x.section || '', caption: (x.caption || '').trim() }; }) });
+    if (r.ok && r.j && r.j.ok) {
+      fx.pos = null; fx.openPaid = true;
+      await fixReload();
+      fx.msg.pos = r.j.changed ? '저장했습니다. 회원 화면에 바로 반영됩니다. 위의 「지금 저장된 회원 전용 내용 보기」에서 확인할 수 있습니다.' : '바뀐 것이 없습니다.';
+      if (r.j.changed && last && last.j && last.j.paid) { fixRender(); last = null; load(false); return; }   // 이 창에 열려 있는 회원 전용 내용도 새로 받아 그린다(다시 차감하지 않는다)
+    } else fx.msg.pos = fixFail(r, '저장하지 못했습니다.');
+    fixRender();
+  }
+
   function fixClick(act, a) {
     var it = a.closest('[data-fxkey]'); if (!it) return;
     var key = it.getAttribute('data-fxkey'), d, n;
@@ -748,6 +876,7 @@
     else if (act === 'fix-link') fixLink(key, +a.getAttribute('data-i'));   // [v1.4]
     else if (act === 'fix-save') fixSave(key, a);
     else if (act === 'fix-req') fixReq(a);
+    else if (act === 'fix-pos') fixPosSave(a);   // [v1.7]
     else if (act === 'fix-dec') { var dk = a.getAttribute('data-d'); if (fx.dask === dk) { fx.dask = ''; fixDecide(dk, a); } else { fx.dask = dk; fixRender(); } }   // [v1.5] 두 번 눌러야 결정한다
   }
   // [v1.4] 저장된 사진을 이 답에 연결하거나 끊기 (사진과 답의 연결고리). 「저장」을 눌러야 서버에 남는다
@@ -775,9 +904,9 @@
   }
   // [v1.4] 미리보기(지금 저장된 회원 전용 내용)의 사진마다 어느 답과 연결됐는지 보여 준다 (저장된 연결만)
   function fixLinks(el, j, list) {
-    var stored = (j.paid && j.paid.photos) || [], figs = el.querySelectorAll('.s9fx-paidin .s9cv-photos figure');
+    var stored = (j.paid && j.paid.photos) || [], figs = el.querySelectorAll('.s9fx-paidin .s9cv-photos figure[data-pi]');   // [v1.7] 칸 안에 들어간 사진도 찾는다
     Array.prototype.forEach.call(figs, function (fg, i) {
-      var p = stored[i], names = []; if (!p || !p.path) return;
+      var p = stored[+fg.getAttribute('data-pi')], names = []; if (!p || !p.path) return;
       list.forEach(function (f) {
         if (!(f.photos || []).some(function (x) { return x.linked && x.path === p.path; })) return;
         var nm = FX_ITEM[f.item] || FX_ITEM.other; if (names.indexOf(nm) < 0) names.push(nm);
@@ -896,7 +1025,18 @@
     b.innerHTML = h + tail;
   }
 
+  // [v1.7] 확인용 주소(/cases/?s9case=번호)와 보강 목록에서는 이 쪽의 게시판 목록을 가린다(지우지 않는다). 게시판 주소(/cases)와 글 보기 화면은 그대로다
+  function hideBoard() {
+    if (mode !== 'alone' && mode !== 'fixlist') return;
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('._widget_data[data-widget-type="board"]'), function (w) {
+        var x = (w.closest && w.closest('[doz_type="widget"]')) || w;
+        x.style.display = 'none'; x.setAttribute('data-s9hide', '1');
+      });
+    } catch (e) { /* 가리지 못해도 계속 */ }
+  }
   function start() {
+    hideBoard();   // [v1.7]
     var tries = 0;
     (function wait() {
       if (mode !== 'post' || document.querySelector('.board_view .board_txt_area') || tries++ > 24) { load(false); return; }
