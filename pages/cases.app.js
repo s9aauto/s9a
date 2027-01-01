@@ -198,7 +198,14 @@
     + '#s9cv .s9fx-idk{flex:0 0 64px;font-size:13px;color:#555}'
     + '#s9cv .s9fx-idv{font-size:17px;font-weight:700;letter-spacing:.03em;word-break:break-all;-webkit-user-select:all;user-select:all}'
     + '#s9cv .s9fx-id p{margin:8px 0 0}'
-    + '#s9cv .s9fx-id .s9cv-photos{margin-top:10px}';
+    + '#s9cv .s9fx-id .s9cv-photos{margin-top:10px}'
+    /* 사이트 공통 모양이 덮어써도 깨지지 않게(운영 화면에서 확인): 파일 고르기 칸은 숨기고 「사진 붙이기」는 버튼 크기로, 접힌 미리보기에는 화살표 */
+    + '#s9cv #s9fx input[type=file]{display:none!important}'
+    + '#s9cv #s9fx label.s9fx-file{display:inline-block;width:auto!important;max-width:100%;flex:0 0 auto;margin:0;cursor:pointer}'
+    + '#s9cv details.s9fx-paid summary{list-style:none}'
+    + '#s9cv details.s9fx-paid summary::-webkit-details-marker{display:none}'
+    + '#s9cv details.s9fx-paid summary::before{content:"▸ "}'
+    + '#s9cv details.s9fx-paid[open] summary::before{content:"▾ "}';
   (function () { if (document.getElementById('s9cv-css')) return; var st = document.createElement('style'); st.id = 's9cv-css'; st.textContent = CSS; (document.head || document.documentElement).appendChild(st); })();
 
   // ── 자리 잡기: 게시글 본문 바로 아래. 못 찾으면 위젯 자리 ──
