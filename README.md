@@ -9,11 +9,12 @@
 | 파일 | 아임웹 페이지 | 내용 | 설정 줄(키) |
 |---|---|---|---|
 | `pages/branch.js` · `branch.css` | 지점 전용 페이지 | 근태 · 가격표 · 운영 · 경영 보고 링크 모음 | 없음 |
+| `pages/branch-contrib.js` | 지점 전용 페이지 `?view=contrib` | 회원 기여 현황 (운영진 전용 · 보기만) — S9지점·회원 계정별 작업일지·작업시간 제안·제원정보·정비사례·방문·XIO 이수. `branch.js` 가 같은 커밋에서 부름 | 없음 (로그인에 쓰는 공개 키는 `branch.js` 가 넘겨줌) |
 | `pages/profile.js` · `profile.app.js` | `/121` | 배선구 대표 소개 페이지 (BNI 원투원 프로필 · 인사말 · 특허·인증) | 없음 |
 | `pages/cfo.js` | `/s9_cfo` | CFO 보고 업로드 (지점 담당자용) | `cfoUploadKey` |
 | `pages/cfo_daily.js` | `/s9_cfo_daily` | 일일결산 입력 (지점 직원용) | `cfoUploadKey` |
 | `pages/cfo_admin.js` | `/s9_cfo_admin` | CFO 관리자 (대표용) | `cfoAdminKey` |
-| `pages/worklog.js` | `/worklog` | 작업일지 기록 (직원용) | 없음 |
+| `pages/worklog.js` | `/worklog` | 작업일지 기록 (직원용) — 2027-01-01 부터 「S9 계정 이메일」 칸: 적어 두면 그 이름·번호의 기록이 S9지점 계정의 기여로 함께 집계(서버 함수 `member-profile` 의 `worklog_link`) | 없음 |
 | `pages/work_admin.js` | `/work_admin` | 작업일지 검토 (관리자) | `workAdminKey` |
 | `pages/worklog_admin.js` | `/worklog_admin` | 작업시간 변경요청 승인 (관리자) | `laborAdminKey` |
 | `pages/pit_stop.js` · `pit_stop.app.js` | `/pit_stop` | 피트스톱 연차 신청 (직원용) — 내 연차 · 전체 일정(전 직원 휴무 달력) 탭. `pit_stop.js` 는 로더, 고칠 때는 `pit_stop.app.js` | 없음 |
@@ -58,6 +59,14 @@
 - 링크 추가·수정: `branch.js` 의 `MARKUP` 안 `<ul class="bay">` 의 `<li>` 를 복사해 고침
 - 반영: push → 아임웹 `/s9team` 위젯(코드 설정)의 src 커밋 해시를 새 해시로 바꾸고 게시. `@main` + 퍼지 방식은 push 직후 퍼지하면 예전 내용이 다시 저장되는 일이 있어(12-28) 이 페이지는 커밋 고정으로 바꿈. 지금 위젯: `0c2962d32ac53dd0327a7e4efb122be321f99feb`
 - "데이터 검수함" 항목 옆 **대기 건수 배지**: 이 브라우저에 검수함(`/s9review`) 직원 로그인이 남아 있을 때만 표시(Edge `review` 의 `count`). 직원이 아니면 아무것도 안 보임
+
+### 회원 기여 현황 (운영진 전용 · 2027-01-01)
+- 여는 길: 지점 페이지 「운영」 맨 아래 **회원 기여 현황** → 주소 `/s9team?view=contrib`. 메뉴 대신 그 화면을 보이고, 위쪽 「← 지점 메뉴로」로 돌아갑니다.
+- 화면은 같은 커밋의 `pages/branch-contrib.js` 입니다. 위젯의 커밋 해시를 바꾸면 함께 따라옵니다(따로 퍼지할 것 없음).
+- 로그인은 S9 회원 로그인(검수함과 같은 계정·같은 저장 키 `s9_member_session_v1`). **운영진인지는 서버가 확인**합니다(Supabase 함수 `member-profile` → DB 의 S9지점 명단 `s9_branch` 에서 `ops` 인 계정). 화면 파일에는 키가 없고 권한 판단도 없습니다.
+- 보기만 하는 화면입니다. 회원 이름·이메일이 보이므로 운영진 계정에만 열립니다. 운영진·S9지점 명단을 바꾸는 일은 DB 함수 `s9_profile_branch` (서비스 롤 전용)로 합니다.
+- 작업일지(`/worklog`)는 로그인 없이 이름·휴대폰 번호로 쓰는 화면이라, 작업자가 「S9 계정 이메일」을 한 번 적으면 그 이름·번호가 그 S9지점 계정에 이어집니다(본인 확인은 아님 — 권한은 생기지 않고 집계에만 쓰며, 승인된 기록만 기여로 셉니다).
+- 되돌리기: 위젯의 커밋 해시를 예전 것으로 바꾸면 메뉴 줄과 화면이 함께 사라집니다. `worklog.js` 는 해당 커밋을 revert 하고 퍼지합니다.
 
 ## 배선구 대표 소개 페이지 — 아임웹 코드 위젯 2줄
 ```html

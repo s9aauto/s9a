@@ -3,6 +3,7 @@
      <div id="s9-worklog"></div>
      <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/worklog.js"></script>
    · 화면(CSS·HTML)과 동작(아래 원본 스크립트)은 원본 그대로입니다. 접근 제한은 아임웹 회원 등급으로 합니다.
+   · [2027-01-01] S9 계정 이메일 칸 추가 — 이름·번호의 기록을 S9지점 계정의 기여로 함께 집계(member-profile 의 worklog_link). 기록 보내는 길은 그대로.
    수정 후: git push → https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/worklog.js */
 (function () {
   'use strict';
@@ -143,6 +144,16 @@ textarea.s9wl-in{resize:vertical;min-height:64px}
 .s9wl-start p{color:var(--mute);font-size:14px;line-height:1.55;margin-bottom:18px}
 .s9wl-primary{width:100%;min-height:50px;border-radius:12px;background:var(--g);color:#fff;font-weight:700;font-size:16px;margin-top:6px}
 .s9wl-primary:disabled{opacity:.5;cursor:default}
+.s9wl-opt{font-weight:500}
+.s9wl-mail{margin-bottom:12px;background:var(--gold-soft);border:1px solid var(--gold);border-radius:var(--r);padding:12px 14px}
+.s9wl-mail b{display:block;font-size:15px;margin-bottom:2px}
+.s9wl-mail p{font-size:13px;color:var(--mute);line-height:1.5;margin-bottom:10px}
+.s9wl-mail .row{display:flex;gap:8px}
+.s9wl-mail .row .s9wl-in{flex:1;min-width:0}
+.s9wl-mail .go{min-height:46px;padding:0 16px;border-radius:10px;background:var(--g);color:#fff;font-weight:700;font-size:14px;white-space:nowrap}
+.s9wl-mail .go:disabled{opacity:.5;cursor:default}
+.s9wl-mail .er{margin-top:8px;font-size:13px;color:var(--warn)}
+.s9wl-mail .later{margin-top:8px;font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 .s9wl-hidden{display:none!important}`;
   var st = document.createElement('style'); st.setAttribute('data-s9a', NAME);
   st.textContent = CSS.split('{{S9A_BASE}}').join(BASE); put(st);
@@ -165,6 +176,16 @@ textarea.s9wl-in{resize:vertical;min-height:64px}
   </header>
 
   <main class="s9wl-main" id="s9wl-body">
+    <div class="s9wl-mail s9wl-hidden" id="s9wl-mail">
+      <b>S9 계정 이메일을 추가해 주세요</b>
+      <p>이 이름·번호로 남긴 작업일지가 내 S9지점 계정의 기여로 함께 집계됩니다.</p>
+      <div class="row">
+        <input class="s9wl-in" id="s9wl-mail-in" type="email" inputmode="email" autocomplete="email" placeholder="S9 계정 이메일" maxlength="120" aria-label="S9 계정 이메일">
+        <button type="button" class="go" id="s9wl-mail-go">추가</button>
+      </div>
+      <div class="er s9wl-hidden" id="s9wl-mail-er" role="alert"></div>
+      <button type="button" class="later" id="s9wl-mail-later">나중에</button>
+    </div>
     <section id="s9wl-panel-input" role="tabpanel">
       <div class="s9wl-card">
         <div class="s9wl-row">
@@ -247,6 +268,11 @@ textarea.s9wl-in{resize:vertical;min-height:64px}
         <label class="s9wl-lab" for="w-phone">휴대폰 번호</label>
         <input class="s9wl-in" id="w-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13">
         <div class="s9wl-note">번호는 본인 기록을 찾는 데만 씁니다.</div>
+      </div>
+      <div class="s9wl-field">
+        <label class="s9wl-lab" for="w-email">S9 계정 이메일 <span class="s9wl-opt">(S9지점 계정이 있으면)</span></label>
+        <input class="s9wl-in" id="w-email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" maxlength="120">
+        <div class="s9wl-note">적어 두면 이 이름·번호의 기록이 내 S9지점 계정의 기여로 함께 집계됩니다. 비워 둬도 됩니다.</div>
       </div>
       <button type="button" class="s9wl-primary" id="w-go">시작하기</button>
     </div>
@@ -430,7 +456,8 @@ textarea.s9wl-in{resize:vertical;min-height:64px}
     try { saved = JSON.parse(store.get('s9wl_who') || 'null'); } catch (e) { saved = null; }
     bindStart();
     bindForm();
-    if (saved && saved.name && digits(saved.phone).length >= 10) { state.who = { name: saved.name, phone: digits(saved.phone) }; enter(); }
+    bindMail();
+    if (saved && saved.name && digits(saved.phone).length >= 10) { state.who = { name: saved.name, phone: digits(saved.phone), email: cleanMail(saved.email), linked: saved.linked === true }; enter(); }
     else showStart();
 
     rpc('wl_generations').then(function (g) {
@@ -452,8 +479,12 @@ textarea.s9wl-in{resize:vertical;min-height:64px}
       var name = $('#w-name').value.trim(), ph = digits(phone.value);
       if (name.length < 2) return fail('이름을 두 글자 이상 적어 주세요.', '#w-name');
       if (ph.length < 10 || ph.length > 11 || ph.indexOf('01') !== 0) return fail('휴대폰 번호를 확인해 주세요.', '#w-phone');
-      state.who = { name: name, phone: ph };
-      store.set('s9wl_who', JSON.stringify(state.who));
+      var mailRaw = $('#w-email').value.trim(), mail = cleanMail(mailRaw);
+      if (mailRaw && !mail) return fail('이메일을 확인해 주세요. 비워 둬도 됩니다.', '#w-email');
+      var prev = state.who;
+      state.who = { name: name, phone: ph, email: mail, linked: !!(prev && prev.linked && prev.name === name && prev.phone === ph && prev.email === mail) };
+      saveWho();
+      mailLoud = !!mail;
       enter();
     });
     $('#s9wl-change').addEventListener('click', showStart);
@@ -464,7 +495,7 @@ textarea.s9wl-in{resize:vertical;min-height:64px}
     $('#s9wl-body').classList.add('s9wl-hidden');
     $('#s9wl-bar').classList.add('s9wl-hidden');
     $('#s9wl-start').classList.remove('s9wl-hidden');
-    if (state.who) { $('#w-name').value = state.who.name; $('#w-phone').value = fmtPhone(state.who.phone); }
+    if (state.who) { $('#w-name').value = state.who.name; $('#w-phone').value = fmtPhone(state.who.phone); $('#w-email').value = state.who.email || ''; }
     $('#w-name').focus();
   }
 
@@ -478,6 +509,8 @@ textarea.s9wl-in{resize:vertical;min-height:64px}
     checkLegacyDraft();
     loadToday();
     switchTab('input');
+    mailAsk();
+    linkEmail();
   }
 
   function renderHeader() {
@@ -487,6 +520,74 @@ textarea.s9wl-in{resize:vertical;min-height:64px}
     d.value = state.today;
     d.max = state.today;
     d.min = addDays(state.today, -CFG.backDays);
+  }
+
+  /* ───────── S9 계정 이메일 연결 (2027-01-01) ─────────
+     작업일지는 이름·휴대폰 번호로만 쓰는 화면이라, S9지점 계정의 이메일을 한 번 적어 두면 서버가 이 이름·번호의 기록을
+     그 계정의 기여로 함께 집계한다(운영진의 회원 기여 현황 화면). 비워 두거나 연결이 안 돼도 작업 기록에는 영향이 없다.
+     · 서버: Supabase 함수 member-profile 의 worklog_link (권한은 생기지 않는다. 집계에만 쓴다)
+     · 저장: s9wl_who 에 email · linked 를 함께 둔다. '나중에'는 그날 하루만 안내를 접는다(s9wl_mail_later). */
+  var MAIL_FN = CFG.url + '/functions/v1/member-profile';
+  var MAIL_WHY = {
+    account: '이 이메일의 S9지점 계정을 찾지 못했어요. 이메일을 확인하거나 운영진에게 알려 주세요.',
+    taken: '이 이름·번호는 이미 다른 계정에 연결돼 있어요. 바꾸려면 운영진에게 알려 주세요.',
+    email: '이메일을 확인해 주세요.',
+    who: '이름과 휴대폰 번호를 확인해 주세요.'
+  };
+  var mailLoud = false, mailBusy = false;   // mailLoud: 방금 사람이 이메일을 적었을 때만 결과를 알림으로 보인다
+  function mailWhy(k) { return (typeof k === 'string' && Object.prototype.hasOwnProperty.call(MAIL_WHY, k)) ? MAIL_WHY[k] : ''; }
+  function cleanMail(v) { v = String(v == null ? '' : v).trim().toLowerCase(); return (v.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) ? v : ''; }
+  function saveWho() { var w = state.who; store.set('s9wl_who', JSON.stringify({ name: w.name, phone: w.phone, email: w.email || '', linked: w.linked === true })); }
+  function mailAsk() {
+    var el = $('#s9wl-mail'), w = state.who; if (!el || !w) return;
+    var bad = (w.email && !w.linked) ? mailWhy(w.mailWhy) : '';
+    var show = !w.linked && (!!bad || (!w.email && store.get('s9wl_mail_later') !== state.today));
+    el.classList.toggle('s9wl-hidden', !show);
+    if (!show) return;
+    var er = $('#s9wl-mail-er'), inp = $('#s9wl-mail-in');
+    er.textContent = bad; er.classList.toggle('s9wl-hidden', !bad);
+    if (document.activeElement !== inp) inp.value = w.email || '';
+    $('#s9wl-mail-go').disabled = mailBusy;
+  }
+  async function linkEmail() {
+    var w = state.who, loud = mailLoud; mailLoud = false;
+    if (!w || !w.email || w.linked || mailBusy) return;
+    mailBusy = true; mailAsk();
+    var r = null;
+    try {
+      var res = await fetch(MAIL_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'worklog_link', name: w.name, phone: w.phone, email: w.email }) });
+      r = await res.json();
+    } catch (e) { r = null; }
+    mailBusy = false;
+    if (state.who !== w) { mailAsk(); return; }              // 그 사이 이름·번호를 바꿈
+    if (r && r.ok === true) {
+      w.linked = true; delete w.mailWhy; saveWho(); mailAsk();
+      if (loud) toast('S9 계정 이메일을 연결했어요.', 'ok');
+      return;
+    }
+    var msg = mailWhy(r && r.why);
+    if (msg) { w.mailWhy = r.why; mailAsk(); if (loud) toast(msg, 'err'); return; }
+    mailAsk();                                               // 서버 준비 전·혼잡·연결 끊김: 다음에 열 때 조용히 다시 시도
+    if (loud) toast('지금은 이메일을 연결하지 못했어요. 작업 기록은 그대로 됩니다.', 'err');
+  }
+  function bindMail() {
+    var inp = $('#s9wl-mail-in'); if (!inp) return;
+    var go = function () {
+      if (!state.who || mailBusy) return;
+      var mail = cleanMail(inp.value);
+      if (!mail) { var er = $('#s9wl-mail-er'); er.textContent = MAIL_WHY.email; er.classList.remove('s9wl-hidden'); inp.focus(); return; }
+      state.who.email = mail; state.who.linked = false; delete state.who.mailWhy; saveWho();
+      mailLoud = true; linkEmail();
+    };
+    $('#s9wl-mail-go').addEventListener('click', go);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    $('#s9wl-mail-later').addEventListener('click', function () {
+      var w = state.who; if (!w) return;
+      store.set('s9wl_mail_later', state.today);
+      if (w.email && !w.linked) { w.email = ''; delete w.mailWhy; saveWho(); }   // 맞지 않던 이메일은 지우고 접는다
+      mailAsk();
+    });
   }
 
   /* ───────── 입력 폼 ───────── */

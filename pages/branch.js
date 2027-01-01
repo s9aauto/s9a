@@ -6,6 +6,7 @@
    · data-branch 에 지점명(예: "강남점")을 넣으면 헤더에 표시, 비우면 "지점 전용 페이지"
    · 접근 제한은 아임웹 회원 등급(페이지 접근 권한)으로 처리합니다. 이 파일 자체에는 잠금이 없습니다.
    · 링크를 추가·수정하려면 아래 MARKUP 의 <ul class="bay"> 안 <li> 를 복사해 고치면 됩니다.
+   · 회원 기여 현황(운영진 전용 · 2027-01-01): /s9team?view=contrib 로 열면 메뉴 대신 그 화면을 보입니다. 화면은 같은 커밋의 branch-contrib.js.
    (예전 방식: @main + purge.jsdelivr.net — 더 쓰지 않음) */
 (function () {
   'use strict';
@@ -97,6 +98,13 @@
         <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
       </a>
     </li>
+    <li>
+      <a href="https://s9a.co.kr/s9team?view=contrib">
+        <span class="ic admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8" r="3.2"/><path d="M2.5 19.5c0-3.2 2.7-5.3 6-5.3s6 2.1 6 5.3"/><path d="M17.5 19.5v-5M21 19.5v-9"/></svg></span>
+        <span class="txt"><span class="t">회원 기여 현황</span><span class="d"><span class="badge">운영진</span>S9지점·회원별 기여와 XIO 이수 확인</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+    </li>
   </ul>
 
   <h2>경영 보고</h2>
@@ -137,11 +145,36 @@
       new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date());
   } catch (e) {}
 
+  var S9SB = 'https://sdzcpjogqvhqkrbvzoxx.supabase.co', S9KEY = 'sb_publishable_LyJzLPc51UEWHtPtLJqqIg_ugA1D_78';   // Supabase 주소와 공개 키 — 아래 검수함 배지와 회원 기여 현황 화면이 함께 쓴다
+
+  /* 회원 기여 현황 (2027-01-01) — 운영진 전용 화면
+     · 주소 /s9team?view=contrib 로 열면 메뉴 대신 이 화면을 보인다 (「운영」 목록의 회원 기여 현황 줄이 이 주소).
+     · 화면은 같은 커밋의 branch-contrib.js 가 그린다. 로그인(S9 회원 로그인)과 운영진 확인은 그 파일과 서버(member-profile)가 한다.
+     · 여기서는 자리(#s9-contrib)를 만들고 파일을 부르기만 한다. 파일을 못 불러와도 「지점 메뉴로」 링크는 남는다. */
+  (function () {
+    var view = ''; try { view = new URLSearchParams(location.search).get('view') || ''; } catch (e) {}
+    if (view !== 'contrib') return;
+    var hub = root.querySelector('.hub'), top = hub && hub.querySelector('.top'); if (!top) return;
+    while (top.nextSibling) hub.removeChild(top.nextSibling);
+    hub.classList.add('slim');
+    var back = document.createElement('p'); back.className = 'back';
+    back.innerHTML = '<a href="https://s9a.co.kr/s9team">\u2190 지점 메뉴로</a>';
+    hub.appendChild(back);
+    var box = document.createElement('section'); box.id = 's9-contrib'; box.textContent = '불러오는 중…';
+    root.appendChild(box);
+    var v = ((cs && cs.src || '').match(/[?&]v=([^&#]+)/) || [])[1] || '';
+    var sc = document.createElement('script');
+    sc.src = base + 'branch-contrib.js' + (v ? '?v=' + v : '');
+    sc.setAttribute('data-s9-contrib', ''); sc.setAttribute('data-sb', S9SB); sc.setAttribute('data-key', S9KEY);
+    sc.onerror = function () { box.textContent = '화면 파일을 불러오지 못했어요. 새로 고침해 주세요.'; };
+    document.head.appendChild(sc);
+  })();
+
   /* 데이터 검수함 대기 건수 배지 (2026-12-28)
      · 검수함(/s9review)에서 S9 회원 로그인을 한 직원 계정이 이 브라우저에 남아 있을 때만 표시 — 같은 저장 키(s9_member_session_v1)
      · 직원이 아니거나 로그인이 없으면 조용히 생략. 실패해도 메뉴에는 영향 없음 */
   (function () {
-    var SB = 'https://sdzcpjogqvhqkrbvzoxx.supabase.co', KEY = 'sb_publishable_LyJzLPc51UEWHtPtLJqqIg_ugA1D_78', LS = 's9_member_session_v1';
+    var SB = S9SB, KEY = S9KEY, LS = 's9_member_session_v1';
     var el = document.getElementById('s9ReviewCnt'); if (!el) return;
     var x = null; try { x = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
     if (!x || !x.a) return;
