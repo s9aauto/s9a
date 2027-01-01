@@ -1,10 +1,12 @@
-/* S9 회원 기여 현황 — S9 지점 페이지(/s9team) 「운영」 쪽의 운영진 전용 화면 (2027-01-01 · 20270101b)
+/* S9 회원 기여 현황 — S9 지점 페이지(/s9team) 「운영」 쪽의 운영진 전용 화면 (2027-01-01 · 20270101c)
    · 여는 길: /s9team 의 「운영」 목록 → 회원 기여 현황 (주소 /s9team?view=contrib). branch.js 가 자리(#s9-contrib)를 만들고 이 파일을 부른다.
    · 로그인: S9 회원 로그인(검수함·정비제원 화면과 같은 계정, 같은 저장 키 s9_member_session_v1).
      이 파일에는 키가 없다 — 로그인에 쓰는 공개 키와 서버 주소는 branch.js 가 넘겨준다(script 의 data-sb · data-key).
    · 운영진인지는 서버(Supabase 함수 member-profile)가 로그인 토큰의 주인을 S9지점 명단에서 찾아 확인한다. 화면은 권한을 판단하지 않는다.
    · 보기만 하는 화면이다. 바꾸는 기능은 없다. 회원 이름·이메일이 보이므로 운영진에게만 열린다.
-   · 되돌리기: branch.js 에서 「회원 기여 현황」 줄과 이 파일을 부르는 묶음을 빼면 된다(위젯의 커밋 해시를 예전 것으로). */
+   · 되돌리기: branch.js 에서 「회원 기여 현황」 줄과 이 파일을 부르는 묶음을 빼면 된다(위젯의 커밋 해시를 예전 것으로).
+   · 클래스 이름 주의(2027-01-01 밤 고침 · 20270101c): 아임웹 공통 모양이 이름 num 과 btn 에 걸려 있다. num 은 어떤 태그든 분홍 배경·흰 글씨·inline-block 이 되어
+     표의 칸이 칸 구실을 못 하고 한곳에 겹쳤다. 그래서 숫자 칸은 s9c-num 을 쓴다. 새 이름을 붙일 때는 운영 페이지에서 겹치는 공통 모양이 없는지 먼저 본다. */
 (function(){
   'use strict';
   if(window.__s9BranchContrib) return; window.__s9BranchContrib=true;
@@ -47,7 +49,7 @@
   +'#s9-contrib th{text-align:left;font-weight:600;color:#4b5563;font-size:12px;padding:8px 8px;border:0;border-bottom:1px solid #e5e7eb;white-space:nowrap;background:transparent}'
   +'#s9-contrib td{padding:9px 8px;border:0;border-bottom:1px solid #f3f4f6;vertical-align:top}'
   +'#s9-contrib td small{display:block;color:#6b7280;font-size:12px}#s9-contrib td .big{font-weight:700;font-size:14px}'
-  +'#s9-contrib td.num{white-space:nowrap}'
+  +'#s9-contrib td.s9c-num{white-space:nowrap}'
   +'#s9-contrib [data-rows] > tr[data-row] > td:last-child{position:sticky;right:0;background:#fff;box-shadow:-10px 0 8px -8px rgba(0,0,0,.10)}'   // 표가 옆으로 넘칠 때도 [기록 보기] 단추는 보이게
   +'#s9-contrib .tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}'
   +'#s9-contrib .tag.on{background:#dcfce7;color:#166534}#s9-contrib .tag.quiet{background:#fef3c7;color:#92400e}#s9-contrib .tag.none{background:#f3f4f6;color:#4b5563}'
@@ -150,13 +152,13 @@
         +(m.label&&m.name&&m.label!==m.name?'<small>'+esc(m.name)+'</small>':'')
         +'<small>'+esc(m.email)+'</small>'+(p&&(p.shop_name||p.display_name)?'<small>'+esc([p.display_name,p.shop_name].filter(Boolean).join(' · '))+'</small>':'')
         +(m.blocked?'<span class="blkline">'+esc(pick(BLK,m.blocked,m.blocked))+'</span>':'')+'</td>'
-      +'<td class="num"><span class="tag '+pick(ST_CLASS,m.status,'none')+'">'+esc(pick(ST_LABEL,m.status,m.status))+'</span>'+(l.contrib?small(['최근 '+esc(l.contrib), ago(l.contrib)]):'')+'</td>'
-      +'<td class="num"><span class="big">승인 '+num(w.reg)+'</span>'+small([num(w.wait)?'검수 대기 '+num(w.wait):'', '기간 안 '+num(w.recent), num(m.links)?'':(m.branch?'이메일 연결 전':'')])+'</td>'
-      +'<td class="num"><span class="big">등록 '+num(s.labor_reg)+'</span>'+small([num(s.labor_wait)?'검수 중 '+num(s.labor_wait):'', '기간 안 제안 '+num(r.labor)])+'</td>'
-      +'<td class="num"><span class="big">승인 '+num(s.spec_reg)+'</span>'+small([num(s.spec_wait)?'검수 중 '+num(s.spec_wait):'', num(s.spec_fix)?'보완 요청 '+num(s.spec_fix):'', '기간 안 접수 '+num(r.spec)])+'</td>'
-      +'<td class="num"><span class="big">'+num(s.case_reg)+'</span>'+small(['기간 안 '+num(r.cases)])+'</td>'
-      +'<td class="num"><span class="big">'+num(r.visits)+'일</span>'+small(['누적 '+num(s.visit_days)+'일', l.visit?'마지막 '+esc(l.visit):''])+'</td>'
-      +'<td class="num"><span class="big">'+esc(g.name||'')+'</span>'+small([num(s.score)+'점', g.manual?'운영자 지정':''])+'</td>'
+      +'<td class="s9c-num"><span class="tag '+pick(ST_CLASS,m.status,'none')+'">'+esc(pick(ST_LABEL,m.status,m.status))+'</span>'+(l.contrib?small(['최근 '+esc(l.contrib), ago(l.contrib)]):'')+'</td>'
+      +'<td class="s9c-num"><span class="big">승인 '+num(w.reg)+'</span>'+small([num(w.wait)?'검수 대기 '+num(w.wait):'', '기간 안 '+num(w.recent), num(m.links)?'':(m.branch?'이메일 연결 전':'')])+'</td>'
+      +'<td class="s9c-num"><span class="big">등록 '+num(s.labor_reg)+'</span>'+small([num(s.labor_wait)?'검수 중 '+num(s.labor_wait):'', '기간 안 제안 '+num(r.labor)])+'</td>'
+      +'<td class="s9c-num"><span class="big">승인 '+num(s.spec_reg)+'</span>'+small([num(s.spec_wait)?'검수 중 '+num(s.spec_wait):'', num(s.spec_fix)?'보완 요청 '+num(s.spec_fix):'', '기간 안 접수 '+num(r.spec)])+'</td>'
+      +'<td class="s9c-num"><span class="big">'+num(s.case_reg)+'</span>'+small(['기간 안 '+num(r.cases)])+'</td>'
+      +'<td class="s9c-num"><span class="big">'+num(r.visits)+'일</span>'+small(['누적 '+num(s.visit_days)+'일', l.visit?'마지막 '+esc(l.visit):''])+'</td>'
+      +'<td class="s9c-num"><span class="big">'+esc(g.name||'')+'</span>'+small([num(s.score)+'점', g.manual?'운영자 지정':''])+'</td>'
       +'<td data-xio>'+(xio||'<small>—</small>')+(sd.linked?'<small>나침반 '+num(sd.done)+'/'+num(sd.total)+'</small>':'')+'</td>'
       +'<td><button type="button" class="btn" data-c="open" data-id="'+id+'" aria-expanded="'+(S.open===m.id?'true':'false')+'">'+(S.open===m.id?'접기':'기록 보기')+'</button></td></tr>'
       +(S.open===m.id?'<tr class="det" data-det="'+id+'"><td colspan="'+COLS+'">'+detHtml(m.id)+'</td></tr>':'');
@@ -168,7 +170,7 @@
         var what=e.kind==='worklog'?[e.model,e.what,num(e.minutes)?num(e.minutes)+'분':''].filter(Boolean).join(' · ')
           :e.kind==='labor'?[e.model,e.what].filter(Boolean).join(' · '):e.kind==='spec'?[e.what,e.id?'접수 '+e.id:''].filter(Boolean).join(' · ')
           :e.kind==='case'?[e.ref,e.what].filter(Boolean).join(' · '):[(num(e.points)>0?'+':'')+num(e.points)+'점',e.what].filter(Boolean).join(' · ');
-        return '<tr><td class="num">'+esc(e.day)+'</td><td>'+esc(pick(KIND,e.kind,e.kind))+'</td><td>'+esc(what)+'</td><td>'+(e.status?esc(pick(EV_ST,e.status,e.status)):'')+'</td><td>'+esc(e.by||'')+'</td></tr>'; }).join('')+'</tbody></table>'
+        return '<tr><td class="s9c-num">'+esc(e.day)+'</td><td>'+esc(pick(KIND,e.kind,e.kind))+'</td><td>'+esc(what)+'</td><td>'+(e.status?esc(pick(EV_ST,e.status,e.status)):'')+'</td><td>'+esc(e.by||'')+'</td></tr>'; }).join('')+'</tbody></table>'
         +(num(d.total)>ev.length?'<p class="note">늦은 것부터 '+ev.length+'건만 보여요. 전체 '+num(d.total)+'건.</p>':'')
       :'<p class="note">기여 기록이 아직 없어요.</p>';
     var dl=function(pairs){ return '<dl>'+pairs.filter(function(a){ return a[1]!==''&&a[1]!=null; }).map(function(a){ return '<dt>'+esc(a[0])+'</dt><dd>'+esc(a[1])+'</dd>'; }).join('')+'</dl>'; };
