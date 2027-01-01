@@ -11,7 +11,12 @@
      직원인지는 서버 함수 case-fix 가 로그인 토큰으로 확인합니다. 직원이 적은 내용은 회원에게 바로 나가지 않습니다.
      /cases/?s9fix=list 는 보강할 사례 목록(직원만), 주소 끝의 &s9fix=1 은 판매 중인 사례에서도 보강 칸을 엽니다.
      보강 칸 맨 위의 「차량 확인용」에는 그 사례의 차량번호·차대번호가 나옵니다(직원에게만, 서버가 직원 확인 뒤에만 보냄. 화면은 저장하지 않음).
-     직원이 아닌 사람에게 달라지는 것은 "검수 중" 글 아래의 「직원 로그인」 한 줄뿐입니다. 바꾼 곳은 [v1.3] 으로 표시했습니다. */
+     직원이 아닌 사람에게 달라지는 것은 "검수 중" 글 아래의 「직원 로그인」 한 줄뿐입니다. 바꾼 곳은 [v1.3] 으로 표시했습니다.
+   v1.4 2027-01-01: (대표 지시) ① "직원"을 "관리자"로 — 보강 칸은 검수함에 들어가는 관리자 계정에만 나옵니다(확인은 서버 함수 case-fix).
+     ② 복사한 사진을 글 칸에서 Ctrl+V 로 붙이기 ③ 붙인 사진 지우기(「삭제」를 두 번 누르면 파일까지 지움)
+     ④ 이 사례에 저장된 사진을 답에 연결(사진과 답의 연결고리). 바꾼 곳은 [v1.4] 로 표시했습니다.
+   v1.5 2027-01-01: (대표 지시) 정비사례로 부족한 사례를 관리자가 반려하거나 제외할 수 있습니다(되돌릴 수 있음).
+     제외한 사례는 회원과 방문자에게 보이지 않고, 관리자는 보강 목록에서 열어 되살립니다. 바꾼 곳은 [v1.5] 로 표시했습니다. */
 (function () {
   'use strict';
   if (window.__s9casesLoaded) return;
@@ -205,7 +210,30 @@
     + '#s9cv details.s9fx-paid summary{list-style:none}'
     + '#s9cv details.s9fx-paid summary::-webkit-details-marker{display:none}'
     + '#s9cv details.s9fx-paid summary::before{content:"▸ "}'
-    + '#s9cv details.s9fx-paid[open] summary::before{content:"▾ "}';
+    + '#s9cv details.s9fx-paid[open] summary::before{content:"▾ "}'
+    /* [v1.4] 연결한 사진 표시, 삭제 확인, 저장된 사진 고르는 칸, 미리보기의 연결 표시 */
+    + '#s9cv .s9fx-ph figure,#s9cv .s9fx-pkg figure{position:relative}'
+    + '#s9cv .s9fx-badge{position:absolute;left:6px;top:6px;font-size:11px;line-height:1.6;padding:0 7px;border-radius:999px;background:#1a1a1a;color:#fff;pointer-events:none}'
+    + '#s9cv .s9fx-ph figure.linked{border-color:#c9b25f;background:#fffdf3}'
+    + '#s9cv .s9fx-link.warn{color:#b42318;font-weight:700}'
+    + '#s9cv .s9fx-hint{align-self:center}'
+    + '#s9cv .s9fx-pick{margin:0 0 8px;padding:10px 12px;border:1px dashed #c5cad1;border-radius:8px;background:#fff}'
+    + '#s9cv .s9fx-pkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:6px 0 0}'
+    + '#s9cv .s9fx-pkg figure{margin:0;border:2px solid #d9dde3;border-radius:8px;overflow:hidden;background:#fff}'
+    + '#s9cv .s9fx-pkg figure.on{border-color:#1a1a1a}'
+    + '#s9cv .s9fx-pkg button{display:block;width:100%!important;min-width:0;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;cursor:pointer}'
+    + '#s9cv .s9fx-pkg img{display:block;width:100%;height:110px;object-fit:cover}'
+    + '#s9cv .s9fx-pkg figcaption{font-size:12px;color:#555;padding:6px 8px;text-align:left}'
+    + '#s9cv .s9fx-links{font-size:12px;color:#7a5a00;background:#fff4d6;padding:4px 8px;border-top:1px solid #e6c766;text-align:left}'
+    /* [v1.5] 반려·제외 */
+    + '#s9cv .s9fx-item.dec{background:#fff}'
+    + '#s9cv .s9fx-item.dec.rejected{border-color:#e6c766;background:#fffdf3}'
+    + '#s9cv .s9fx-item.dec.excluded{border-color:#d9a0a0;background:#fff5f5}'
+    + '#s9cv .s9fx-why{margin:0 0 8px}'
+    + '#s9cv .s9cv-btn.warn{color:#b42318;border-color:#b42318}'
+    + '#s9cv p.s9fx-state{margin:4px 0 0;font-size:13px;color:#7a5a00}'
+    + '#s9cv p.s9fx-state.exc{color:#8a2c2c}'
+    + '#s9cv ul.s9fx-exc>li{opacity:.85}';
   (function () { if (document.getElementById('s9cv-css')) return; var st = document.createElement('style'); st.id = 's9cv-css'; st.textContent = CSS; (document.head || document.documentElement).appendChild(st); })();
 
   // ── 자리 잡기: 게시글 본문 바로 아래. 못 찾으면 위젯 자리 ──
@@ -290,7 +318,7 @@
     var pay = '<a class="s9cv-btn" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener">열람권 결제하기</a>';
     var askLink = '<a href="' + esc(ASK_URL) + '" target="_blank" rel="noopener">카카오톡으로 문의하기</a>';
     if (r === 'not_ready') return '<p><b>이 사례의 전체 내용은 검수 중입니다.</b></p><p>준비되면 이 자리에서 바로 열립니다. 아래 내용이 들어갈 예정입니다.</p>' + tocHTML(c)
-      + (M.signedIn() ? '' : '<p class="s9cv-note"><button type="button" class="s9fx-link" data-act="login">직원 로그인</button></p>');   // [v1.3]
+      + (M.signedIn() ? '' : '<p class="s9cv-note"><button type="button" class="s9fx-link" data-act="login">관리자 로그인</button></p>');   // [v1.3] [v1.4] 직원 → 관리자
     if (r === 'confirm') {
       var bal = v.balance | 0, u = until(v);
       return '<p><b>열람권 1건을 사용해 이 사례를 엽니다.</b></p>'
@@ -345,6 +373,7 @@
       if (r && r.status === 404) {   // 사례 출력표에 없는 글에는 칸을 만들지 않음
         if (mode === 'alone') b.innerHTML = '<div class="s9cv-card"><div class="s9cv-body"><p>사례를 찾지 못했습니다.</p></div></div>';
         else { b.innerHTML = ''; b.style.display = 'none'; }
+        if (FIXQ && M.signedIn()) { b.style.display = ''; fixAfter(null); }   // [v1.5] 제외한 사례: 회원 화면에는 없지만 관리자는 보강 칸으로 열어 되살릴 수 있다
         return;
       }
       b.innerHTML = '<div class="s9cv-card"><div class="s9cv-head"><b>회원 전용 전체 내용</b></div><div class="s9cv-body"><p>전체 내용을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p><div class="s9cv-btns"><button type="button" class="s9cv-btn line" data-act="retry">다시 시도</button></div></div></div>';
@@ -518,16 +547,17 @@
   }
 
   // ── 시작: 게시글 본문이 그려진 뒤에 ──
-  // ── [v1.3] 직원용 보강 칸 ─────────────────────────────────────────────────
-  //   · 직원 계정으로 로그인한 사람에게만 나온다. 직원인지는 서버 함수 case-fix 가 로그인 토큰으로 확인하고, 화면은 받은 것만 그린다.
-  //   · 직원이 저장한 내용은 보강 표에만 들어가고 회원에게 바로 나가지 않는다. 정리와 대표 확인을 거쳐 회원 전용 내용에 들어간다.
-  //   · 사진은 진단실과 같은 사진 보관함의 fix/글번호/ 아래에 올린다(올리기는 진단실과 같은 공개용 키, 붙이기는 서버가 직원 확인 뒤에만 받음).
+  // ── [v1.3] 보강 칸 ([v1.4] 부터 관리자용) ─────────────────────────────────────────────────
+  //   · 관리자 계정으로 로그인한 사람에게만 나온다. 관리자인지는 서버 함수 case-fix 가 로그인 토큰으로 확인하고, 화면은 받은 것만 그린다.
+  //   · 관리자가 저장한 내용은 보강 표에만 들어가고 회원에게 바로 나가지 않는다. 정리와 대표 확인을 거쳐 회원 전용 내용에 들어간다.
+  //   · 사진은 진단실과 같은 사진 보관함의 fix/글번호/ 아래에 올린다(올리기는 진단실과 같은 공개용 키, 붙이기는 서버가 관리자 확인 뒤에만 받음).
   //   · 되돌리기: 이 묶음과 [v1.3] 으로 표시한 곳을 지우면 v1.2 와 같다.
   var FX_ITEM = { inspect: '점검 결과와 수치', basis: '그렇게 판단한 이유', cause: '원인', action: '수리 내용', parts: '교환 부품', result: '작업 후 결과', verify: '작업 후 확인 방법', labor: '작업 시간', principle: '시스템 원리', photo: '사진', other: '그 밖의 내용' };
   var FX_MISS = { inspect: '점검 결과', basis: '판단 이유', cause: '원인', cause_confirm: '원인 확정 여부', action: '수리 내용', result: '작업 후 결과', verify: '작업 후 확인 방법', labor: '작업 시간', photo: '사진' };
   var FX_WARN = { plate: '차량번호', vin: '차대번호', phone: '전화번호', email: '메일 주소' };
   var FX_MAX = 8;
-  var fx = { j: null, forIdx: '', no: '', busy: false, drafts: {}, msg: {}, openPaid: false };
+  var fx = { j: null, forIdx: '', no: '', busy: false, drafts: {}, msg: {}, openPaid: false, pick: '', ask: '', dask: '' };   // [v1.5] dask: 반려·제외·되돌림을 한 번 누른 것
+  //   // [v1.4] pick: 저장된 사진 고르는 칸이 열린 항목, ask: 삭제를 한 번 누른 사진
 
   async function fixCall(body) {
     var t = ''; try { t = await M.token(); } catch (e) { t = ''; }
@@ -541,12 +571,12 @@
   }
   function fixEl() {
     var b = mount(), el = b.querySelector('#s9fx');
-    if (!el) { el = document.createElement('div'); el.id = 's9fx'; el.addEventListener('change', fixChange); b.appendChild(el); }
+    if (!el) { el = document.createElement('div'); el.id = 's9fx'; el.addEventListener('change', fixChange); el.addEventListener('paste', fixPaste); b.appendChild(el); }   // [v1.4] paste
     return el;
   }
   function fixDrop() { fx.j = null; var el = box && box.querySelector ? box.querySelector('#s9fx') : null; if (el) el.remove(); }
   function fixAfter(j) {   // 회원 전용 칸을 그린 뒤에 부름
-    if (!M.signedIn()) { fx.no = ''; fx.drafts = {}; fx.msg = {}; fixDrop(); return; }
+    if (!M.signedIn()) { fx.no = ''; fx.drafts = {}; fx.msg = {}; fx.pick = ''; fx.ask = ''; fx.dask = ''; fixDrop(); return; }
     var want = FIXQ || !!(j && j.locked && j.locked.reason === 'not_ready');
     if (!want || fx.no === idx + '|' + M.email()) { fixDrop(); return; }
     if (fx.j && fx.forIdx === idx) { fixRender(); return; }
@@ -557,12 +587,12 @@
     var who = M.email(), r = await fixCall({ action: 'get', idx: idx });
     fx.busy = false;
     if (r.ok && r.j && r.j.staff && r.j.case) { fx.j = r.j; fx.forIdx = idx; fixRender(); }
-    else { if (r.status === 403) fx.no = idx + '|' + who; fixDrop(); }   // 직원이 아니면 이 글에서는 다시 묻지 않음
+    else { if (r.status === 403) fx.no = idx + '|' + who; fixDrop(); }   // 관리자가 아니면 이 글에서는 다시 묻지 않음
   }
   async function fixReload() { var r = await fixCall({ action: 'get', idx: idx }); if (r.ok && r.j && r.j.staff && r.j.case) { fx.j = r.j; fx.forIdx = idx; } return r; }
 
   function fixDraft(key, f) {
-    if (!fx.drafts[key]) fx.drafts[key] = { text: f ? (f.answer || '') : '', item: 'other', q: '', photos: f ? (f.photos || []).map(function (p) { return { path: p.path, url: p.url, caption: p.caption || '' }; }) : [] };
+    if (!fx.drafts[key]) fx.drafts[key] = { text: f ? (f.answer || '') : '', item: 'other', q: '', why: '', photos: f ? (f.photos || []).map(function (p) { return { path: p.path, url: p.url, caption: p.caption || '', linked: !!p.linked, saved: true }; }) : [] };   // [v1.4] linked: 저장된 사진을 연결한 것, saved: 이미 저장된 답에 붙어 있는 것
     return fx.drafts[key];
   }
   function fixKeep() {   // 다시 그리기 전에 적던 글을 보관
@@ -573,29 +603,43 @@
       var ta = it.querySelector('textarea[data-fxtext]'); if (ta) d.text = ta.value;
       Array.prototype.forEach.call(it.querySelectorAll('input[data-fxcap]'), function (i) { var n = +i.getAttribute('data-fxcap'); if (d.photos[n]) d.photos[n].caption = i.value; });
       var q = it.querySelector('input[data-fxq]'); if (q) d.q = q.value;
+      var wy = it.querySelector('input[data-fxwhy]'); if (wy) d.why = wy.value;   // [v1.5] 반려·제외 사유
       var sel = it.querySelector('select[data-fxitem]'); if (sel) d.item = sel.value;
     });
   }
   function fixItemSelect(cur) {
     return '<select data-fxitem aria-label="항목">' + Object.keys(FX_ITEM).map(function (k) { return '<option value="' + k + '"' + ((cur || 'other') === k ? ' selected' : '') + '>' + esc(FX_ITEM[k]) + '</option>'; }).join('') + '</select>';
   }
-  function fixFormHTML(key, d, ph) {
+  function fixStored() { return ((fx.j && fx.j.paid && fx.j.paid.photos) || []).filter(function (p) { return p && p.path && /^https:\/\//.test(p.url || ''); }); }   // [v1.4] 이 사례에 저장된 사진(답에 연결할 수 있는 것)
+  function fixFormHTML(key, d, ph) {   // [v1.4] 연결한 사진 표시, 삭제(두 번 누름), 저장된 사진 연결, Ctrl+V 안내
+    var stored = fixStored();
     var h = '<textarea data-fxtext rows="3" maxlength="4000" placeholder="' + esc(ph) + '">' + esc(d.text) + '</textarea>';
     if (d.photos.length) h += '<div class="s9fx-ph">' + d.photos.map(function (p, n) {
-      return '<figure><a href="' + esc(p.url) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(p.url) + '" alt="붙인 사진 ' + (n + 1) + '"></a>'
+      var ask = fx.ask === key + '|' + n;
+      return '<figure' + (p.linked ? ' class="linked"' : '') + '><a href="' + esc(p.url) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(p.url) + '" alt="붙인 사진 ' + (n + 1) + '"></a>'
+        + (p.linked ? '<span class="s9fx-badge">저장된 사진</span>' : '')
         + '<input type="text" data-fxcap="' + n + '" maxlength="200" placeholder="사진 설명" value="' + esc(p.caption) + '">'
-        + '<button type="button" class="s9fx-link" data-act="fix-rm" data-n="' + n + '">빼기</button></figure>';
+        + (p.linked ? '<button type="button" class="s9fx-link" data-act="fix-rm" data-n="' + n + '">연결 끊기</button>'
+          : '<button type="button" class="s9fx-link' + (ask ? ' warn' : '') + '" data-act="fix-del" data-n="' + n + '">' + (ask ? '한 번 더 누르면 지웁니다' : '삭제') + '</button>')
+        + '</figure>';
     }).join('') + '</div>';
-    return h + '<div class="s9cv-btns"><button type="button" class="s9cv-btn" data-act="fix-save">저장</button>'
-      + '<label class="s9cv-btn line s9fx-file">사진 붙이기<input type="file" accept="image/*" multiple data-fxfile hidden></label></div>'
-      + '<p class="s9cv-msg" data-fxmsg role="status">' + esc(fx.msg[key] || '') + '</p>';
+    h += '<div class="s9cv-btns"><button type="button" class="s9cv-btn" data-act="fix-save">저장</button>'
+      + '<label class="s9cv-btn line s9fx-file">사진 붙이기<input type="file" accept="image/*" multiple data-fxfile hidden></label>'
+      + (stored.length ? '<button type="button" class="s9cv-btn line" data-act="fix-pick">' + (fx.pick === key ? '저장된 사진 닫기' : '저장된 사진 연결') + '</button>' : '')
+      + '<span class="s9cv-sub s9fx-hint">복사한 사진은 글 칸을 누르고 Ctrl+V로 붙일 수 있습니다</span></div>';
+    if (fx.pick === key && stored.length) h += '<div class="s9fx-pick"><p class="s9cv-sub">이 답과 관련된 사진을 누르면 연결됩니다. 다시 누르면 끊깁니다. 연결한 뒤 「저장」을 눌러야 남습니다.</p><div class="s9fx-pkg">' + stored.map(function (p, i) {
+      var on = d.photos.some(function (x) { return x.path === p.path; });
+      return '<figure class="' + (on ? 'on' : '') + '"><button type="button" data-act="fix-link" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '"><img loading="lazy" src="' + esc(p.url) + '" alt="저장된 사진 ' + (i + 1) + '"></button>'
+        + '<span class="s9fx-badge">' + (on ? '연결됨' : '연결') + '</span><figcaption>' + esc(p.caption || '') + '</figcaption></figure>';
+    }).join('') + '</div></div>';
+    return h + '<p class="s9cv-msg" data-fxmsg role="status">' + esc(fx.msg[key] || '') + '</p>';
   }
-  // 차량 확인용(차량번호·차대번호): 서버가 직원 확인 뒤에만 보내 준다. 화면은 그리기만 하고 어디에도 저장하지 않는다.
+  // 차량 확인용(차량번호·차대번호): 서버가 관리자 확인 뒤에만 보내 준다. 화면은 그리기만 하고 어디에도 저장하지 않는다.
   // 로그아웃하거나 계정이 바뀌면 보강 칸과 함께 지워진다(fixDrop). 저장·요청을 보낼 때 이 값은 보내지 않는다.
   function fixIdentHTML(n) {
     n = n || {};
     var ph = (n.photos || []).filter(function (p) { return p && /^https:\/\//.test(p.url || ''); });
-    var h = '<div class="s9fx-id"><b>차량 확인용</b> <span class="s9cv-sub">직원에게만 보입니다. 회원 전용 내용에는 넣지 않습니다.</span>';
+    var h = '<div class="s9fx-id"><b>차량 확인용</b> <span class="s9cv-sub">관리자에게만 보입니다. 회원 전용 내용에는 넣지 않습니다.</span>';
     if (n.error) return h + '<p class="s9cv-sub">차량번호·차대번호를 불러오지 못했습니다. 화면을 새로 고쳐 주세요.</p></div>';
     if (!n.plate && !n.vin && !ph.length) return h + '<p class="s9cv-sub">이 사례에는 차량번호·차대번호 기록이 없습니다.</p></div>';
     var none = '<span class="s9cv-sub">기록 없음</span>';
@@ -609,23 +653,71 @@
     }).join('') + '</div>';
     return h + '</div>';
   }
+  // ── [v1.5] 반려·제외 ──
+  //   · 반려: 내용을 채워 다시 검수할 사례로 표시한다(회원 화면은 "검수 중" 그대로). 제외: 정비사례에서 뺀다(회원과 방문자에게 보이지 않음).
+  //   · 둘 다 사유를 적고 두 번 눌러야 하고, 되돌릴 수 있다. 확인과 기록은 서버 함수 case-fix 가 한다.
+  function fixWhen(s) {
+    var d = new Date(s); if (!s || isNaN(d.getTime())) return '';
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  function fixDecHTML(j) {
+    var dc = j.decision; if (!dc) return '';
+    var st = dc.state === 'rejected' || dc.state === 'excluded' ? dc.state : 'none', d = fixDraft('dec', null);
+    var meta = [dc.by || '', fixWhen(dc.at)].filter(Boolean).join(' · ');
+    var why = dc.reason ? '<p class="s9fx-why">사유: ' + esc(dc.reason) + (meta ? ' <span class="s9cv-sub">(' + esc(meta) + ')</span>' : '') + '</p>' : (meta ? '<p class="s9cv-sub">' + esc(meta) + '</p>' : '');
+    var btn = function (k, label, sure) { var on = fx.dask === k; return '<button type="button" class="s9cv-btn line' + (on ? ' warn' : '') + '" data-act="fix-dec" data-d="' + k + '">' + (on ? sure : label) + '</button>'; };
+    var h = '<div class="s9fx-item dec ' + st + '" data-fxkey="dec">';
+    if (st === 'excluded') {
+      h += '<p class="s9fx-q"><b>제외한 사례입니다.</b> 회원과 방문자에게 보이지 않습니다.</p>' + why
+        + '<p class="s9cv-sub">게시판 글은 그대로 남아 있습니다. 글도 내리려면 아임웹 관리 화면에서 비공개 처리해 주세요.</p>'
+        + '<div class="s9cv-btns">' + btn('restore', '되살리기', '한 번 더 누르면 되살립니다') + '</div>';
+    } else {
+      h += st === 'rejected'
+        ? '<p class="s9fx-q"><b>반려한 사례입니다.</b> 내용을 채운 뒤 다시 검수합니다. 회원 화면은 "검수 중" 그대로입니다.</p>' + why
+        : '<p class="s9fx-q"><b>정비사례로 부족할 때</b> <span class="s9cv-sub">반려: 내용을 채워 다시 검수할 사례로 표시합니다. 제외: 정비사례에서 뺍니다(회원과 방문자에게 보이지 않음). 둘 다 되돌릴 수 있습니다.</span></p>';
+      h += '<input type="text" data-fxwhy maxlength="300" placeholder="' + (st === 'rejected' ? '제외하려면 사유를 적어 주세요' : '사유 (예: 점검 기록과 작업 후 확인이 없음)') + '" value="' + esc(d.why || '') + '">'
+        + '<div class="s9cv-btns">' + (st === 'rejected' ? btn('restore', '반려 풀기', '한 번 더 누르면 풉니다') : btn('reject', '반려', '한 번 더 누르면 반려합니다'))
+        + btn('exclude', '제외', '한 번 더 누르면 제외합니다') + '</div>';
+    }
+    return h + '<p class="s9cv-msg" data-fxmsg role="status">' + esc(fx.msg.dec || '') + '</p></div>';
+  }
+  async function fixDecide(k, btn) {
+    var d = fx.drafts.dec || { why: '' }, why = (d.why || '').trim();
+    if (k !== 'restore' && why.length < 2) { fx.msg.dec = '사유를 적어 주세요.'; fixRender(); return; }
+    if (btn) btn.disabled = true;
+    var r = await fixCall({ action: 'decide', idx: idx, decision: k, reason: k === 'restore' ? '' : why });
+    if (r.ok && r.j && r.j.ok) {
+      var w = (r.j.warn || []).map(function (x) { return FX_WARN[x]; }).filter(Boolean);
+      delete fx.drafts.dec;
+      await fixReload();
+      fx.msg.dec = (k === 'reject' ? '반려했습니다.' : k === 'exclude' ? '제외했습니다. 회원과 방문자에게는 이제 보이지 않습니다.' : '되돌렸습니다.')
+        + (w.length ? ' 사유에 ' + w.join('·') + '(으)로 보이는 글자가 있습니다.' : '');
+    } else fx.msg.dec = fixFail(r, '처리하지 못했습니다.');
+    fixRender();
+  }
+
   function fixRender() {
     var j = fx.j; if (!j || !j.case) return;
     var el = fixEl(), c = j.case, list = j.fixes || [], h = '';
     var nOpen = list.filter(function (f) { return f.status === 'open'; }).length, nAns = list.filter(function (f) { return f.status === 'answered'; }).length;
-    h += '<div class="s9cv-card s9fx-card"><div class="s9cv-head"><b>직원용 · 사례 보강</b><span class="s9cv-tag">직원</span>'
+    h += '<div class="s9cv-card s9fx-card"><div class="s9cv-head"><b>관리자용 · 사례 보강</b><span class="s9cv-tag">관리자</span>'
       + '<span class="s9cv-who">' + esc((j.staff && j.staff.name) || '') + ' <a href="/cases/?s9fix=list">보강할 사례 목록</a></span></div><div class="s9cv-body">';
-    h += '<p class="s9cv-sub">이 칸은 직원 계정에만 보입니다. 여기에 적은 내용은 회원에게 바로 나가지 않고, 정리와 대표 확인을 거쳐 회원 전용 내용에 들어갑니다. 차량번호·차대번호·고객 정보가 보이는 사진은 올리지 마세요.</p>';
+    h += '<p class="s9cv-sub">이 칸은 관리자 계정에만 보입니다. 여기에 적은 내용은 회원에게 바로 나가지 않고, 정리와 대표 확인을 거쳐 회원 전용 내용에 들어갑니다. 차량번호·차대번호·고객 정보가 보이는 사진은 올리지 마세요.</p>';
     h += fixIdentHTML(j.internal);
-    h += '<p><b>' + (c.ready ? '판매 중인 사례입니다.' : c.can_sell ? '판매 전입니다. 원인·수리 내용·작업 후 결과는 채워져 있습니다.' : '판매 전입니다. 원인·수리 내용·작업 후 결과가 모두 있어야 판매를 켤 수 있습니다.') + '</b></p>';
+    var dst = j.decision ? (j.decision.state === 'rejected' || j.decision.state === 'excluded' ? j.decision.state : 'none') : '';   // [v1.5] 반려·제외 상태. 서버가 알려 주지 않으면 빈 값(칸을 그리지 않음)
+    if (dst === 'rejected' || dst === 'excluded') h += fixDecHTML(j);
+    if (dst !== 'excluded') h += '<p><b>' + (c.ready ? '판매 중인 사례입니다.' : c.can_sell ? '판매 전입니다. 원인·수리 내용·작업 후 결과는 채워져 있습니다.' : '판매 전입니다. 원인·수리 내용·작업 후 결과가 모두 있어야 판매를 켤 수 있습니다.') + '</b></p>';
     if (j.missing && j.missing.length) h += '<p class="s9cv-sub">비어 있는 것</p><ul class="s9cv-toc s9fx-miss">' + j.missing.map(function (k) { return '<li>' + esc(FX_MISS[k] || k) + '</li>'; }).join('') + '</ul>';
+    if (dst === 'none') h += fixDecHTML(j);   // [v1.5]
     h += '<details class="s9fx-paid"' + (fx.openPaid ? ' open' : '') + '><summary>지금 저장된 회원 전용 내용 보기</summary><div class="s9fx-paidin">' + (paidHTML(j.paid || {}) || '<p class="s9cv-sub">저장된 내용이 없습니다.</p>') + '</div></details>';
+    if (dst === 'excluded') { el.innerHTML = h + '<p class="s9cv-sub">제외한 사례는 되살린 뒤에 보강할 수 있습니다.</p></div></div>'; fixLinks(el, j, list); return; }   // [v1.5]
     h += '<h4>보강 요청 ' + nOpen + '건 · 검수를 기다리는 답 ' + nAns + '건</h4>';
     list.forEach(function (f) {
       var key = 'f' + f.id;
       h += '<div class="s9fx-item ' + esc(f.status) + '" data-fxkey="' + key + '"><p class="s9fx-q"><span class="s9fx-chip">' + esc(FX_ITEM[f.item] || FX_ITEM.other) + '</span> ' + esc(f.question) + '</p>';
       if (f.status === 'merged') h += '<p class="s9cv-sub">회원 전용 내용에 반영했습니다.</p>' + (f.answer ? '<p>' + br(f.answer) + '</p>' : '');
-      else h += (f.status === 'answered' ? '<p class="s9cv-sub">' + esc(f.by || '직원') + ' 님이 적음 · 검수를 기다리는 중입니다. 고쳐서 다시 저장할 수 있습니다.</p>' : '')
+      else h += (f.status === 'answered' ? '<p class="s9cv-sub">' + esc(f.by || '관리자') + ' 님이 적음 · 검수를 기다리는 중입니다. 고쳐서 다시 저장할 수 있습니다.</p>' : '')
         + fixFormHTML(key, fixDraft(key, f), '이 차량에서 실제로 한 것만 적어 주세요. 모르는 것은 비워 두세요.');
       h += '</div>';
     });
@@ -633,19 +725,62 @@
     h += '<div class="s9fx-item new" data-fxkey="new"><p class="s9fx-q"><b>요청에 없는 내용 보태기</b></p>' + fixItemSelect(nd.item)
       + fixFormHTML('new', nd, '측정값, 교환한 부품과 품번, 작업 시간, 수리 뒤에 확인한 방법 등') + '</div>';
     var rd = fixDraft('req', null);
-    h += '<div class="s9fx-item req" data-fxkey="req"><p class="s9fx-q"><b>보강 요청 남기기</b> <span class="s9cv-sub">다른 직원이 채울 수 있게 무엇이 필요한지 적습니다</span></p>' + fixItemSelect(rd.item)
+    h += '<div class="s9fx-item req" data-fxkey="req"><p class="s9fx-q"><b>보강 요청 남기기</b> <span class="s9cv-sub">무엇을 더 채워야 하는지 적어 둡니다</span></p>' + fixItemSelect(rd.item)
       + '<input type="text" data-fxq maxlength="500" placeholder="무엇을 채워야 하는지" value="' + esc(rd.q || '') + '">'
       + '<div class="s9cv-btns"><button type="button" class="s9cv-btn line" data-act="fix-req">요청 남기기</button></div><p class="s9cv-msg" data-fxmsg role="status">' + esc(fx.msg.req || '') + '</p></div>';
     el.innerHTML = h + '</div></div>';
+    fixLinks(el, j, list);   // [v1.4]
   }
 
   function fixClick(act, a) {
     var it = a.closest('[data-fxkey]'); if (!it) return;
-    var key = it.getAttribute('data-fxkey');
+    var key = it.getAttribute('data-fxkey'), d, n;
     fixKeep(); fx.msg = {};
-    if (act === 'fix-rm') { var d = fx.drafts[key]; if (d) d.photos.splice(+a.getAttribute('data-n'), 1); fixRender(); }
+    if (act !== 'fix-del') fx.ask = '';
+    if (act !== 'fix-dec') fx.dask = '';   // [v1.5]
+    if (act === 'fix-rm') { d = fx.drafts[key]; if (d) { d.photos.splice(+a.getAttribute('data-n'), 1); fx.msg[key] = '사진 연결을 끊었습니다. 「저장」을 눌러야 남습니다.'; } fixRender(); }   // [v1.4] 연결 끊기(파일은 그대로)
+    else if (act === 'fix-del') { n = +a.getAttribute('data-n'); if (fx.ask === key + '|' + n) { fx.ask = ''; fixDel(key, n, a); } else { fx.ask = key + '|' + n; fixRender(); } }   // [v1.4] 두 번 눌러야 지움
+    else if (act === 'fix-pick') { fx.pick = fx.pick === key ? '' : key; fixRender(); }   // [v1.4]
+    else if (act === 'fix-link') fixLink(key, +a.getAttribute('data-i'));   // [v1.4]
     else if (act === 'fix-save') fixSave(key, a);
     else if (act === 'fix-req') fixReq(a);
+    else if (act === 'fix-dec') { var dk = a.getAttribute('data-d'); if (fx.dask === dk) { fx.dask = ''; fixDecide(dk, a); } else { fx.dask = dk; fixRender(); } }   // [v1.5] 두 번 눌러야 결정한다
+  }
+  // [v1.4] 저장된 사진을 이 답에 연결하거나 끊기 (사진과 답의 연결고리). 「저장」을 눌러야 서버에 남는다
+  function fixLink(key, i) {
+    var d = fx.drafts[key], p = fixStored()[i]; if (!d || !p) return;
+    var at = -1; d.photos.forEach(function (x, k) { if (x.path === p.path) at = k; });
+    if (at >= 0) d.photos.splice(at, 1);
+    else if (d.photos.length >= FX_MAX) fx.msg[key] = '사진은 한 항목에 ' + FX_MAX + '장까지 붙일 수 있습니다.';
+    else d.photos.push({ path: p.path, url: p.url, caption: p.caption || '', linked: true, saved: false });
+    fixRender();
+  }
+  // [v1.4] 붙인 사진 지우기: 이 화면에서 올린 사진의 파일까지 지운다. 저장된 답에 붙어 있던 사진이면 그 답에서도 뺀다(서버가 확인)
+  async function fixDel(key, n, btn) {
+    var d = fx.drafts[key], p = d && d.photos[n]; if (!p || p.linked) return;
+    if (btn) btn.disabled = true;
+    var body = { action: 'photo_del', idx: idx, path: p.path };
+    if (p.saved && /^f\d+$/.test(key)) body.id = +key.slice(1);
+    var r = await fixCall(body);
+    if (r.ok && r.j && r.j.ok) {
+      d.photos.splice(n, 1);
+      if (body.id) await fixReload();
+      fx.msg[key] = r.j.removed === false ? '목록에서 뺐습니다. 파일은 이미 없거나 지우지 못했습니다.' : '사진을 지웠습니다.';
+    } else fx.msg[key] = fixFail(r, '사진을 지우지 못했습니다.');
+    fixRender();
+  }
+  // [v1.4] 미리보기(지금 저장된 회원 전용 내용)의 사진마다 어느 답과 연결됐는지 보여 준다 (저장된 연결만)
+  function fixLinks(el, j, list) {
+    var stored = (j.paid && j.paid.photos) || [], figs = el.querySelectorAll('.s9fx-paidin .s9cv-photos figure');
+    Array.prototype.forEach.call(figs, function (fg, i) {
+      var p = stored[i], names = []; if (!p || !p.path) return;
+      list.forEach(function (f) {
+        if (!(f.photos || []).some(function (x) { return x.linked && x.path === p.path; })) return;
+        var nm = FX_ITEM[f.item] || FX_ITEM.other; if (names.indexOf(nm) < 0) names.push(nm);
+      });
+      if (!names.length) return;
+      var s = document.createElement('div'); s.className = 's9fx-links'; s.textContent = '연결된 답: ' + names.join(', '); fg.appendChild(s);
+    });
   }
   function fixFail(r, what) { return (r.j && r.j.error) || (r.status === 401 ? '로그인이 풀렸습니다. 다시 로그인해 주세요.' : what + ' 잠시 후 다시 시도해 주세요.'); }
   async function fixSave(key, btn) {
@@ -658,7 +793,7 @@
     var r = await fixCall(body);
     if (r.ok && r.j && r.j.ok) {
       var w = (r.j.warn || []).map(function (k) { return FX_WARN[k]; }).filter(Boolean);
-      delete fx.drafts[key];
+      delete fx.drafts[key]; if (fx.pick === key) fx.pick = '';   // [v1.4]
       await fixReload();
       fx.msg[key] = '저장했습니다. 정리와 대표 확인을 거쳐 회원 전용 내용에 들어갑니다.' + (w.length ? ' ' + w.join('·') + '(으)로 보이는 글자가 있습니다. 회원 전용 내용에는 빼고 넣습니다.' : '');
     } else fx.msg[key] = fixFail(r, '저장하지 못했습니다.');
@@ -704,10 +839,26 @@
   async function fixChange(e) {
     var inp = e.target; if (!inp || !inp.hasAttribute || !inp.hasAttribute('data-fxfile')) return;
     var it = inp.closest('[data-fxkey]'); if (!it) return;
-    var key = it.getAttribute('data-fxkey');
-    fixKeep(); fx.msg = {};
+    return fixAttach(it.getAttribute('data-fxkey'), it, Array.prototype.slice.call(inp.files || []));
+  }
+  // [v1.4] 복사한 사진을 글 칸에서 Ctrl+V 로 붙이기. 글과 그림이 함께 복사된 경우(엑셀·워드에서 복사한 글)는 글로 붙게 둔다
+  function fixPaste(e) {
+    var t = e.target, it = t && t.closest ? t.closest('[data-fxkey]') : null; if (!it) return;
+    var key = it.getAttribute('data-fxkey'); if (key === 'req') return;
+    var cd = e.clipboardData; if (!cd) return;
+    var files = [], i, f;
+    if (cd.files && cd.files.length) { for (i = 0; i < cd.files.length; i++) if (/^image\//.test(cd.files[i].type || '')) files.push(cd.files[i]); }
+    else if (cd.items) { for (i = 0; i < cd.items.length; i++) if (cd.items[i].kind === 'file' && /^image\//.test(cd.items[i].type || '')) { f = cd.items[i].getAsFile(); if (f) files.push(f); } }
+    if (!files.length) return;
+    var txt = ''; try { txt = cd.getData('text/plain') || ''; } catch (x) { txt = ''; }
+    if (txt.replace(/\s+/g, '')) return;
+    e.preventDefault();
+    fixAttach(key, it, files);
+  }
+  async function fixAttach(key, it, files) {
+    fixKeep(); fx.msg = {}; fx.ask = '';
     var d = fx.drafts[key]; if (!d) return;
-    var files = Array.prototype.slice.call(inp.files || []), room = FX_MAX - d.photos.length, bad = 0, over = files.length > room;
+    var room = FX_MAX - d.photos.length, bad = 0, over = files.length > room;
     files = files.slice(0, Math.max(0, room));
     var m = it.querySelector('[data-fxmsg]'); if (m && files.length) m.textContent = '사진을 올리는 중...';
     for (var i = 0; i < files.length; i++) { try { d.photos.push(await fixUpload(files[i])); } catch (err) { bad++; } }
@@ -716,11 +867,11 @@
     fixRender();
   }
 
-  // 보강할 사례 목록 (/cases/?s9fix=list · 직원만)
+  // 보강할 사례 목록 (/cases/?s9fix=list · 관리자만)
   async function fixListLoad() {
     var b = mount(); b.style.display = '';
-    var head = '<div class="s9cv-card s9fx-card"><div class="s9cv-head"><b>보강할 사례 목록</b><span class="s9cv-tag">직원</span>' + whoHTML() + '</div><div class="s9cv-body">', tail = '</div></div>';
-    if (!M.signedIn()) { b.innerHTML = head + '<p>직원 계정으로 로그인하면 보강할 사례가 나옵니다.</p><div class="s9cv-btns"><button type="button" class="s9cv-btn" data-act="login">직원 로그인</button></div>' + tail; return; }
+    var head = '<div class="s9cv-card s9fx-card"><div class="s9cv-head"><b>보강할 사례 목록</b><span class="s9cv-tag">관리자</span>' + whoHTML() + '</div><div class="s9cv-body">', tail = '</div></div>';
+    if (!M.signedIn()) { b.innerHTML = head + '<p>관리자 계정으로 로그인하면 보강할 사례가 나옵니다.</p><div class="s9cv-btns"><button type="button" class="s9cv-btn" data-act="login">관리자 로그인</button></div>' + tail; return; }
     b.innerHTML = head + '<p class="s9cv-sub">불러오는 중...</p>' + tail;
     var r = await fixCall({ action: 'list' });
     if (!r.ok || !r.j || !r.j.list) {
@@ -728,12 +879,16 @@
       b.innerHTML = head + '<p>' + esc(fixFail(r, '목록을 불러오지 못했습니다.')) + '</p>' + (pw ? '<div class="s9cv-btns"><button type="button" class="s9cv-btn" data-act="pw">비밀번호 바꾸기</button></div>' : '') + tail; return;
     }
     var L = r.j.list, h = head + '<p class="s9cv-sub">판매 전이거나, 보강 요청이나 검수를 기다리는 답이 있는 사례입니다. 제목을 누르면 보강 칸이 열립니다.</p>';
-    if (!L.length) h += '<p>보강할 사례가 없습니다.</p>';
-    else h += '<ul class="s9fx-list">' + L.map(function (x) {
+    var row = function (x) {   // [v1.5] 반려 표시와 사유, 제외한 사례는 따로 묶는다
       return '<li><a href="/cases/?s9case=' + esc(x.idx) + '&amp;s9fix=1"><b>' + esc(x.title || x.idx) + '</b></a>'
-        + '<span class="s9cv-sub"> ' + (x.ready ? '판매 중' : x.can_sell ? '판매 전(켤 수 있음)' : '판매 전') + ' · 요청 ' + (x.open | 0) + '건 · 검수를 기다리는 답 ' + (x.answered | 0) + '건</span>'
-        + (x.missing && x.missing.length ? '<ul class="s9cv-toc s9fx-miss">' + x.missing.map(function (k) { return '<li>' + esc(FX_MISS[k] || k) + '</li>'; }).join('') + '</ul>' : '') + '</li>';
-    }).join('') + '</ul>';
+        + '<span class="s9cv-sub"> ' + (x.state === 'excluded' ? '제외' : x.ready ? '판매 중' : x.can_sell ? '판매 전(켤 수 있음)' : '판매 전') + ' · 요청 ' + (x.open | 0) + '건 · 검수를 기다리는 답 ' + (x.answered | 0) + '건</span>'
+        + (x.state === 'rejected' ? '<p class="s9fx-state"><b>반려</b>' + (x.reason ? ' · ' + esc(x.reason) : '') + '</p>' : x.state === 'excluded' && x.reason ? '<p class="s9fx-state exc">사유: ' + esc(x.reason) + '</p>' : '')
+        + (x.state !== 'excluded' && x.missing && x.missing.length ? '<ul class="s9cv-toc s9fx-miss">' + x.missing.map(function (k) { return '<li>' + esc(FX_MISS[k] || k) + '</li>'; }).join('') + '</ul>' : '') + '</li>';
+    };
+    var LA = L.filter(function (x) { return x.state !== 'excluded'; }), LX = L.filter(function (x) { return x.state === 'excluded'; });
+    if (!LA.length) h += '<p>보강할 사례가 없습니다.</p>';
+    else h += '<ul class="s9fx-list">' + LA.map(row).join('') + '</ul>';
+    if (LX.length) h += '<h4>제외한 사례 ' + LX.length + '건</h4><p class="s9cv-sub">회원과 방문자에게 보이지 않습니다. 제목을 누르면 되살릴 수 있습니다.</p><ul class="s9fx-list s9fx-exc">' + LX.map(row).join('') + '</ul>';
     b.innerHTML = h + tail;
   }
 
