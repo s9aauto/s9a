@@ -37,7 +37,7 @@
   if(!/(^|\s)s9side(\s|$)/.test(box.className||'')) box.className=(box.className?box.className+' ':'')+'s9side';
   var FN=SB+'/functions/v1/member-profile';
   var LS='s9_member_session_v1', LS_PW='s9_member_mustpw', LS_CARD='s9_side_card_v2', KEEP_MS=60*1000;
-  var URL_WORKLOG='https://s9a.co.kr/worklog', URL_CONTRIB='https://s9a.co.kr/s9team?view=contrib';
+  var URL_UPLOAD='https://s9a.co.kr/s9upload', URL_CONTRIB='https://s9a.co.kr/s9team?view=contrib';   // [2027-01-02 자료 올리기] 예전 URL_WORKLOG(/worklog) 자리
   var URL_PAY='https://s9a.co.kr/1532/?idx=440';        // 열람권 결제 페이지 (정비제원·정비사례 화면과 같은 주소)
   var FN_PAY=SB+'/functions/v1/s9-pay';                  // 결제 확인 (정비제원·정비사례 화면과 같은 함수)
   var URL_ASK='https://pf.kakao.com/_xnmmjxj/chat';      // 카카오톡 문의 (정비제원·정비사례 화면과 같은 주소)
@@ -274,10 +274,10 @@
     add('정비사례', cnt(m.cases), '');
     var out='<div class="s9side-card" data-view="card">'+profileHtml(d)+courseHtml(d)+planHtml(d)
       +'<div class="s9side-sec" data-contrib><span class="s9side-sub g">내 기여</span><div data-mine>'+h+'</div>';
-    if(me.branch){
-      if(!num(m.links)) out+='<span class="s9side-hint" data-hint>작업일지에서 S9 계정 이메일을 한 번 적으면 내 작업일지가 여기에 이어져요.</span>';
-      out+='<a class="s9side-btn line" href="'+URL_WORKLOG+'">작업일지 쓰기</a>';
-    }
+    if(me.branch&&!num(m.links)) out+='<span class="s9side-hint" data-hint>작업일지에서 S9 계정 이메일을 한 번 적으면 내 작업일지가 여기에 이어져요.</span>';
+    // [2027-01-02 자료 올리기] 예전 「작업일지 쓰기」(S9지점에게만 · /worklog) 자리. 정비사례 · 정비 매뉴얼 · 작업시간을 한곳에서 고르는 페이지(/s9upload)로 간다
+    //   이용권(무제한 · 열람권) 회원과 S9지점 · 운영진에게 보인다. 누가 올릴 수 있는지는 그 페이지가 서버에 다시 묻는다
+    if(me.branch||me.ops||(d.plan&&(d.plan.tier==='full'||d.plan.tier==='basic'))) out+='<a class="s9side-btn line" href="'+URL_UPLOAD+'" data-upload>자료 올리기</a>';
     out+='</div>';
     if(o){
       var q=o.queue||{}, qn=num(q.labor_wait)+num(q.spec_wait)+num(q.spec_fix)+num(q.profile_pending);
