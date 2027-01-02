@@ -26,7 +26,9 @@
    v1.8 2027-01-01: (대표 알림 22:46) 판매 중인 사례에서도 관리자로 로그인하면 보강 칸이 열립니다(주소에 &s9fix=1 이 없어도).
      관리자가 아닌 계정은 한 번 확인한 뒤 이 창에서는 다시 묻지 않습니다. 내용이 열린 화면에 로그인이 안 돼 있으면 맨 아래에 「관리자 로그인」이 나옵니다.
      바꾼 곳은 [v1.8] 로 표시했습니다.
-   v1.9 2027-01-02: (대표 지시 12:24) 판매 중인 사례의 잠긴 화면(로그인 안내)에도 「관리자 로그인」이 나옵니다. 바꾼 곳은 [v1.9] 로 표시했습니다. */
+   v1.9 2027-01-02: (대표 지시 12:24) 판매 중인 사례의 잠긴 화면(로그인 안내)에도 「관리자 로그인」이 나옵니다. 바꾼 곳은 [v1.9] 로 표시했습니다.
+   v2.0 2027-01-02: (대표 지정 14:02) 잠긴 화면을 열람권·정기구독 두 상자로 나눴습니다. 정기구독은 상품 317 페이지로 갑니다.
+     상자마다 그 상품에 쓰는 로그인(S9 로그인 · 사이트 로그인)이 있습니다. 바꾼 곳은 [v2.0] 로 표시했습니다. */
 (function () {
   'use strict';
   if (window.__s9casesLoaded) return;
@@ -38,6 +40,9 @@
   var FIX = SB + '/functions/v1/case-fix';                // [v1.3] 직원용 보강
   var PAY_CHECK_URL = SB + '/functions/v1/s9-pay';       // 결제 확인 (정비제원 페이지와 같은 함수)
   var PAY_URL = 'https://s9a.co.kr/1532/?idx=440';       // 열람권 결제 페이지 (정비제원 페이지와 같은 주소)
+  var SUB_URL = 'https://s9a.co.kr/335/?idx=317';        // [v2.0] 정기구독 신청 페이지 (대표 지정 2027-01-02 14:02)
+  var PLAN_PRICE_ON = false;                              // [v2.0] 잠긴 화면의 두 상자에 금액 줄을 보일지. 대표 결정 전이라 꺼 둠
+  var PLAN_PRICE = { credit: '33,000원 · 30건 · 30일', sub: '월 99,000원 · 30일마다 자동 갱신' };   // 결제 페이지의 금액과 서버 설정(30건·30일), 정기구독 상품 페이지의 값(2027-01-02 확인). 상품 값이나 설정을 바꾸면 여기도 바꾼다
   var ASK_URL = 'https://pf.kakao.com/_xnmmjxj/chat';    // 카카오톡 문의
   var XIO_URL = 'https://s9a.co.kr/xio_members';         // XIO 자격 과정 이수자 확인 화면
   var XIO_ON = false;                                     // "전문가를 찾는다면" 칸. XIO 업체 동의 확인 전이라 꺼 둠(대표 결정 뒤 true)
@@ -160,6 +165,17 @@
     + '#s9cv .s9cv-btn[disabled],.s9cv-modal .s9cv-btn[disabled]{opacity:.55;cursor:default}'
     + '#s9cv .s9cv-msg{font-size:13px;color:#0b5cad;min-height:1em;margin:6px 0 0}'
     + '#s9cv .s9cv-note{font-size:13px;color:#666;margin:8px 0 0}'
+    + '#s9cv .s9cv-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0 4px}'   // [v2.0] 잠긴 화면의 두 상자(좁은 화면에서는 위아래로)
+    + '#s9cv .s9cv-plan{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px 16px;border:1px solid #d9dde3;border-radius:10px;background:#fafbfc}'
+    + '#s9cv .s9cv-plan p{margin:0;font-size:14px}'
+    + '#s9cv .s9cv-plan-h b{font-size:16px}'
+    + '#s9cv .s9cv-plan-h span{margin-left:8px;font-size:13px;color:#666}'
+    + '#s9cv .s9cv-plan p.s9cv-plan-p{font-size:13px;font-weight:600;color:#444}'
+    + '#s9cv .s9cv-plan p.s9cv-plan-f{margin-top:auto;font-size:13px;color:#555}'
+    + '#s9cv .s9cv-lnk,#s9cv a.s9cv-lnk:visited{border:0;background:none;padding:0;font:inherit;font-weight:600;color:#0b5cad;text-decoration:underline;text-underline-offset:2px;cursor:pointer}'
+    + '#s9cv .s9cv-lnk:hover,#s9cv .s9cv-lnk:focus{color:#083f78}'
+    + '#s9cv .s9cv-paid{align-items:center}'
+    + '#s9cv .s9cv-nw{white-space:nowrap}'
     + '#s9cv .s9cv-note a{color:#666;text-decoration:underline}'
     + '#s9cv a.s9cv-go,#s9cv a.s9cv-go:visited{color:#0b5cad;font-weight:600;text-decoration:underline;text-underline-offset:2px}'   // [v1.6] 다른 쪽으로 가는 링크는 본문과 다른 색
     + '#s9cv a.s9cv-go:hover,#s9cv a.s9cv-go:focus{color:#083f78}'
@@ -353,6 +369,28 @@
     return h;
   }
 
+  // [v2.0] 사이트(아임웹)에 로그인했는가, 사이트 로그인 주소(로그인한 뒤 이 화면으로 돌아오게 지금 주소를 붙인다 — 사이트의 로그인 링크와 같은 모양)
+  function siteIn() { try { if (window.IS_GUEST === false) return true; if (window.IS_GUEST === true) return false; return !!document.querySelector('a[href*="logout.cm"]'); } catch (e) { return false; } }
+  function siteLoginURL() {
+    var b = ''; try { b = btoa(unescape(encodeURIComponent(location.pathname + location.search))); } catch (e) { b = ''; }
+    return '/login' + (b ? '?back_url=' + encodeURIComponent(b) + '&used_login_btn=Y' : '');
+  }
+  // [v2.0] 잠긴 화면(로그인 안내)의 두 상자: 열람권(건별) · 정기구독(전부). 상자마다 결제 단추와 그 상품에 쓰는 로그인을 함께 둔다
+  function plansHTML(inn) {
+    var price = function (k) { return PLAN_PRICE_ON ? '<p class="s9cv-plan-p">' + esc(PLAN_PRICE[k]) + '</p>' : ''; };
+    return '<div class="s9cv-plans">'
+      + '<div class="s9cv-plan" data-plan="credit"><p class="s9cv-plan-h"><b>열람권</b><span>건별로 보기</span></p>'
+      + '<p>이 사례를 열 때 열람권 1건을 씁니다. 같은 날 다시 보면 차감하지 않습니다.</p>' + price('credit')
+      + '<a class="s9cv-btn line" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener">열람권 결제하기</a>'
+      + '<p class="s9cv-plan-f">' + (inn ? esc(M.email()) + ' 계정에는 쓸 수 있는 열람권이 없습니다.' : '이미 있으면 <button type="button" class="s9cv-lnk" data-act="login">S9 로그인</button>') + '</p></div>'
+      + '<div class="s9cv-plan" data-plan="sub"><p class="s9cv-plan-h"><b>정기구독</b><span>전부 보기</span></p>'
+      + '<p>정비사례와 정비제원을 차감 없이 봅니다.</p>' + price('sub')
+      + '<a class="s9cv-btn line" href="' + esc(SUB_URL) + '" target="_blank" rel="noopener">정기구독 신청하기</a>'
+      + '<p class="s9cv-plan-f">' + (siteIn() ? '로그인한 사이트 계정에서 정기구독이 확인되지 않았습니다. 방금 신청하셨다면 아래 <b class="s9cv-nw">결제 확인</b>을 눌러 주세요.' : '구독 중이면 <a class="s9cv-lnk" href="' + esc(siteLoginURL()) + '">사이트 로그인</a>') + '</p></div>'
+      + '</div>'
+      + '<div class="s9cv-btns s9cv-paid"><span class="s9cv-sub">결제를 마치셨나요?</span><button type="button" class="s9cv-btn line" data-act="check">결제 확인</button></div>';
+  }
+
   function lockHTML(j) {
     var c = j.case, lk = j.locked || {}, v = j.view || {}, m = j.member || null, r = lk.reason || 'error';
     var pay = '<a class="s9cv-btn" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener">열람권 결제하기</a>';
@@ -372,17 +410,14 @@
     if (r === 'day' || r === 'case_day') return '<p><b>' + (r === 'case_day' ? '오늘 정비사례 열람 한도를 모두 사용했어요.' : '오늘 열람 한도를 모두 사용했어요.') + '</b></p><p>' + esc(lk.message || '내일 다시 이용해 주세요.') + '</p><p class="s9cv-note">' + askLink + '</p>';
     if (r === 'login') {
       var inn = M.signedIn(), must = inn && ((m && m.status === 'must_change_pw') || (M.mustChange && M.mustChange())), h = '';
-      h += '<p><b>전체 내용은 회원 전용입니다.</b></p><p>열람권 1건으로 이 사례의 아래 내용을 볼 수 있습니다. 정기구독 회원은 차감 없이 봅니다.</p>' + tocHTML(c);
+      h += '<p><b>전체 내용은 회원 전용입니다.</b></p><p>' + (must ? '열람권 1건으로 이 사례의 아래 내용을 볼 수 있습니다. 정기구독 회원은 차감 없이 봅니다.' : '열람권이나 정기구독, 두 가지 중 하나로 볼 수 있습니다.') + '</p>' + tocHTML(c);   // [v2.0]
       if (must) {
         h += '<p>' + esc(M.email()) + ' · 비밀번호를 바꾸시면 열립니다.</p><div class="s9cv-btns"><button type="button" class="s9cv-btn" data-act="pw">비밀번호 바꾸기</button></div>';
       } else {
-        if (inn) h += '<p>' + esc(M.email()) + ' 계정에는 쓸 수 있는 열람권이 없습니다.</p>';
-        h += '<div class="s9cv-btns">' + (inn ? '' : '<button type="button" class="s9cv-btn" data-act="login">로그인</button>')
-          + '<a class="s9cv-btn' + (inn ? '' : ' line') + '" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener">열람권 결제하기</a>'
-          + '<button type="button" class="s9cv-btn line" data-act="check">결제했어요 · 결제 확인</button></div>';
+        h += plansHTML(inn);   // [v2.0] 단추 한 줄 → 열람권·정기구독 두 상자
       }
       h += '<p class="s9cv-msg" data-msg role="status"></p>'
-        + '<p class="s9cv-note">결제가 확인되면 사이트 가입 이메일로 로그인해 보실 수 있습니다. 정기구독 회원은 사이트에 로그인한 뒤 이 화면을 새로 고치면 열립니다. ' + askLink + '</p>';
+        + '<p class="s9cv-note">' + (must ? '결제가 확인되면 사이트 가입 이메일로 로그인해 보실 수 있습니다. 정기구독 회원은 사이트에 로그인한 뒤 이 화면을 새로 고치면 열립니다. ' : '열람권은 결제가 확인되면 사이트 가입 이메일로 S9 로그인해 보실 수 있습니다. ') + askLink + '</p>';   // [v2.0]
       if (!inn) h += '<p class="s9cv-note"><button type="button" class="s9fx-link" data-act="login">관리자 로그인</button></p>';   // [v1.9] 판매를 켠 뒤에는 이 화면에 관리자 로그인이 없었다
       return h;
     }
