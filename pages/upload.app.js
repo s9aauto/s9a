@@ -45,12 +45,13 @@
   ];
 
   // 모양: 아임웹 공통 모양(.btn · .num · border 초기화 등)과 겹치지 않게 이름은 모두 s9u- 로 시작하고, 쓰는 속성은 여기서 다 정한다
+  //   (사이트는 h1~h6 에 제목 글꼴을, dt·dd 에 줄 높이를, section 에 position 을 건다 — 그래서 그 셋도 여기서 정한다. 2027-01-02 실제 페이지에서 잰 것)
   var P='#s9-upload-page';
   var css=[
     P+'{box-sizing:border-box;max-width:1040px;margin:0 auto;padding:26px 18px 64px;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.6;font-weight:400;color:#1b2521;letter-spacing:0;text-align:left;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}',
     P+' *,'+P+' *::before,'+P+' *::after{box-sizing:border-box;letter-spacing:0}',
     P+' .s9u-top{display:flex;gap:14px 20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin:0 0 18px;padding:0}',
-    P+' .s9u-h{display:block;margin:0;padding:0;border:0;background:none;font-size:24px;line-height:1.3;font-weight:800;color:#0F3D2E;text-align:left}',
+    P+' .s9u-h{display:block;margin:0;padding:0;border:0;background:none;font-family:inherit;font-size:24px;line-height:1.3;font-weight:800;color:#0F3D2E;text-align:left}',
     P+' .s9u-sub{display:block;margin:6px 0 0;padding:0;font-size:14px;line-height:1.6;color:#55625c}',
     P+' .s9u-me{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;margin:4px 0 0;font-size:13px;line-height:1.5;color:#33423b}',
     P+' .s9u-who b{font-weight:700;color:#1b2521;margin:0 6px 0 0;overflow-wrap:anywhere}',
@@ -78,14 +79,14 @@
     P+' .s9u-msg{display:block;margin:0 0 16px;padding:14px 16px;border:1px solid #d8ded9;border-radius:12px;background:#fff;font-size:14px;line-height:1.6;color:#33423b}',
     P+' .s9u-msg.s9u-bad{border-color:#f3c7c1;background:#fdf3f1;color:#8f2a1f}',
     P+' .s9u-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0}',
-    P+' .s9u-tile{display:flex;flex-direction:column;min-width:0;margin:0;padding:18px 18px 16px;border:1px solid #d8ded9;border-radius:14px;background:#fff}',
+    P+' .s9u-tile{display:flex;flex-direction:column;position:static;min-width:0;margin:0;padding:18px 18px 16px;border:1px solid #d8ded9;border-radius:14px;background:#fff}',
     P+' .s9u-tile.s9u-off{background:#f6f7f6}',
-    P+' .s9u-tn{display:flex;gap:9px;align-items:center;margin:0 0 8px;padding:0;border:0;background:none;font-size:18px;line-height:1.4;font-weight:800;color:#1b2521;text-align:left}',
+    P+' .s9u-tn{display:flex;gap:9px;align-items:center;margin:0 0 8px;padding:0;border:0;background:none;font-family:inherit;font-size:18px;line-height:1.4;font-weight:800;color:#1b2521;text-align:left}',
     P+' .s9u-no{display:inline-flex;flex:none;width:26px;height:26px;align-items:center;justify-content:center;margin:0;padding:0;border:0;border-radius:50%;background:#0F3D2E;font-size:13px;line-height:1;font-weight:700;color:#fff}',
     P+' .s9u-off .s9u-no{background:#8a968f}',
     P+' .s9u-what{display:block;margin:0 0 12px;padding:0;font-size:14px;line-height:1.65;color:#33423b}',
     P+' .s9u-pts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:0 0 12px;padding:10px 12px;border:0;border-radius:10px;background:#f2f4f1;font-size:13px;line-height:1.55}',
-    P+' .s9u-pts dt{margin:0;padding:0;font-weight:700;color:#7a5a12;white-space:nowrap}'+P+' .s9u-pts dd{margin:0;padding:0;color:#33423b}',
+    P+' .s9u-pts dt{margin:0;padding:0;line-height:inherit;font-weight:700;color:#7a5a12;white-space:nowrap}'+P+' .s9u-pts dd{margin:0;padding:0;line-height:inherit;color:#33423b}',
     P+' .s9u-mine{display:block;margin:0 0 6px;padding:0;font-size:13px;line-height:1.55;font-weight:700;color:#0F3D2E}',
     P+' .s9u-note{display:block;margin:0 0 6px;padding:0;font-size:12.5px;line-height:1.55;color:#55625c}',
     P+' .s9u-note.s9u-warn{margin:0 0 8px;padding:8px 10px;border:1px solid #fed7aa;border-radius:8px;background:#fff7ed;color:#9a3412}',
