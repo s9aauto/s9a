@@ -305,7 +305,8 @@
   });
   box.addEventListener('click', function(e){
     var b=e.target&&e.target.closest&&e.target.closest('[data-c]'); if(!b||!box.contains(b)) return; var c=b.getAttribute('data-c');
-    if(c==='login'){ if(sess()) load(); else show('login'); }      // 카드가 보이는 화면에서는 이 누름이 여기까지 오지 않는다(카드가 먼저 가로채 제 로그인을 연다)
+    if(c==='login') show('login');   // 저장 자리에 로그인이 남아 있어도 로그인 창을 연다(다른 곳에서 로그아웃해 서버에서는 이미 끊긴 로그인일 수 있다 — 2027-01-02 실제 브라우저에서 확인)
+                                     // 카드가 보이는 화면에서는 이 누름이 여기까지 오지 않는다(카드가 먼저 가로채 제 로그인을 연다)
     else if(c==='cancel') show('out');
     else if(c==='logout') logout();
     else if(c==='reload'){ if(S.busy) return; S.data=null; S.reach={}; load(); }
