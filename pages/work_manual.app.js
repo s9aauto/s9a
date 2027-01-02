@@ -5,6 +5,9 @@
    · 자리 div(id="s9-work_manual")의 data-brand(특정 브랜드만) · data-admin-url(관리자 버튼 주소, 기본 /manual_admin)은 원본 #s9mw 의 것과 같은 뜻
    · 회원 토큰·관리자 키·비밀번호는 절대 이 파일에 넣지 마세요 (공개 저장소).
    서버: Edge Function manual-draft · manual-submit · catalog
+   · [2027-01] S9 로그인 · 제원정보 업로드 기여: 소개 글 아래 한 줄(#mwAcct). S9 회원으로 로그인한 채 접수하면 서버(manual-submit v5.5)가 그 계정의
+     「제원정보 업로드」로 적는다(회원 프로필·활동 등급). 「이름(표시용)」 칸은 예전 그대로 표시용이다. 서버가 이 기능을 모르거나 꺼 두었으면 그 줄은 나오지 않고 예전과 같다.
+     바꾼 곳은 [2027-01] 로 표시했다: 스타일 몇 줄 · 자리 div 하나 · 접수 줄 두 군데 · 맨 아래 묶음 하나.
    반영: push 후 5분쯤 뒤 https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/work_manual.app.js 를 한 번 열기 */
 (function () {
   var NAME = "work_manual";
@@ -72,6 +75,14 @@
   #s9mw .bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 0;display:flex;gap:8px;margin-top:8px} #s9mw .bar .btn{flex:1}
   #s9mw .adminbar{text-align:right;margin-top:14px} #s9mw .adminbar button{font:inherit;font-size:11px;color:#9ca3af;background:transparent;border:1px solid #e5e7eb;border-radius:6px;padding:4px 9px;cursor:pointer} #s9mw .adminbar button:hover{color:var(--green);border-color:var(--green)}
   #s9mw .busy{opacity:.6;pointer-events:none}
+  /* [2027-01] S9 로그인 · 제원정보 업로드 기여 줄 */
+  #s9mw .acct{border:1px solid #cfe3d7;background:#f6fbf8;border-radius:10px;padding:9px 12px;margin:0 0 12px;font-size:13px;line-height:1.6;color:#111827;word-break:keep-all;overflow-wrap:anywhere}
+  #s9mw .acct[hidden]{display:none} #s9mw .acct.warn2{border-color:#fed7aa;background:#fff7ed} #s9mw .acct b{color:var(--green);word-break:break-all}
+  #s9mw .acct .arow{display:flex;gap:10px;align-items:center;flex-wrap:wrap} #s9mw .acct .arow .sp{flex:1;min-width:200px}
+  #s9mw .acct form{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:8px} #s9mw .acct form label{margin:0;flex:1;min-width:150px}
+  #s9mw .acct form input{display:block;width:100%;font:inherit;font-size:14px;padding:7px 9px;margin-top:3px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#111827}
+  #s9mw .acct .aerr{flex-basis:100%;font-size:12px;color:#b91c1c} #s9mw .acct .aerr:empty{display:none}
+  #s9mw .acct .alink{border:0;background:none;padding:4px 2px;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;cursor:pointer;white-space:nowrap}
 `;
   var st = document.createElement("style"); st.setAttribute("data-s9-work-manual", ""); st.textContent = CSS;
   document.head.appendChild(st);
@@ -84,6 +95,7 @@
 <h1>작업 매뉴얼 작성</h1>
 <div class="editing" id="mwEditing"></div>
 <p class="lead">캡처나 사진을 <b>붙여넣으면(Ctrl+V)</b> AI가 읽어서 적용 범위를 묻고, 작업 종류·규정값·단계를 채웁니다. 예/아니오로 답하고 숫자를 확인한 뒤 접수하면 관리자 승인 후 규칙에 맞는 모든 차종의 제원 페이지에 연결됩니다.</p>
+<div class="acct" id="mwAcct" hidden></div><!-- [2027-01] S9 로그인 · 제원정보 업로드 기여 -->
 
 <div class="card" id="c1"><h2><span class="n">1</span>사진·캡처 → 작업 단계 <span class="note">— 사진 순서 = 단계 순서</span></h2>
   <div class="paste" id="mwPaste" tabindex="0">📋 여기를 한 번 누른 뒤 <b>Ctrl+V</b> (맥 <b>⌘V</b>) — 지침서 화면 캡처나 사진을 바로 붙여넣으세요.<br><span class="note">이미지·<b>PPTX</b>·<b>PDF</b> 파일을 끌어다 놓아도 됩니다 (PPTX·PDF 는 슬라이드·쪽마다 사진 단계로 풀립니다) · 여러 장을 차례로 붙여넣어도 됩니다</span></div>
@@ -577,8 +589,8 @@
         title:c.title, summary:c.summary, specs:SPECS, parts:PARTS, tools:TOOLS, warnings:WARNS, steps:steps.map(function(r){ return {text:r.text.trim()||'(설명 없음)', caution:r.caution, photo:r.path||''}; }),
         source_kind:(refs.length&&stepImgs)?'mixed':(refs.length?'screenshot':'photo'), source_files:refs.map(function(r){ return {path:r.path, name:r.name, note:(r.text||'').trim()}; }),
         applies:APPLIES, ocr_text:c.ocr_text, source_doc:c.source_doc, author_name:c.author_name, author_note:c.author_note, ai_draft:AI};
-      $('mwStatus').textContent=EDIT_ID?'다시 접수하는 중…':'접수하는 중…'; return EDIT_ID?post('resubmit',{id:EDIT_ID, author_name:EDIT_AUTHOR||c.author_name, doc:doc}):post('submit',{doc:doc}); })
-    .then(function(d){ wrap.classList.remove('busy'); if(!d||!d.ok){ $('mwStatus').textContent=(d&&d.error)||'접수 실패'; return; } $('mwStatus').textContent=''; $('mwDone').style.display=''; $('mwDone').textContent=(EDIT_ID?'보완해서 다시 접수했습니다 (번호 '+d.id+'). ':'접수되었습니다 (번호 '+d.id+'). ')+(d.match_count!=null?'규칙에 맞는 차량 '+d.match_count+'대. ':'')+((d.fixes||[]).length?'서버 자동 보정: '+d.fixes.join(' / ')+'. ':'')+'관리자 승인 후 제원 페이지에 표시되고, 공통 차종이 학습됩니다.'; try{ localStorage.removeItem('s9mw_draft'); }catch(e){} $('mwSubmitBtn').disabled=true; EDIT_ID=null; $('mwEditing').style.display='none'; $('mwDoneNext').style.display=''; })
+      $('mwStatus').textContent=EDIT_ID?'다시 접수하는 중…':'접수하는 중…'; return EDIT_ID?post('resubmit',{id:EDIT_ID, author_name:EDIT_AUTHOR||c.author_name, doc:doc}):acctSubmit(doc)/*[2027-01] S9 로그인 토큰을 함께 보냄*/; })
+    .then(function(d){ wrap.classList.remove('busy'); if(!d||!d.ok){ $('mwStatus').textContent=(d&&d.error)||'접수 실패'; return; } $('mwStatus').textContent=''; $('mwDone').style.display=''; $('mwDone').textContent=(EDIT_ID?'보완해서 다시 접수했습니다 (번호 '+d.id+'). ':'접수되었습니다 (번호 '+d.id+'). ')+(d.match_count!=null?'규칙에 맞는 차량 '+d.match_count+'대. ':'')+((d.fixes||[]).length?'서버 자동 보정: '+d.fixes.join(' / ')+'. ':'')+'관리자 승인 후 제원 페이지에 표시되고, 공통 차종이 학습됩니다.'+(EDIT_ID?'':acctDoneText(d))/*[2027-01]*/; try{ localStorage.removeItem('s9mw_draft'); }catch(e){} $('mwSubmitBtn').disabled=true; EDIT_ID=null; $('mwEditing').style.display='none'; $('mwDoneNext').style.display=''; })
     .catch(function(e){ wrap.classList.remove('busy'); $('mwStatus').textContent='실패: '+(e&&e.message?e.message:'네트워크 오류'); }); };
 
   // ── AI 확인 질문 파이프라인: AI 질문 + 페이지가 만드는 질문 → 답을 누르면 바로 양식에 반영 ──
@@ -651,6 +663,105 @@
   $('mwResetBtn').onclick=function(){ var has=ROWS.length||$('mwTitle').value||APPLIES.length||RULES.length||SPECS.length; if(has&&!confirm('작성 중인 내용(사진·설명·규칙·질문 답)을 모두 지우고 새로 시작할까요? 임시 저장도 지워집니다.')) return; resetAll(); };
   $('mwNextBtn').onclick=function(){ resetAll(); };
   $('mwStatus').addEventListener('click',function(e){ if(e.target&&e.target.id==='mwResetLink'){ e.preventDefault(); $('mwResetBtn').onclick(); } });
+
+  // ── [2027-01] S9 로그인 · 제원정보 업로드 기여 ─────────────────────────────
+  //   · 접수할 때 S9 로그인 토큰을 함께 보내면 서버(manual-submit)가 누구인지 확인해 그 회원의 「제원정보 업로드」로 적는다(회원 프로필·활동 등급).
+  //     「이름(표시용)」 칸은 예전 그대로 표시용이고, 누구 기록인지의 근거로 쓰이지 않는다.
+  //   · 서버가 이 기능을 모르거나(예전 판) 꺼 두었으면 소개 글 아래 줄(#mwAcct)은 나오지 않고, 접수는 예전과 똑같이 된다.
+  //   · 로그인은 정비제원 페이지·검수함과 같은 S9 회원 계정이고 브라우저 저장 키도 같다. 다른 화면에서 로그인해 두었으면 여기서도 로그인된 상태다.
+  //   · 되돌리기: 이 묶음과, [2027-01] 로 표시한 곳(스타일 · 자리 div · 접수 줄 두 군데)을 지우면 된다.
+  // S9 회원 로그인 (검수함·정비제원 페이지의 S9Member 와 같은 계정·저장 키 — 먼저 뜬 쪽을 씀). 검수함 화면(s9aauto/bmw pages/review.js)의 묶음 그대로
+  (function(){
+    if(window.S9Member) return;
+    var SB='https://sdzcpjogqvhqkrbvzoxx.supabase.co', KEY='sb_publishable_LyJzLPc51UEWHtPtLJqqIg_ugA1D_78', LS='s9_member_session_v1';
+    function load(){ try{ return JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){ return null; } }
+    function save(x){ try{ if(x) localStorage.setItem(LS, JSON.stringify(x)); else localStorage.removeItem(LS); }catch(e){} }
+    function keep(j){ if(!j||!j.access_token) return null; var x={a:j.access_token, r:j.refresh_token, e:Math.floor(Date.now()/1000)+(j.expires_in||3600), m:(j.user&&j.user.email)||''}; save(x); return x; }
+    async function auth(path, body){
+      var res=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify(body)});
+      var j={}; try{ j=await res.json(); }catch(e){}
+      return {ok:res.ok, j:j, st:res.status};
+    }
+    var busy=null;
+    async function token(){
+      var x=load(); if(!x||!x.a) return '';
+      if(x.e-60 > Date.now()/1000) return x.a;
+      if(!busy) busy=(async function(){
+        try{
+          var x2=load(); if(x2&&x2.a&&x2.e-60 > Date.now()/1000) return x2.a;   // 다른 탭이 먼저 갱신했으면 그 값을 씀
+          var r=await auth('token?grant_type=refresh_token',{refresh_token:(x2||x).r});
+          if(r.ok){ var y=keep(r.j); if(y&&!y.m){ y.m=x.m; save(y); } return y?y.a:''; }
+          var x3=load(); if(x3&&x3.a&&x3.r!==(x2||x).r&&x3.e-60 > Date.now()/1000) return x3.a;   // 갱신 경쟁에서 진 쪽: 이긴 탭의 토큰 사용
+          if(r.st>=400&&r.st<500) save(null);   // 토큰이 정말 무효(400/401/403)일 때만 지움. 네트워크·서버 오류면 보존
+          return '';
+        }catch(e){ return ''; } finally{ busy=null; }
+      })();
+      return busy;
+    }
+    window.S9Member={
+      token: token,
+      adopt: function(j){ return !!keep(j); },   // 서버가 만들어 준 세션(device_login)을 같은 저장소에 넣음
+      email: function(){ var x=load(); return x&&x.m||''; },
+      signedIn: function(){ var x=load(); return !!(x&&x.a); },
+      mustChange: function(){ try{ return !!load()&&localStorage.getItem('s9_member_mustpw')==='1'; }catch(e){ return false; } },
+      login: async function(email,pw){ var r=await auth('token?grant_type=password',{email:String(email||'').trim().toLowerCase(), password:String(pw||'')}); if(r.ok&&keep(r.j)){ try{ if(String(pw)==='1234') localStorage.setItem('s9_member_mustpw','1'); else localStorage.removeItem('s9_member_mustpw'); }catch(e){} return {ok:true}; } return {ok:false, msg:(r.j&&(r.j.error_code==='email_not_confirmed'))?'메일 인증이 아직 안 됐어요. 받은 메일의 링크를 먼저 눌러 주세요.':'아이디(이메일) 또는 비밀번호가 맞지 않아요.'}; },
+      setPassword: async function(pw){ var t=await token(); if(!t) return {ok:false,msg:'로그인이 만료됐어요. 다시 로그인해 주세요.'}; var res=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+t},body:JSON.stringify({password:String(pw||'')})}); var j={}; try{ j=await res.json(); }catch(e){} if(res.ok){ try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} return {ok:true}; } return {ok:false,msg:(j&&j.error_code==='same_password')?'지금 비밀번호와 달라야 해요.':(j&&j.error_code==='weak_password')?'더 어려운 비밀번호로 정해 주세요.':'비밀번호를 바꾸지 못했어요. 잠시 후 다시 해 주세요.'}; },
+      recover: async function(email){ var r=await auth('recover',{email:String(email||'').trim().toLowerCase()}); if(r.ok) return {ok:true}; var c=String((r.j&&(r.j.error_code||r.j.code))||''); return {ok:false, code:c, msg:(c==='email_address_not_authorized')?'지금은 이 주소로 메일을 보낼 수 없어요.':(r.st===429||/rate_limit/.test(c))?'메일을 너무 자주 요청했어요. 잠시 후 다시 해 주세요.':'메일을 보내지 못했어요. 잠시 후 다시 해 주세요.'}; },
+      verifyCode: async function(email,code){ var r=await auth('verify',{type:'recovery', email:String(email||'').trim().toLowerCase(), token:String(code||'').replace(/\D/g,'')}); if(r.ok&&keep(r.j)) return {ok:true}; return {ok:false, msg:'인증번호가 맞지 않거나 시간이 지났어요. 다시 받아 주세요.'}; },
+      logout: async function(){ var x=load(); save(null); try{ localStorage.removeItem('s9_member_mustpw'); }catch(e){} if(x&&x.a){ try{ await fetch(SB+'/auth/v1/logout',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+x.a}}); }catch(e){} } }
+    };
+  })();
+  var ACCT={state:'off', open:false, busy:false};
+  var ACCT_FLAG=(function(){ try{ return /[?&]s9profile=1(&|$)/.test(location.search); }catch(e){ return false; } })();   // 시험 운영 중에는 주소에 ?s9profile=1 을 붙인 사람에게만 로그인 안내를 보인다
+  function acctM(){ return window.S9Member||null; }
+  function acctMail(){ var m=acctM(); try{ return (m&&m.signedIn())?String(m.email()||''):''; }catch(e){ return ''; } }
+  function acctToken(){ var m=acctM(); try{ if(!m||!m.signedIn()) return Promise.resolve(''); return Promise.resolve(m.token()).then(function(t){ return t||''; },function(){ return ''; }); }catch(e){ return Promise.resolve(''); } }
+  // 접수: 기능이 켜져 있고 로그인해 있을 때만 로그인 토큰을 함께 보낸다 (꺼져 있으면 예전 요청과 글자까지 같다)
+  //   화면을 연 뒤에 기능이 켜졌거나 처음 확인이 실패했을 수 있으므로, 로그인해 있는데 꺼짐으로 알고 있으면 접수 직전에 한 번 더 확인한다
+  function acctSubmit(doc){ var go=function(){ return acctToken().then(function(t){ var b={doc:doc}; if(t&&ACCT.state!=='off') b.session=t; return post('submit',b); }); };
+    return (ACCT.state==='off'&&acctMail())?acctCheck().then(go,go):go(); }
+  // 지금 로그인으로 올리면 내 기록으로 쌓이는지 서버에 묻는다 (아무것도 적지 않음). 서버가 모르는 동작이면 off 로 본다
+  function acctCheck(){ return acctToken().then(function(t){ var b={}; if(t) b.session=t; return post('credit',b); })
+    .then(function(d){ ACCT.state=(d&&typeof d.credit==='string')?d.credit:'off'; },function(){ ACCT.state='off'; }).then(acctRender); }
+  function acctDoneText(d){ var c=d&&d.credit, mail=acctMail(), ask=' 내 기록으로 남기려면 접수 번호 '+d.id+'번을 운영자에게 알려 주세요.';
+    if(c==='ok') return ' 이 접수는 '+(mail?mail+' ':'내 ')+'계정의 제원정보 업로드로 기록했습니다. 승인되면 활동 점수에 반영됩니다.';
+    if(c==='pw') return ' 처음 비밀번호를 아직 바꾸지 않은 계정이라 내 기록에는 쌓이지 않았습니다.'+ask;
+    if(c==='login') return ' 로그인이 풀렸거나 S9 회원 계정이 아니어서 내 기록에는 쌓이지 않았습니다.'+ask;
+    if(c==='none'||(c==='test'&&ACCT_FLAG)) return ' S9 로그인 없이 접수해 내 기록에는 쌓이지 않았습니다.'+ask;
+    if(c==='taken'||c==='old'||c==='doc') return ' 내 기록으로 적지 못했습니다.'+ask;
+    return ''; }
+  function acctRender(){ var el=$('mwAcct'); if(!el) return; var st=ACCT.state, mail=acctMail(), h='';
+    if(st==='off'||(st==='test'&&!ACCT_FLAG)){ el.hidden=true; el.innerHTML=''; return; }
+    var out='<button type="button" class="alink" data-acct="out">';
+    if(st==='ok') h='<div class="arow"><span class="sp"><b>'+esc(mail)+'</b> 계정으로 올립니다. 접수한 자료는 내 기록(제원정보 업로드)으로 남고, 관리자 승인 뒤 활동 점수에 반영됩니다.</span>'+out+'로그아웃</button></div>';
+    else if(st==='pw') h='<div><b>'+esc(mail)+'</b> 계정은 처음 비밀번호를 아직 바꾸지 않았습니다. 비밀번호를 바꿔야 접수한 자료가 내 기록으로 쌓입니다.</div>'
+      +'<form data-acct-form="pw" novalidate><label>새 비밀번호<input type="password" name="p" autocomplete="new-password"></label><label>한 번 더<input type="password" name="q" autocomplete="new-password"></label>'
+      +'<button type="submit" class="btn sm">비밀번호 바꾸기</button>'+out+'로그아웃</button><div class="aerr" role="alert"></div></form>';
+    else if(st==='login'&&mail) h='<div class="arow"><span class="sp"><b>'+esc(mail)+'</b> 로그인은 S9 회원 계정으로 확인되지 않습니다. 접수는 되지만 내 기록에는 쌓이지 않습니다.</span>'+out+'로그아웃하고 다른 계정으로</button></div>';
+    else { h='<div class="arow"><span class="sp"><b>S9 로그인</b>을 하고 접수하면 올린 자료가 내 기록(제원정보 업로드)으로 쌓입니다. 로그인하지 않아도 접수는 됩니다.</span>'+(ACCT.open?'':'<button type="button" class="btn sec sm" data-acct="open">S9 로그인</button>')+'</div>';
+      if(ACCT.open) h+='<form data-acct-form="login" novalidate><label>아이디(이메일)<input type="email" name="e" autocomplete="username"></label><label>비밀번호<input type="password" name="p" autocomplete="current-password"></label>'
+        +'<button type="submit" class="btn sm">로그인</button><button type="button" class="alink" data-acct="close">닫기</button><div class="aerr" role="alert"></div></form>'; }
+    el.className='acct'+((st==='pw'||(st==='login'&&mail))?' warn2':''); el.hidden=false; el.innerHTML=h; }
+  (function(){ var el=$('mwAcct'); if(!el) return;
+    el.addEventListener('click',function(e){ var t=(e.target&&e.target.closest)?e.target.closest('[data-acct]'):null; if(!t||ACCT.busy) return; var a=t.getAttribute('data-acct');
+      if(a==='open'){ ACCT.open=true; acctRender(); var i=el.querySelector('input[name=e]'); if(i) i.focus(); }
+      else if(a==='close'){ ACCT.open=false; acctRender(); }
+      else if(a==='out'){ var m=acctM(); ACCT.busy=true; var done=function(){ ACCT.busy=false; ACCT.open=false; return acctCheck(); };
+        try{ Promise.resolve(m&&m.logout&&m.logout()).then(done,done); }catch(x){ done(); } } });
+    el.addEventListener('submit',function(e){ var f=e.target; if(!f||!f.getAttribute||!f.getAttribute('data-acct-form')) return; e.preventDefault(); if(ACCT.busy) return;
+      var m=acctM(), kind=f.getAttribute('data-acct-form'), btn=f.querySelector('[type=submit]'), er=f.querySelector('.aerr'), label=btn?btn.textContent:'';
+      var val=function(n){ var i=f.querySelector('input[name='+n+']'); return i?String(i.value||''):''; };
+      var fail=function(msg){ ACCT.busy=false; if(btn){ btn.disabled=false; btn.textContent=label; } if(er) er.textContent=msg||''; };
+      var wait=function(txt){ ACCT.busy=true; if(er) er.textContent=''; if(btn){ btn.disabled=true; btn.textContent=txt; } };
+      if(!m){ fail('로그인 기능을 불러오지 못했습니다. 화면을 새로 고쳐 주세요.'); return; }
+      if(kind==='login'){ var em=val('e').trim(), pw=val('p'); if(!em||!pw){ fail('아이디(이메일)와 비밀번호를 넣어 주세요.'); return; }
+        wait('확인 중…');
+        Promise.resolve().then(function(){ return m.login(em,pw); }).then(function(r){ if(r&&r.ok){ ACCT.busy=false; ACCT.open=false; return acctCheck(); } fail((r&&r.msg)||'로그인하지 못했습니다.'); },function(){ fail('로그인하지 못했습니다. 잠시 후 다시 해 주세요.'); }); }
+      else if(kind==='pw'){ var p=val('p'); if(p.length<6){ fail('6자 이상으로 정해 주세요.'); return; } if(p==='1234'){ fail('임시 비밀번호와 다른 비밀번호로 정해 주세요.'); return; } if(p!==val('q')){ fail('두 번 넣은 비밀번호가 달라요.'); return; }
+        wait('바꾸는 중…');
+        Promise.resolve().then(function(){ return m.setPassword(p); }).then(function(r){ if(r&&r.ok){ ACCT.busy=false; return acctCheck(); } fail((r&&r.msg)||'비밀번호를 바꾸지 못했습니다.'); },function(){ fail('비밀번호를 바꾸지 못했습니다. 잠시 후 다시 해 주세요.'); }); } });
+  })();
+  acctCheck();
 
   // ── 관리자 버튼 (맨 아래 작은 버튼 · 승인 페이지로 이동) ──
   $('mwAdminBtn').onclick=function(){ if(!ADMIN_URL){ alert('승인 페이지 주소가 없습니다. 위젯의 data-admin-url 에 넣어 주세요.'); return; } location.href=ADMIN_URL; };

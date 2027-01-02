@@ -25,7 +25,8 @@
 | `pages/diag_data_backup.js` · `diag_data_backup.app.js` | `/diag_data_backup` | 지난 정비사례 이관 · 직접 등록 (PPT·PDF·이미지 → AI 추출 → 저장, 자동 일괄 · 보완 모드). `diag_data_backup.js` 는 로더, 고칠 때는 `diag_data_backup.app.js` | 없음 |
 | `pages/cases.js` · `cases.app.js` | `/cases` | 고장코드별 정비사례 게시판 — 게시글 아래 "회원 전용 전체 내용" 칸 (서버 함수 `case-view` 가 회원·열람권을 확인한 뒤에만 유료 내용을 줌). `cases.js` 는 로더, 고칠 때는 `cases.app.js` | 없음 |
 | `pages/side.js` · `side.app.js` | 증상별 게시판 좌측 칸 (2027-01-01 엔진냉각 `/1_1_01_001` 부터) | 내 기여 카드 — 로그인한 S9 계정의 프로필(표시 이름·업체명·이메일·뺏지) · 수강 과정(XIO 과정 기한·강의실 입장, 2027-01-02) · 이용권(무제한 / 열람권 남은 건수와 결제 단추) · 작업일지·작업시간 제안·제원정보 업로드·정비사례 요약, 운영진에게는 검수 대기와 「회원 기여 현황 열기」 (서버 함수 `member-profile` 의 `my_card` · `my_card_save`). PC 화면 전용. `side.js` 는 로더, 고칠 때는 `side.app.js` | 없음 (로그인에 쓰는 공개 키는 `side.js` 에 — `branch.js` 와 같은 값) |
-| `pages/work_manual.js` · `work_manual.app.js` | `/work_manual` | 작업 매뉴얼 작성 v10.7 (구독자용 — 사진·PPTX·PDF → AI 읽기 → 적용 범위 → 접수·보완). `work_manual.js` 는 로더, 고칠 때는 `work_manual.app.js` | `memberToken` |
+| `pages/work_manual.js` · `work_manual.app.js` | `/work_manual` | 작업 매뉴얼 작성 v10.7 (구독자용 — 사진·PPTX·PDF → AI 읽기 → 적용 범위 → 접수·보완). 2027-01-02 부터 소개 글 아래 「S9 로그인 · 제원정보 업로드 기여」 줄: S9 회원으로 로그인한 채 접수하면 그 계정의 기여로 적힘(서버 함수 `manual-submit` v5.5). `work_manual.js` 는 로더, 고칠 때는 `work_manual.app.js` | `memberToken` |
+| `pages/upload.js` · `upload.app.js` | `/s9upload` | 자료 올리기 (2027-01-02) — 정비사례 · 정비 매뉴얼 · 작업시간을 한곳에서 골라 지금 있는 올리는 화면(`/diag_data_backup` · `/work_manual` · `/worklog`)으로 잇는 페이지. S9 회원으로 로그인한 이용권 회원과 S9지점에게 열리고 내가 올린 건수를 보여 줌(서버 함수 `member-profile` 의 `my_card`). `upload.js` 는 로더, 고칠 때는 `upload.app.js` | 없음 (공개 키는 `upload.js` 가 넘겨줌) |
 | `pages/manual_admin.js` · `manual_admin.app.js` | `/manual_admin` | 작업 매뉴얼 승인 v6.3 (관리자 — 직접 수정·저장·승인·보완 요청·거절). `manual_admin.js` 는 로더, 고칠 때는 `manual_admin.app.js` | `laborAdminKey` · `memberToken` |
 | `pages/edu/s9edu.js` | `/s9edu` | 에스나인 전문가 과정 소개 (원본 `src/edu/s9edu.html`) | 없음 |
 | `pages/xio/members.js` | `/xio_members` | XIO 자격증 이수자 확인 — 지도·목록 (원본 `src/xio/members.html`, Supabase `xio_members` 공개 읽기) | 없음 |
@@ -186,6 +187,20 @@
 - 아임웹은 코드 위젯의 `<script>` 를 위젯 자리에서 빼서 본문 끝으로 옮겨 싣습니다(`async` 는 그대로). 그래서 자리 `<div id="s9-side"></div>` 가 꼭 있어야 카드가 좌측 칸에 뜹니다
 - 넣은 곳: 엔진냉각 `/1_1_01_001` (위젯 ID `w20270101c851d3e895fb2`, 2027-01-01) · 브랜드 선택 페이지 7곳 `/bmw_select` `/benz_select` `/landrover_select` `/porsche_select` `/vw_select` `/audi_select` `/mini_select` (대표가 엔진냉각의 위젯을 복사해 넣음, 2027-01-02 소스에서 확인) · XIO 강의실 3곳 `/xio_bmw` `/xio_benz` `/xio_vag` (같은 날 소스에서 확인, `/xio_bmw` 의 위젯 ID `w2027010295658d79e1a27`). 좌측 칸 윗선에서 20px 내려 시작합니다(본문 쪽 첫 위젯과 윗선 맞춤)
 
+## 자료 올리기 (pages/upload, 2027-01-02)
+```html
+<div id="s9-upload"></div>
+<script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/upload.js"></script>
+```
+- 아임웹 `/s9upload` 페이지(전체 공개)의 코드 위젯입니다. 내 기여 카드의 [자료 올리기] 단추가 이 페이지로 옵니다
+- 세 칸에서 고르면 지금 있는 올리는 화면으로 갑니다: 정비사례 → `/diag_data_backup` · 정비 매뉴얼 → `/work_manual` · 정비 작업시간 → `/worklog`. 올리는 화면과 그 권한(아임웹 회원 그룹)은 그대로입니다. 이 페이지는 안내와 연결만 합니다
+- 누구에게 열지는 서버가 정합니다: 카드와 같은 호출(`member-profile` 의 `my_card`)에 로그인 토큰만 보냅니다. 이용권(무제한 · 열람권) 회원과 S9지점 · 운영진이면 단추가 열립니다
+- 로그인은 카드와 같은 S9 회원 계정 · 같은 저장 자리입니다. 카드가 보이는 화면에서는 [S9 로그인]이 카드의 로그인을 엽니다(자리 이름 `s9-upload-page` 안의 `data-s9-login`). 카드가 없으면 이 화면 안의 로그인 창을 씁니다
+- 올리는 화면을 지금 브라우저로 열 수 있는지 머리만 묻는 요청(HEAD)으로 미리 보고, 아임웹이 로그인 화면으로 돌려보내면 그 칸에 알립니다
+- `upload.app.js` 에는 키가 없습니다. `upload.js`(로더)는 고치지 않습니다. 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/upload.app.js` 를 엽니다
+- 화면 파일의 `CREDIT_MANUAL` 은 작업 매뉴얼 쪽 기여 기록(`manual-submit` v5.5 · 프로필 설정 `mode on`)이 켜져 있을 때만 true 로 둡니다
+- 되돌리기: 카드(`side.app.js`)의 단추를 예전 [작업일지 쓰기]로 → 아임웹 페이지 내림. 서버 · DB 는 이 페이지 때문에 바뀐 것이 없습니다
+
 ## 작업 매뉴얼 작성 (pages/work_manual, 2026-12-19)
 ```html
 <div id="s9-work_manual" data-cfg='{"memberToken":"(값)"}' data-brand="" data-admin-url="/manual_admin"></div>
@@ -195,6 +210,7 @@
 - 원본 아임웹 코드 위젯 v10.7 을 그대로 옮긴 것입니다. 바꾼 곳은 회원 토큰 한 곳 — 저장소에 두지 않고 위젯의 `memberToken` 에서 읽습니다(최대 6초 기다림, 없으면 빨간 안내)
 - `data-brand="bmw"` 처럼 넣으면 그 브랜드만 보이고, `data-admin-url` 은 맨 아래 관리자 버튼이 여는 주소입니다 (원본 `#s9mw` 의 속성과 같은 뜻)
 - JSZip · pdf.js 는 PPTX·PDF 를 넣을 때 파일이 직접 불러옵니다
+- 2027-01-02 「S9 로그인 · 제원정보 업로드 기여」: 소개 글 아래 한 줄(`#mwAcct`). S9 회원으로 로그인한 채 접수하면 서버(`manual-submit` v5.5)가 그 계정의 「제원정보 업로드」로 적습니다(내 기여 카드 · 회원 기여 현황). 「이름(표시용)」 칸은 예전 그대로 표시용입니다. 서버가 이 기능을 꺼 두었으면 그 줄은 나오지 않고 예전과 같습니다. 바꾼 곳은 파일 안에 `[2027-01]` 로 표시했습니다
 - 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/work_manual.app.js` 를 엽니다
 ## 분류표 (data/categories.json, 2026-12-19)
 - 증상·고장코드 4분야(파워트레인 P·섀시 C·차체 B·전기 E) 다이어그램, 정비사례(s9d_cases.category_code), 정비나침반 강의가 **같은 분류 코드**를 쓰도록 만든 목록입니다.
