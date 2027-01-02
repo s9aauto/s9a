@@ -391,6 +391,7 @@ table.reg tr:last-child td{border-bottom:none}
 .tc.hol{background:#FCF1EF;border-color:transparent}
 .tc.today{box-shadow:0 0 0 1.5px var(--ink)}
 .tc.busy{border-color:#C08E2C;border-width:1.5px;background:#FFFCF4}
+.tc.clash{border-color:#B0524A;border-width:1.5px;background:#FDF3F2}
 .tc .dn{font-size:11.5px;font-weight:500;color:var(--ink2);line-height:1;padding:1px 2px 1px}
 .tc.sun .dn{color:#B0524A}
 .tc.sat .dn{color:#4A6C9E}
@@ -418,6 +419,7 @@ table.reg tr:last-child td{border-bottom:none}
 .tsw.pm{background:linear-gradient(90deg,#FBF3E2 0 50%,#E3BE72 50%);border-color:#C08E2C}
 .tsw.wait{border-style:dashed;background:var(--tint)}
 .tsw.busy{background:#FFFCF4;border-color:#C08E2C;border-width:1.5px}
+.tsw.clash{background:#FDF3F2;border-color:#B0524A;border-width:1.5px}
 .tsw.hol{background:#FCF1EF;border-color:transparent}
 
 .tsum{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule2)}
@@ -638,27 +640,31 @@ window.PITSTOP = {
     return t.years > 0 ? t.years + "년 " + t.rem + "개월" : t.months + "개월";
   }
   function entitlement(joinISO, ref) {
-    var j = parse(joinISO);
+    var j = parse(joinISO), t = tenure(joinISO, ref);
     if (S.basis === "fiscal") {
+      // 근속 1년 미만(신입) → 1개월 개근 1일. 회계연도 초기화 대상이 아님
+      if (t.months < 12) return Math.min(t.months, 11);
       var y = ref.getFullYear(), ys = new Date(y, 0, 1);
-      // 올해 입사 → 1개월 개근 1일 (최대 11일)
-      if (j >= ys) return Math.min(tenure(joinISO, ref).months, 11);
       // 작년 입사 → 올해 1월 1일에 15일 × (작년 재직일수 / 365) 비례 부여
-      if (j > new Date(y - 1, 0, 1)) {
+      if (j > new Date(y - 1, 0, 1) && j < ys) {
         var days = Math.round((ys - j) / 86400000);
         return Math.ceil(15 * days / 365 * 2) / 2;
       }
-      // 재작년 이전 입사 → 아래 근속연수 기준
     }
-    var t = tenure(joinISO, ref);
     if (t.years < 1) return Math.min(t.months, 11);   // 1개월 개근 1일, 최대 11일
     if (t.years <= 2) return 15;
     return Math.min(15 + Math.floor((t.years - 1) / 2), 25);  // 3년차부터 2년마다 +1, 상한 25
   }
   function period(joinISO, ref) {
     if (S.basis === "fiscal") {
+      var j0 = parse(joinISO);
+      // 근속 1년 미만(신입)은 입사일 기준 유지 — 월 단위 연차는 입사일부터 1년간 유효
+      if (tenure(joinISO, ref).months < 12) {
+        return { start: j0,
+                 end: addDays(new Date(j0.getFullYear() + 1, j0.getMonth(), j0.getDate()), -1) };
+      }
       var y = ref.getFullYear(), s0 = new Date(y, 0, 1);
-      if (parse(joinISO) > s0) s0 = parse(joinISO);
+      if (j0 > s0) s0 = j0;
       return { start: s0, end: new Date(y, 11, 31) };
     }
     var j = parse(joinISO), st = new Date(ref.getFullYear(), j.getMonth(), j.getDate());
@@ -689,6 +695,26 @@ window.PITSTOP = {
       left: Math.max(0, total - approved - pending),
       over: (total - approved - pending) < 0, ref: ref
     };
+  }
+
+  /* ---------- 같은 시간대 겹침 판정 ------------------------- */
+  // 종일은 무엇과도 겹치고, 오전은 오전끼리, 오후는 오후끼리만 겹칩니다.
+  function clash(t1, t2) { return t1 === "full" || t2 === "full" || t1 === t2; }
+
+  // 그날 같은 직무끼리 겹치는 조합이 있으면 그 직무 목록을 돌려줍니다.
+  function clashRoles(list, roleOf) {
+    var byRole = {}, out = [];
+    list.forEach(function (r) {
+      var ro = roleOf(r.empId) || "미지정";
+      (byRole[ro] = byRole[ro] || []).push(r);
+    });
+    Object.keys(byRole).forEach(function (ro) {
+      var v = byRole[ro];
+      for (var a = 0; a < v.length; a++)
+        for (var b = a + 1; b < v.length; b++)
+          if (clash(v[a].type, v[b].type)) { out.push(ro); return; }
+    });
+    return out;
   }
 
   /* ---------- 연속 사용 일수 (규정 제10조) ------------------ */
@@ -782,6 +808,7 @@ window.PITSTOP = {
     S: S, DOW: DOW, rpc: rpc, loadState: loadState,
     iso: iso, parse: parse, addDays: addDays, today: today, fmt: fmt, num: num, esc: esc,
     holiday: holiday, isWorkday: isWorkday, offDow: offDow,
+    clash: clash, clashRoles: clashRoles,
     tenure: tenure, tenureText: tenureText, entitlement: entitlement, period: period,
     reqsFor: reqsFor, cost: cost, sum: sum, summary: summary, runLength: runLength,
     calendar: calendar, legend: legend, statusTag: statusTag
@@ -876,7 +903,8 @@ window.PITSTOP = {
       '<div class="card">' +
         '<div class="who"><div style="flex:1">' +
           '<div class="who-name">' + P.esc(emp.name) + '</div>' +
-          '<div class="who-meta">' + P.fmt(emp.joinDate) + ' 입사 · 근속 <b>' + P.tenureText(emp.joinDate, s.ref) + '</b></div>' +
+          '<div class="who-meta">' + P.fmt(emp.joinDate) + ' 입사 · 근속 <b>' + P.tenureText(emp.joinDate, s.ref) + '</b>' +
+            (emp.role ? ' · ' + P.esc(emp.role) : '') + '</div>' +
           '<div class="who-meta dim">사용기간 ' + perTxt +
             (s.carry ? ' · 도입 전 사용 ' + P.num(s.carry) + '일 포함' : '') + '</div>' +
         '</div></div>' +
@@ -914,7 +942,12 @@ window.PITSTOP = {
           '<div class="rules"><span class="rh">특이사항</span><ul>' +
             '<li>연차는 <em>최대 2일 연속</em> 사용을 원칙으로 합니다.</li>' +
             '<li>연속 <em>3일 이상</em>은 부서장 <em>사전 협의를 권장</em>합니다. 협의를 거쳤다면 그대로 신청하세요.</li>' +
-            '<li>반차는 <em>0.5일</em> 차감되며, 휴무일과 공휴일은 차감되지 않습니다.</li>' +
+            '<li>반차는 <em>0.5일</em> 차감되며, 휴무일과 공휴일은 차감되지 않습니다. ' +
+              '병원 · 관공서 · 은행처럼 <em>반나절이면 끝나는 일</em>은 반차를 써 주세요. ' +
+              '종일 연차로 처리하면 그만큼 쓸 수 있는 날이 줄어듭니다.</li>' +
+            '<li><em>같은 직무 2명</em>이 같은 날 쉬는 것은 원칙적으로 불가합니다. ' +
+              '업무보조 1명과 현장정비사 1명이 같은 날 쉬는 것은 괜찮습니다.</li>' +
+            '<li><em>월요일</em>은 주말 입고가 몰립니다. 화~목요일을 먼저 검토해 주세요.</li>' +
             '<li>사전 신청은 <em>7일 전</em>이 원칙입니다. 질병 · 경조사 등 긴급 사유는 사후 신청할 수 있습니다.</li>' +
             '<li>신청 후 <em>3영업일</em> 안에 처리되지 않으면 자동 승인됩니다.</li>' +
           '</ul>' +
@@ -943,8 +976,9 @@ window.PITSTOP = {
   /* meId: 본인 일정을 검은 테두리로 표시할 직원 id (없으면 "") */
   function teamBody(meId) {
     var ref = P.today();
-    var names = {};
-    P.S.employees.forEach(function (e) { names[e.id] = e.name; });
+    var names = {}, roles = {};
+    P.S.employees.forEach(function (e) { names[e.id] = e.name; roles[e.id] = e.role || "미지정"; });
+    var roleOf = function (id) { return roles[id]; };
 
     var byDate = {};
     P.S.requests.forEach(function (r) {
@@ -973,7 +1007,7 @@ window.PITSTOP = {
     var endISO = P.iso(new Date(ms[2].getFullYear(), ms[2].getMonth() + 1, 0));
     var busy = 0;
     Object.keys(byDate).forEach(function (d) {
-      if (d >= tISO && d <= endISO && byDate[d].length >= 2) busy++;
+      if (d >= tISO && d <= endISO && P.clashRoles(byDate[d], roleOf).length) busy++;
     });
 
     return '<div class="card">' +
@@ -996,19 +1030,21 @@ window.PITSTOP = {
       '</div>' +
 
       (busy ? '<div class="card"><div class="card-b" style="padding-bottom:6px">' +
-        '<div class="note warn"><span class="k">!</span><span>오늘 이후로 <b>2명 이상</b>이 함께 쉬는 날이 ' +
-        '<b>' + busy + '일</b> 있습니다. 달력에서 노란 테두리로 표시됩니다.</span></div></div></div>' : '') +
+        '<div class="note err"><span class="k">!</span><span>오늘 이후로 <b>같은 직무 2명</b>이 함께 쉬는 날이 ' +
+        '<b>' + busy + '일</b> 있습니다. 달력에서 <b>빨간 테두리</b>로 표시됩니다. ' +
+        '원칙적으로 불가하니 해당 날짜는 조정해 주세요.</span></div></div></div>' : '') +
 
       '<div class="card">' +
         '<div class="tmonths">' +
-          ms.map(function (m, i) { return teamMonth(m, byDate, names, meId, labels[i]); }).join("") +
+          ms.map(function (m, i) { return teamMonth(m, byDate, names, meId, labels[i], roleOf); }).join("") +
         '</div>' +
         '<div class="tlegend">' +
           '<span><i class="tsw"></i>종일</span>' +
           '<span><i class="tsw am"></i>오전 반차</span>' +
           '<span><i class="tsw pm"></i>오후 반차</span>' +
           '<span><i class="tsw wait"></i>승인 대기</span>' +
-          '<span><i class="tsw busy"></i>2명 이상</span>' +
+          '<span><i class="tsw clash"></i>같은 직무 겹침</span>' +
+          '<span><i class="tsw busy"></i>2명 이상 (직무 다름)</span>' +
           '<span><i class="tsw hol"></i>공휴일</span>' +
         '</div>' +
       '</div>';
@@ -1023,7 +1059,7 @@ window.PITSTOP = {
     return n;
   }
 
-  function teamMonth(m, byDate, names, meId, label) {
+  function teamMonth(m, byDate, names, meId, label, roleOf) {
     var y = m.getFullYear(), mo = m.getMonth();
     var dim = new Date(y, mo + 1, 0).getDate(), lead = new Date(y, mo, 1).getDay();
     var tISO = P.iso(P.today()), cells = "";
@@ -1036,7 +1072,9 @@ window.PITSTOP = {
 
       if (hol) cls += " hol";
       else if (P.offDow(w)) cls += (w === 0 ? " sun" : w === 6 ? " sat" : " rest");
-      if (list.length >= 2) cls += " busy";
+      var cr = list.length >= 2 ? P.clashRoles(list, roleOf) : [];
+      if (cr.length) cls += " clash";
+      else if (list.length >= 2) cls += " busy";
       if (s === tISO) cls += " today";
 
       var chips = "";
@@ -1051,7 +1089,8 @@ window.PITSTOP = {
       });
       if (list.length > 3) chips += '<span class="tmore">+' + (list.length - 3) + '</span>';
 
-      var tip = s + " (" + P.DOW[w] + ")" + (hol ? " · " + hol : "");
+      var tip = s + " (" + P.DOW[w] + ")" + (hol ? " · " + hol : "") +
+        (cr.length ? " · 같은 직무 겹침: " + cr.join(", ") : "");
       cells += '<div class="' + cls + '" title="' + tip + '">' +
         '<span class="dn">' + d + '</span>' + chips + '</div>';
     }
@@ -1116,6 +1155,30 @@ window.PITSTOP = {
         "연속 <b>" + run + "일</b>이 됩니다. 3일 이상은 <b>부서장 사전 협의</b>를 권장합니다. 신청은 그대로 접수됩니다." });
       if (lead < 0) warns.push({ k: "§9", t: "지난 날짜입니다. 질병 · 경조사 등 <b>사후 신청</b>으로 처리됩니다." });
       else if (lead < 7) warns.push({ k: "§9", t: "사전 신청 원칙은 <b>7일 전</b>입니다. 긴급 사유에 해당하면 그대로 신청하세요." });
+
+      // 월요일 안내
+      var mon = days.filter(function (d) { return P.parse(d).getDay() === 1; });
+      if (mon.length) warns.push({ k: "월", t: "<b>월요일</b>은 주말 동안 쌓인 입고가 몰리는 날입니다. " +
+        "화~목요일로 옮길 수 있는지 한 번만 검토해 주세요. 그대로 신청하셔도 됩니다." });
+
+      // 같은 직무 겹침
+      var roleOf = {}, myRole = emp.role || "미지정";
+      P.S.employees.forEach(function (e) { roleOf[e.id] = e.role || "미지정"; });
+      var hits = [];
+      days.forEach(function (d) {
+        var same = P.S.requests.filter(function (r) {
+          return r.date === d && r.status !== "rejected" && r.empId !== emp.id &&
+                 (roleOf[r.empId] || "미지정") === myRole && P.clash(r.type, draft.type);
+        });
+        if (same.length) hits.push({ d: d, who: same.map(function (r) {
+          var n = (P.S.employees.filter(function (e) { return e.id === r.empId; })[0] || {}).name;
+          return n || "?"; }) });
+      });
+      if (hits.length) warns.push({ k: "겹침", cls: "err", t:
+        "같은 직무(<b>" + P.esc(myRole) + "</b>)에 이미 휴무가 있습니다 — " +
+        hits.map(function (x) { return P.fmt(x.d) + " " + P.esc(x.who.join(", ")); }).join(" · ") +
+        ". <b>같은 직무 2명이 같은 날 쉬는 것은 원칙적으로 불가</b>합니다. " +
+        "부서장과 협의한 뒤 신청하시고, 협의 없이 신청하면 반려될 수 있습니다." });
     }
     return { days: days, cost: c, left: s.left, errs: errs, warns: warns, empty: false };
   }
@@ -1129,7 +1192,8 @@ window.PITSTOP = {
       h += '<div class="note ok"><span class="k">=</span><span>' + (r.days.length > 1 ? a + ' – ' + z : a) +
         ' · 소정근로일 <b>' + r.days.length + '일</b> · 차감 <b>' + P.num(r.cost) +
         '일</b> · 신청 후 잔여 <b>' + P.num(r.left - r.cost) + '일</b></span></div>';
-      r.warns.forEach(function (w) { h += '<div class="note warn"><span class="k">' + w.k + '</span><span>' + w.t + '</span></div>'; });
+      r.warns.forEach(function (w) {
+        h += '<div class="note ' + (w.cls || "warn") + '"><span class="k">' + w.k + '</span><span>' + w.t + '</span></div>'; });
     }
     return h;
   }
