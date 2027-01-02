@@ -22,7 +22,11 @@
    v1.7 2027-01-01: (대표 지시) ① 사진 위치: 관리자가 보강 칸의 「사진 위치와 설명」에서 사진마다 넣을 칸과 설명을 정하면
      회원 전용 내용의 그 칸 안에 사진이 나옵니다(저장은 서버 함수 case-fix 가 관리자 확인 뒤에 함).
      ② 사진을 누르면 새 창 대신 이 화면 위에 크게 띄웁니다. ③ 확인용 주소와 보강 목록에서는 이 쪽의 게시판 목록을 가립니다(지우지 않음).
-     바꾼 곳은 [v1.7] 로 표시했습니다. */
+     바꾼 곳은 [v1.7] 로 표시했습니다.
+   v1.8 2027-01-01: (대표 알림 22:46) 판매 중인 사례에서도 관리자로 로그인하면 보강 칸이 열립니다(주소에 &s9fix=1 이 없어도).
+     관리자가 아닌 계정은 한 번 확인한 뒤 이 창에서는 다시 묻지 않습니다. 내용이 열린 화면에 로그인이 안 돼 있으면 맨 아래에 「관리자 로그인」이 나옵니다.
+     바꾼 곳은 [v1.8] 로 표시했습니다.
+   v1.9 2027-01-02: (대표 지시 12:24) 판매 중인 사례의 잠긴 화면(로그인 안내)에도 「관리자 로그인」이 나옵니다. 바꾼 곳은 [v1.9] 로 표시했습니다. */
 (function () {
   'use strict';
   if (window.__s9casesLoaded) return;
@@ -379,6 +383,7 @@
       }
       h += '<p class="s9cv-msg" data-msg role="status"></p>'
         + '<p class="s9cv-note">결제가 확인되면 사이트 가입 이메일로 로그인해 보실 수 있습니다. 정기구독 회원은 사이트에 로그인한 뒤 이 화면을 새로 고치면 열립니다. ' + askLink + '</p>';
+      if (!inn) h += '<p class="s9cv-note"><button type="button" class="s9fx-link" data-act="login">관리자 로그인</button></p>';   // [v1.9] 판매를 켠 뒤에는 이 화면에 관리자 로그인이 없었다
       return h;
     }
     return '<p><b>전체 내용을 확인하지 못했어요.</b></p><p>' + esc(lk.message || '잠시 후 다시 시도해 주세요.') + '</p><div class="s9cv-btns"><button type="button" class="s9cv-btn line" data-act="retry">다시 시도</button></div>';
@@ -424,6 +429,7 @@
       if (j.view_mode === 'full') h += '<p class="s9cv-sub">정기구독 회원: 차감 없이 봅니다.</p>';
       else h += '<p class="s9cv-sub">' + (v.charged ? '열람권 1건을 사용했습니다. ' : '오늘 이미 연 사례라 차감되지 않았습니다. ') + '오늘 하루 동안은 다시 보셔도 차감되지 않습니다. 남은 열람권 ' + (v.balance | 0) + '건' + (until(v) ? ' · 유효기간 ' + esc(until(v)) + '까지' : '') + '</p>';
       h += paidHTML(j.paid);
+      if (!M.signedIn()) h += '<p class="s9cv-note"><button type="button" class="s9fx-link" data-act="login">관리자 로그인</button></p>';   // [v1.8] 구독 회원으로 열린 화면에는 로그인 단추가 없었다
     } else {
       h += '<span class="s9cv-tag">잠김</span>' + whoHTML() + '</div><div class="s9cv-body">' + lockHTML(j);
     }
@@ -668,9 +674,15 @@
     return el;
   }
   function fixDrop() { fx.j = null; var el = box && box.querySelector ? box.querySelector('#s9fx') : null; if (el) el.remove(); }
+  // [v1.8] 관리자가 아닌 것으로 확인된 계정을 이 창(탭)에서만 기억한다. 메일 주소 대신 짧은 확인값만 둔다
+  var FX_NO_KEY = 's9fx_no_v1';
+  function fixMark(s) { var h = 5381, i; s = String(s || '').toLowerCase(); for (i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return s ? h.toString(36) : ''; }
+  function fixKnownNo() { try { var m = fixMark(M.email()); return !!m && sessionStorage.getItem(FX_NO_KEY) === m; } catch (e) { return false; } }
+  function fixNoSet(who) { try { if (who) sessionStorage.setItem(FX_NO_KEY, fixMark(who)); else sessionStorage.removeItem(FX_NO_KEY); } catch (e) { /* 저장 못 해도 계속 */ } }
   function fixAfter(j) {   // 회원 전용 칸을 그린 뒤에 부름
     if (!M.signedIn()) { fx.no = ''; fx.drafts = {}; fx.msg = {}; fx.pick = ''; fx.ask = ''; fx.dask = ''; fx.pos = null; fixDrop(); return; }
-    var want = FIXQ || !!(j && j.locked && j.locked.reason === 'not_ready');
+    var want = FIXQ || !!(j && j.locked && j.locked.reason === 'not_ready')
+      || (!!(j && j.case) && !fixKnownNo());   // [v1.8] 판매 중인 사례에서도 관리자에게는 보강 칸을 연다. 관리자가 아닌 계정은 이 창에서 한 번만 묻는다
     if (!want || fx.no === idx + '|' + M.email()) { fixDrop(); return; }
     if (fx.j && fx.forIdx === idx) { fixRender(); return; }
     fixLoad();
@@ -679,8 +691,11 @@
     if (fx.busy) return; fx.busy = true;
     var who = M.email(), r = await fixCall({ action: 'get', idx: idx });
     fx.busy = false;
-    if (r.ok && r.j && r.j.staff && r.j.case) { fx.j = r.j; fx.forIdx = idx; fixRender(); }
-    else { if (r.status === 403) fx.no = idx + '|' + who; fixDrop(); }   // 관리자가 아니면 이 글에서는 다시 묻지 않음
+    if (r.ok && r.j && r.j.staff && r.j.case) { fixNoSet(''); fx.j = r.j; fx.forIdx = idx; fixRender(); }
+    else {   // 관리자가 아니면 이 글에서는 다시 묻지 않음
+      if (r.status === 403) { fx.no = idx + '|' + who; if (r.j && r.j.reason === 'none') fixNoSet(who); }   // [v1.8] 관리자 계정이 아니라는 답만 기억한다(비밀번호를 바꿔야 하는 관리자는 기억하지 않음)
+      fixDrop();
+    }
   }
   async function fixReload() { var r = await fixCall({ action: 'get', idx: idx }); if (r.ok && r.j && r.j.staff && r.j.case) { fx.j = r.j; fx.forIdx = idx; } return r; }
 
