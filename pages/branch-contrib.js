@@ -1,9 +1,10 @@
-/* S9 회원 기여 현황 — S9 지점 페이지(/s9team) 「운영」 쪽의 운영진 전용 화면 (2027-01-01 · 20270101c)
+/* S9 회원 기여 현황 — S9 지점 페이지(/s9team) 「운영」 쪽의 운영진 전용 화면 (2027-01-01 · 20270102a)
    · 여는 길: /s9team 의 「운영」 목록 → 회원 기여 현황 (주소 /s9team?view=contrib). branch.js 가 자리(#s9-contrib)를 만들고 이 파일을 부른다.
    · 로그인: S9 회원 로그인(검수함·정비제원 화면과 같은 계정, 같은 저장 키 s9_member_session_v1).
      이 파일에는 키가 없다 — 로그인에 쓰는 공개 키와 서버 주소는 branch.js 가 넘겨준다(script 의 data-sb · data-key).
    · 운영진인지는 서버(Supabase 함수 member-profile)가 로그인 토큰의 주인을 S9지점 명단에서 찾아 확인한다. 화면은 권한을 판단하지 않는다.
-   · 보기만 하는 화면이다. 바꾸는 기능은 없다. 회원 이름·이메일이 보이므로 운영진에게만 열린다.
+   · 보는 화면이다. 바꾸는 기능은 XIO 수료 켜기·끄기 하나뿐이다(2027-01-02 대표 지시 "xio 수료는 관리자가 활성화" — 서버가 운영진인지 확인한 뒤에만 바뀐다).
+     회원 이름·이메일이 보이므로 운영진에게만 열린다.
    · 되돌리기: branch.js 에서 「회원 기여 현황」 줄과 이 파일을 부르는 묶음을 빼면 된다(위젯의 커밋 해시를 예전 것으로).
    · 클래스 이름 주의(2027-01-01 밤 고침 · 20270101c): 아임웹 공통 모양이 이름 num 과 btn 에 걸려 있다. num 은 어떤 태그든 분홍 배경·흰 글씨·inline-block 이 되어
      표의 칸이 칸 구실을 못 하고 한곳에 겹쳤다. 그래서 숫자 칸은 s9c-num 을 쓴다. 새 이름을 붙일 때는 운영 페이지에서 겹치는 공통 모양이 없는지 먼저 본다. */
@@ -61,6 +62,9 @@
   +'#s9-contrib .det2 table{min-width:0}#s9-contrib .det2 th,#s9-contrib .det2 td{white-space:nowrap}#s9-contrib .det2 td:nth-child(3){white-space:normal}#s9-contrib .det2 td,#s9-contrib .det2 dd{overflow-wrap:anywhere}#s9-contrib .det2 dl{margin:0;display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 10px;font-size:13px}'
   +'#s9-contrib .det2 dt{color:#6b7280;font-weight:400}#s9-contrib .det2 dd{margin:0}'
   +'#s9-contrib .msg{padding:18px;text-align:center;color:#4b5563;margin:0}#s9-contrib .msg.er{color:#b91c1c}'
+  +'#s9-contrib .s9c-xio{margin:0 0 4px}#s9-contrib .s9c-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}'
+  +'#s9-contrib .s9c-lab{display:block;font-size:12px;color:#6b7280;margin:8px 0 0}#s9-contrib .s9c-lab select{display:block;width:100%;max-width:100%;margin-top:4px}'
+  +'#s9-contrib .note.s9c-er{color:#b91c1c}#s9-contrib .note.s9c-ok{color:#166534}'
   +'#s9-contrib .gate{max-width:420px;margin:8px auto 0}'
   +'#s9-contrib .gate p{margin:0 0 12px;color:#4b5563;font-size:13px}'
   +'#s9-contrib .gate label{display:block;font-size:13px;font-weight:600;color:#374151;margin:0 0 10px}'
@@ -106,7 +110,7 @@
     }).catch(function(){ return { st:0, j:{ error:'network' } }; });
   }
 
-  var S={ view:'wait', days:30, data:null, err:'', gateErr:'', loading:false, who:'all', status:'all', q:'', sort:'recent', open:'', det:{}, detErr:{}, seq:0, busy:false };
+  var S={ view:'wait', days:30, data:null, err:'', gateErr:'', loading:false, who:'all', status:'all', q:'', sort:'recent', open:'', det:{}, detErr:{}, seq:0, busy:false, x:{}, note:{} };   // x: XIO 수료 칸의 상태 {id, mode:''|'off'|'pick', roster, sel, busy, err} · note: 계정별 안내 글
   var ERR={ login:'로그인 시간이 지났어요. 다시 로그인해 주세요.', forbidden:'이 계정은 운영진이 아니에요.',
     pw:'처음 비밀번호를 먼저 바꿔 주세요.', not_ready:'아직 준비 중이에요. 서버에 이 기능이 올라가지 않았어요.',
     too_many:'요청이 많아요. 잠시 뒤에 다시 눌러 주세요.', network:'서버에 닿지 못했어요. 잠시 뒤에 다시 눌러 주세요.', bad_request:'요청이 맞지 않아요.' };
@@ -121,7 +125,7 @@
   var PF_ST={ 'private':'비공개', pending:'공개 확인 대기', 'public':'공개 중', hidden:'운영자 숨김' };
   var MODE={ off:'꺼짐', test:'시험(지정 계정만)', on:'켜짐' };
   var LOG_ACT={ spec:'제원정보 인정', spec_name:'제원정보 인정(이름 일치)', spec_remove:'제원정보 인정 취소', 'case':'정비사례 인정', case_remove:'정비사례 인정 취소', adjust:'점수 가감',
-    grade:'등급 지정', approve:'공개 확인', hide:'숨김 처리', xio:'XIO 이수 연결', xio_clear:'XIO 연결 해제', study_clear:'스터디 연결 해제',
+    grade:'등급 지정', approve:'공개 확인', hide:'숨김 처리', xio:'XIO 수료 활성화', xio_clear:'XIO 수료 해제', study_clear:'스터디 연결 해제',
     branch_set:'S9지점 명단에 올림', branch_remove:'S9지점 명단에서 내림', branch_link:'작업일지 작업자 연결', branch_link_name:'작업일지 작업자 연결(이름)', branch_unlink:'작업일지 작업자 연결 해제' };
   function shown(m){ return String(m.label||m.name||''); }
   function xioTags(x){ return (x.bmw?'<span class="tag x">BMW</span>':'')+(x.benz?'<span class="tag x">벤츠</span>':'')+(x.vag?'<span class="tag x">VAG</span>':''); }
@@ -175,21 +179,48 @@
       :'<p class="note">기여 기록이 아직 없어요.</p>';
     var dl=function(pairs){ return '<dl>'+pairs.filter(function(a){ return a[1]!==''&&a[1]!=null; }).map(function(a){ return '<dt>'+esc(a[0])+'</dt><dd>'+esc(a[1])+'</dd>'; }).join('')+'</dl>'; };
     var pf=p?dl([['프로필',pick(PF_ST,p.state,p.state)],['공개 이름',p.display_name],['상호',p.shop_name],['주소',p.shop_addr],['사이트',p.shop_site],['전화',p.shop_phone],['소개',p.intro]]):'<p class="note">프로필을 아직 만들지 않았어요.</p>';
-    var xs=xioWords(x);
     var study=sd.linked?('나침반 '+num(c.done)+'/'+num(c.total)+'강'+[['BMW',co.bmw],['벤츠',co.benz],['VAG',co.vag]].filter(function(a){ return a[1]!=null; }).map(function(a){ return ' · '+a[0]+' 과정 '+num(a[1])+'%'; }).join('')):'';
     var vis=(d.visits||[]).map(function(v){ return esc(v.mon)+' '+num(v.days)+'일'; }).join(' · ');
     var lg=(d.log||[]).map(function(g){ return esc(g.at)+' '+esc(pick(LOG_ACT,g.action,g.action))+(g.by?' ('+esc(g.by)+')':''); }).join('<br>');
     var br=d.branch;
     return '<div class="det2"><div><h3>기여 기록</h3>'+evs+'</div><div><h3>계정</h3>'
       +dl([['S9지점',br?(br.ops?'운영진':'명단에 있음'):''],['작업일지 연결',num(d.links)?'작업자 '+num(d.links)+'명(이름·번호)이 이 계정에 이어져 있어요':'이 계정 이메일을 작업일지에 적은 사람이 아직 없어요'],
-           ['XIO 이수',x.linked?(xs||'이수 과목 없음')+(x.no?' · 자격번호 '+x.no:''):''],['스터디',study]])
+           ['스터디',study]])
+      +'<h3 style="margin-top:12px">XIO 수료</h3>'+xioBox(id,d)
       +'<h3 style="margin-top:12px">프로필</h3>'+pf
       +(vis?'<h3 style="margin-top:12px">달마다 방문한 날</h3><p class="note">'+vis+'</p>':'')
       +(lg?'<h3 style="margin-top:12px">운영자가 한 일</h3><p class="note">'+lg+'</p>':'')+'</div></div>';
   }
+  function memberOf(id){ var l=(S.data&&S.data.members)||[], i; for(i=0;i<l.length;i++){ if(l[i].id===id) return l[i]; } return null; }
+  // XIO 수료 칸 (운영진이 켜고 끈다). 과목·자격번호는 이수자 명단에 적힌 그대로 따라간다
+  function xioBox(id,d){
+    var x=(d&&d.xio)||{}, m=memberOf(id)||{}, xm=m.xio_maybe||null, on=S.x.id===id, dis=(on&&S.x.busy)?' disabled':'', h='';
+    if(S.note[id]) h+='<p class="note s9c-ok" data-xio-note>'+esc(S.note[id])+'</p>';
+    if(x.linked){
+      h+='<p class="note" data-xio-state="on"><span class="tag on">수료 확인됨</span> '+esc(xioWords(x)||'이수 과목 없음')+(x.no?' · 자격번호 '+esc(x.no):'')+'</p>';
+      if(on&&S.x.mode==='off') h+='<p class="note">이 계정의 XIO 수료 표시를 해제할까요? 이수자 명단은 바뀌지 않아요.</p>'
+        +'<div class="s9c-btns"><button type="button" class="btn pri" data-c="xio-off-ok"'+dis+'>해제</button><button type="button" class="btn" data-c="xio-cancel"'+dis+'>취소</button></div>';
+      else h+='<div class="s9c-btns"><button type="button" class="btn" data-c="xio-off">수료 해제</button></div>';
+    } else if(on&&S.x.mode==='pick'){
+      var items=S.x.roster;
+      if(!items) h+='<p class="note">이수자 명단을 불러오는 중…</p>';
+      else if(!items.length) h+='<p class="note">이수자 명단이 비어 있어요.</p><div class="s9c-btns"><button type="button" class="btn" data-c="xio-cancel">닫기</button></div>';
+      else h+='<label class="s9c-lab">이수자 명단에서 고르기<select data-x="xio-sel"><option value="">이수자를 골라 주세요</option>'+items.map(function(it){
+          var taken=!!it.member_id&&it.member_id!==id;
+          return '<option value="'+esc(it.xio_id)+'"'+(taken?' disabled':'')+(String(S.x.sel||'')===String(it.xio_id)?' selected':'')+'>'
+            +esc([it.name,it.biz,xioWords(it),it.no].filter(Boolean).join(' · '))+(taken?' — 다른 계정에 이어짐':'')+'</option>'; }).join('')+'</select></label>'
+        +'<div class="s9c-btns"><button type="button" class="btn pri" data-c="xio-pick-ok"'+dis+'>이 사람으로 수료 활성화</button><button type="button" class="btn" data-c="xio-cancel"'+dis+'>취소</button></div>';
+    } else {
+      h+=xm?'<p class="note" data-xio-state="maybe"><span class="tag maybe">확인 전</span> 이수자 명단에 '+(xm.by==='phone'?'이름·번호가':'이름이')+' 같은 사람이 있어요'+(xioWords(xm)?' ('+esc(xioWords(xm))+')':'')+'. 본인이 맞으면 활성화해 주세요.</p>'
+        :'<p class="note" data-xio-state="off">아직 수료로 표시되지 않았어요.</p>';
+      h+='<div class="s9c-btns">'+(xm?'<button type="button" class="btn pri" data-c="xio-on"'+dis+'>수료 활성화</button>':'')+'<button type="button" class="btn" data-c="xio-pick"'+dis+'>이수자 명단에서 고르기</button></div>';
+    }
+    if(on&&S.x.err) h+='<p class="note s9c-er" data-xio-err role="alert">'+esc(S.x.err)+'</p>';
+    return '<div class="s9c-xio" data-xio-box>'+h+'</div>';
+  }
   function head(ctl){
     var x=sess();
-    return '<div class="top"><div><h2>회원 기여 현황</h2><p class="sub">S9지점과 회원 계정마다 작업일지·작업시간 제안·제원정보 업로드·정비사례·방문·XIO 이수를 한곳에서 봅니다. 보기만 하는 화면이에요.</p></div>'
+    return '<div class="top"><div><h2>회원 기여 현황</h2><p class="sub">S9지점과 회원 계정마다 작업일지·작업시간 제안·제원정보 업로드·정비사례·방문·XIO 이수를 한곳에서 봅니다. 바꿀 수 있는 것은 XIO 수료 켜기·끄기뿐이에요.</p></div>'
       +'<div class="ctl">'+(ctl||'')+(x?'<span data-me>'+esc(x.m||'로그인됨')+'</span><button type="button" class="btn" data-c="logout">로그아웃</button>':'')+'</div></div>';
   }
   function gateHtml(){
@@ -242,7 +273,7 @@
       +(list.length?list.map(rowHtml).join(''):'<tr><td colspan="'+COLS+'" class="msg">조건에 맞는 계정이 없어요.</td></tr>')+'</tbody></table></div></div>';
     box.innerHTML=h;
   }
-  function clearData(){ S.seq++; S.data=null; S.err=''; S.loading=false; S.open=''; S.det={}; S.detErr={}; }
+  function clearData(){ S.seq++; S.data=null; S.err=''; S.loading=false; S.open=''; S.det={}; S.detErr={}; S.x={}; S.note={}; }
   function gate(view, msg){ clearData(); S.view=view; S.gateErr=msg||''; S.busy=false; render();
     var f=box.querySelector(view==='login'?'input[name="e"]':view==='pw'?'input[name="p"]':'[data-c="logout"]'); if(f){ try{ f.focus({ preventScroll:true }); }catch(e){} } }
   // 서버 답에 따라 화면을 정한다: 401 → 로그인, 운영진 아님 → 안내, 처음 비밀번호 → 바꾸기
@@ -261,16 +292,55 @@
       if(routeErr(r)) return;
       S.data=null; S.err=ERR[errKey(r)]; render(); });
   }
-  function openRow(id){
-    if(S.open===id){ S.open=''; render(); return; }
-    S.open=id; render();
-    if(S.det[id]) return;
+  function fetchDet(id){
     var my=S.seq;
-    call('admin_member',{ member_id:id }).then(function(r){
+    return call('admin_member',{ member_id:id }).then(function(r){
       if(my!==S.seq) return;
       if(r.st===200&&r.j&&r.j.ok) { S.det[id]=r.j; delete S.detErr[id]; }
       else { if(routeErr(r)) return; S.detErr[id]=(r.j&&r.j.error==='no_member')?'지금은 없는 회원이에요. 새로 고침해 주세요.':ERR[errKey(r)]; }
       if(S.view==='main'&&S.open===id) render(); });
+  }
+  function openRow(id){
+    if(S.x.busy) return;                                   // XIO 수료를 바꾸는 중에는 줄을 옮기지 않는다
+    if(S.open===id){ S.open=''; S.x={}; render(); return; }
+    S.open=id; S.x={}; render();
+    if(S.det[id]) return;
+    fetchDet(id);
+  }
+  // 바꾼 뒤: 표와 펼친 기록을 다시 받는다 (펼친 줄은 그대로 둔다)
+  function reloadKeep(){
+    var my=++S.seq, id=S.open; S.loading=true;
+    return call('admin_overview',{ days:S.days }).then(function(r){
+      if(my!==S.seq) return; S.loading=false;
+      if(r.st===200&&r.j&&r.j.ok&&Array.isArray(r.j.members)){ S.data=r.j; S.det={}; S.detErr={}; if(id&&!memberOf(id)) S.open=''; render(); if(S.open) fetchDet(S.open); return; }
+      if(routeErr(r)) return;
+      S.data=null; S.err=ERR[errKey(r)]; render(); });
+  }
+  function loadRoster(id){
+    if(S.x.roster) return; var my=S.seq;
+    call('admin_xio_roster').then(function(r){
+      if(my!==S.seq||S.x.id!==id||S.x.mode!=='pick') return;
+      if(r.st===200&&r.j&&r.j.ok&&Array.isArray(r.j.items)) S.x.roster=r.j.items;
+      else { if(routeErr(r)) return; S.x={ id:id, mode:'', err:ERR[errKey(r)] }; }
+      render(); });
+  }
+  // XIO 수료 켜기(on=true)·끄기(false). xid 가 없으면 서버가 「확인 전」과 같은 규칙으로 명단에서 찾는다
+  function xioSet(id,on,xid){
+    if(!id||S.x.busy) return;
+    S.x={ id:id, mode:S.x.id===id?(S.x.mode||''):'', roster:S.x.id===id?(S.x.roster||null):null, sel:S.x.id===id?(S.x.sel||''):'', busy:true, err:'' }; render();
+    var data={ member_id:id, on:!!on }; if(xid!=null) data.xio_id=xid;
+    call('admin_xio_set',data).then(function(r){
+      if(r.st===200&&r.j&&r.j.ok===true){ S.x={}; S.note={}; S.note[id]=on?'XIO 수료를 활성화했어요.':'XIO 수료 표시를 해제했어요.'; return reloadKeep(); }
+      if(routeErr(r)) return;
+      var why=(r.st===200&&r.j)?r.j.why:'';
+      if(why==='pick'){
+        S.x={ id:id, mode:'pick', roster:null, sel:'', busy:false, err:num(r.j.n)>1?'이름이 같은 이수자가 여러 명이에요. 명단에서 골라 주세요.':'이름이 같은 이수자를 찾지 못했어요. 명단에서 골라 주세요.' };
+        render(); loadRoster(id); return; }
+      S.x.busy=false;
+      S.x.err=why==='taken'?'그 이수자는 이미 다른 계정에 이어져 있어요.':why==='member'?'지금은 없는 회원이에요. 새로 고침해 주세요.'
+        :why==='fail'?'처리하지 못했어요.'+(r.j.error?' ('+String(r.j.error).slice(0,80)+')':''):ERR[errKey(r)];
+      if(why==='taken') S.x.roster=null;
+      render(); if(why==='taken'&&S.x.mode==='pick') loadRoster(id); });
   }
   function logout(){
     var x=sess(); drop(); gate('login');
@@ -311,18 +381,28 @@
     var b=e.target.closest&&e.target.closest('[data-c]'); if(!b||!box.contains(b)) return; var c=b.getAttribute('data-c'), v=b.getAttribute('data-v');
     if(c==='logout') logout();
     else if(S.view!=='main') return;
-    else if(c==='reload'){ S.data=null; load(); }
-    else if(c==='who'||c==='status'){ S[c]=v; S.open=''; render(); }
+    else if(c==='reload'){ if(S.x.busy) return; S.x={}; S.note={}; S.data=null; load(); }
+    else if(c==='who'||c==='status'){ if(S.x.busy) return; S[c]=v; S.open=''; S.x={}; render(); }
     else if(c==='open') openRow(b.getAttribute('data-id'));
+    else if(c.indexOf('xio-')===0){
+      var id=S.open; if(!id||S.x.busy) return;
+      if(c==='xio-on') xioSet(id,true,null);
+      else if(c==='xio-off'){ S.x={ id:id, mode:'off' }; delete S.note[id]; render(); }
+      else if(c==='xio-off-ok') xioSet(id,false,null);
+      else if(c==='xio-pick'){ S.x={ id:id, mode:'pick', roster:null, sel:'' }; delete S.note[id]; render(); loadRoster(id); }
+      else if(c==='xio-pick-ok'){ var sv=String(S.x.sel||''); if(!/^[0-9]{1,15}$/.test(sv)){ S.x.err='이수자를 먼저 골라 주세요.'; render(); } else xioSet(id,true,+sv); }
+      else if(c==='xio-cancel'){ S.x={}; render(); }
+    }
   });
   box.addEventListener('change', function(e){
     var el=e.target, c=el&&el.getAttribute&&el.getAttribute('data-c'); if(S.view!=='main') return;
-    if(c==='days'){ var n=+el.value; S.days=(n===7||n===90||n===365)?n:30; S.open=''; S.data=null; load(); }
+    if(el&&el.getAttribute&&el.getAttribute('data-x')==='xio-sel'){ S.x.sel=String(el.value||''); S.x.err=''; var xe=box.querySelector('[data-xio-err]'); if(xe) xe.textContent=''; return; }
+    if(c==='days'){ var n=+el.value; S.days=(n===7||n===90||n===365)?n:30; S.open=''; S.x={}; S.data=null; load(); }
     else if(c==='sort'){ S.sort=el.value; render(); }
   });
   box.addEventListener('input', function(e){
     var el=e.target; if(S.view!=='main'||!el||!el.getAttribute||el.getAttribute('data-c')!=='q') return;
-    S.q=String(el.value||'').slice(0,60); S.open='';
+    S.q=String(el.value||'').slice(0,60); S.open=''; S.x={};
     var tb=box.querySelector('[data-rows]'), list=rows();                    // 글자를 치는 동안에는 표만 다시 그린다(입력 칸은 그대로)
     if(tb) tb.innerHTML=list.length?list.map(rowHtml).join(''):'<tr><td colspan="'+COLS+'" class="msg">조건에 맞는 계정이 없어요.</td></tr>';
     var cn=box.querySelector('[data-count]'); if(cn) cn.textContent=list.length+'명';
