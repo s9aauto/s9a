@@ -1,4 +1,11 @@
-/* S9 정비 진단실 — 차량진단 페이지 v16 (아임웹 /diag_start) · 화면·스타일·동작 (원본 아임웹 코드 위젯 v16 · 옮김 2026-12-19)
+/* S9 정비 진단실 — 차량진단 페이지 v17 (아임웹 /diag_start) · 화면·스타일·동작 (원본 아임웹 코드 위젯 v16 · 옮김 2026-12-19)
+   [v17 · 2027-01-02] 정비사례 유료 구독 설계에 맞춤 (대표 지시 22:11 · 결정 22:4x)
+   · S9 회원 로그인(내 기여 카드 · 자료 올리기와 같은 계정)을 했으면 그 로그인 토큰으로 서버를 부른다 → 저장한 진단 · 사례에 올린 사람이 남는다.
+   · 서버(DB 함수 s9d_whoami)가 알려 준 역할대로 보여 준다: 이용권 회원은 자기가 올린 것만 · S9지점은 S9 자체 자료 · 검수 관리자는 전부와 검수 단추.
+     회원이 올린 사례는 검수 대기 → 관리자가 「정비사례로 등록」 또는 「반려(사유)」 → 회원이 고쳐 「다시 내기」. 판매가 승인되면 올린 회원의 기여로 잡힌다(서버가 한다).
+   · 문 잠그기(DB 변경문 2/2) 전에는 v16 과 같이 로그인 없이도 열린다. 잠근 뒤에는 S9 로그인이 있어야 열린다(서버가 알려 주는 locked 값으로 스스로 바뀐다).
+   · 서버에 역할 함수가 없으면(DB 변경문을 올리기 전) v16 과 똑같이 동작한다. 관리자 비밀번호(diagAdminPw) 방식은 그대로 두었다(S9지점 계정의 사례 수정 · 게시판 글).
+   · 화면이 가리는 것은 보기 편하게 하는 것뿐이다. 읽고 쓰는 권한은 DB 의 행 보안 정책이 로그인 토큰의 주인으로 정한다.
    이 파일은 로더 diag_start.js 가 10분마다 바뀌는 주소(?t=)로 불러옵니다. 페이지를 고칠 때는 이 파일을 고칩니다.
    · CSS  = 원본 <style> 그대로      · HTML = 원본 마크업 그대로
    · main = 원본 <script> 그대로 (바꾼 곳: 관리자 비밀번호를 저장소에 두지 않고 아임웹 위젯 설정 diagAdminPw 에서 읽음)
@@ -324,6 +331,40 @@
       break-inside:avoid;page-break-inside:avoid}
     #rptRoot .rp-sub, #rptRoot .rp-note{break-after:avoid-page;page-break-after:avoid}
   }
+
+  /* ── [v17] S9 로그인 · 역할 · 검수 ── */
+  #s9diag.s9-gated > :not(#s9-diag-page):not(.toast){display:none !important}
+  #s9diag #s9who{font-size:12.5px;color:#374151;background:var(--soft);border:1px solid var(--line);
+    border-radius:10px;padding:8px 12px;margin-bottom:12px}
+  #s9diag .s9g-line{display:flex;gap:6px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  #s9diag .s9g-sub{margin-top:4px;color:var(--dim)}
+  #s9diag .s9g-warn{color:#B4540A;font-weight:700}
+  #s9diag .s9g-tag{display:inline-block;font-size:11px;font-weight:800;border-radius:20px;padding:1px 9px;
+    background:var(--green-bg);color:var(--green);white-space:nowrap}
+  #s9diag button.s9g-lk{background:none;border:0;border-radius:0;padding:2px 0;font-size:12.5px;font-weight:700;
+    color:var(--green);text-decoration:underline;cursor:pointer;white-space:nowrap}
+  #s9diag .s9g-t{display:block;font-size:16px;color:#153D2B;margin-bottom:2px}
+  #s9diag .s9g input[type=email], #s9diag .s9g input[type=password]{width:100%;background:#fff;
+    border:1.5px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 12px;font-size:14px;font-family:inherit}
+  #s9diag .s9g input:focus{outline:none;border-color:var(--green)}
+  #s9diag .s9g-er{font-size:12.5px;color:var(--bad);font-weight:700;margin-top:8px}
+  #s9diag .s9g-er:empty{display:none}
+  #s9diag a.s9g-a{display:block;text-decoration:none;text-align:center;border-radius:10px;font-weight:700}
+  #s9diag .s9g-h{display:flex;gap:6px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:4px}
+  #s9diag .s9g-h b{font-size:14.5px;color:#153D2B}
+  #s9diag .s9g-h span{font-size:12px;color:var(--dim)}
+  #s9diag .s9g-reason{margin-top:8px;padding:9px 12px;border:1px solid #F3C7C1;border-radius:10px;
+    background:#FDF3F1;font-size:13px;color:#8F2A1F;white-space:pre-wrap}
+  #s9diag .s9g-reason b{display:block;font-size:11.5px;margin-bottom:2px}
+  #s9diag .s9g-priv{margin:-8px 0 14px}
+  #s9diag .badge.rv-wait{background:var(--gold-bg);color:#8A6414}
+  #s9diag .badge.rv-rejected{background:#FDF3F1;color:#B42318}
+  #s9diag .badge.rv-registered, #s9diag .badge.rv-published{background:var(--blue-bg);color:var(--blue)}
+  #s9diag .badge.rv-selling{background:var(--green-bg);color:var(--green)}
+  #s9diag .badge.rv-internal{background:var(--soft);color:var(--dim)}
+  /* 이용권 회원에게는 가린다: 고질병 등록 · 게시판 글 · 고객 공유 링크 · S9 이름이 찍힌 보고서 */
+  #s9diag.s9-member .ki-box, #s9diag.s9-member button[onclick*="shareCase"],
+  #s9diag.s9-member button[onclick*="boardFromSaved"], #s9diag.s9-member button[onclick*="printReport"]{display:none !important}
 `;
   var st = document.createElement("style"); st.setAttribute("data-s9-diag-start", ""); st.textContent = CSS;
   document.head.appendChild(st);
@@ -815,7 +856,64 @@
   const DIAG_PAGE     = "https://s9a.co.kr/diag_start";
   /* ================================================== */
 
-  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+  /* ── [v17] S9 회원 로그인 — 내 기여 카드 · 자료 올리기 · 정비사례 화면과 같은 계정, 같은 저장 자리(s9_member_session_v1) ──
+     비밀번호는 Supabase 로그인 서버로만 보내고 어디에도 남기지 않는다. 이 화면이 서버에 보내는 로그인 값은 로그인 토큰뿐이다. */
+  const G = (function(){
+    const LS="s9_member_session_v1", LS_PW="s9_member_mustpw";
+    const num=v=>{ if(typeof v==="string"&&/^\d+(\.\d+)?$/.test(v)) v=+v; return (typeof v==="number"&&isFinite(v)&&v>0)?Math.floor(v):0; };
+    function sess(){ try{ const x=JSON.parse(localStorage.getItem(LS)||"null"); return (x&&typeof x.a==="string"&&x.a)?x:null; }catch(_){ return null; } }
+    function keep(j,mail){ if(!j||!j.access_token) return null;
+      const x={ a:j.access_token, r:j.refresh_token||"", e:Math.floor(Date.now()/1000)+(num(j.expires_in)||3600), m:(j.user&&j.user.email)||mail||"" };
+      try{ localStorage.setItem(LS, JSON.stringify(x)); }catch(_){} return x; }
+    function drop(){ try{ localStorage.removeItem(LS); localStorage.removeItem(LS_PW); localStorage.removeItem("s9_side_card_v2"); }catch(_){} }
+    function sig(){ const x=sess(); return x?("in:"+String(x.m||"")):""; }
+    async function auth(method, path, body, bearer){
+      const h={ "Content-Type":"application/json", "apikey":SUPABASE_ANON }; if(bearer) h.Authorization="Bearer "+bearer;
+      try{
+        const r=await fetch(SUPABASE_URL+"/auth/v1/"+path,{ method, headers:h, body:body?JSON.stringify(body):undefined });
+        let j={}; try{ j=await r.json(); }catch(_){}
+        return { ok:r.ok, st:r.status, j:(j&&typeof j==="object")?j:{} };
+      }catch(_){ return { ok:false, st:0, j:{} }; }
+    }
+    let refreshing=null;
+    function token(){
+      const x=sess(); if(!x) return Promise.resolve("");
+      if(num(x.e)-60 > Date.now()/1000) return Promise.resolve(x.a);
+      if(!x.r) return Promise.resolve("");
+      if(!refreshing) refreshing=auth("POST","token?grant_type=refresh_token",{ refresh_token:x.r }).then(r=>{
+        refreshing=null;
+        if(r.ok){ const y=keep(r.j, x.m); return y?y.a:""; }
+        const z=sess();
+        if(z&&z.r!==x.r&&num(z.e)-60 > Date.now()/1000) return z.a;   // 카드·다른 탭이 먼저 갱신했다 → 그 값을 쓴다
+        if(r.st>=400&&r.st<500&&(!z||z.r===x.r)) drop();               // 갱신 토큰이 더는 통하지 않는다 → 다시 로그인
+        return "";                                                     // 연결이 끊긴 것이면 저장된 로그인은 그대로 둔다
+      });
+      return refreshing;
+    }
+    async function login(mail, pw){
+      const r=await auth("POST","token?grant_type=password",{ email:String(mail||"").trim().toLowerCase(), password:String(pw||"") });
+      if(r.ok&&keep(r.j, String(mail||"").trim().toLowerCase())) return { ok:true };
+      return { ok:false, msg: r.st===0?"서버에 닿지 못했어요. 잠시 뒤에 다시 해 주세요."
+        :r.st===429?"로그인을 너무 자주 시도했어요. 잠시 뒤에 다시 해 주세요."
+        :(r.j&&r.j.error_code==="email_not_confirmed")?"메일 인증이 아직 안 됐어요. 받은 메일의 링크를 먼저 눌러 주세요."
+        :"아이디(이메일)나 비밀번호가 맞지 않아요." };
+    }
+    async function setPw(pw){
+      const t=await token(); if(!t) return { ok:false, out:true };
+      const r=await auth("PUT","user",{ password:String(pw||"") }, t);
+      if(r.ok){ try{ localStorage.removeItem(LS_PW); }catch(_){} return { ok:true }; }
+      if(r.st===401) return { ok:false, out:true };
+      return { ok:false, msg:(r.j&&r.j.error_code==="same_password")?"지금 비밀번호와 달라야 해요."
+        :(r.j&&r.j.error_code==="weak_password")?"더 어려운 비밀번호로 정해 주세요.":"비밀번호를 바꾸지 못했어요. 잠시 뒤에 다시 해 주세요." };
+    }
+    return { sess, drop, sig, token, login, setPw };
+  })();
+  /* 서버가 알려 준 내 역할(s9d_whoami). 화면은 이 답대로 보여 주기만 한다 — 읽고 쓰는 권한은 DB 가 지킨다.
+     mode: legacy 서버에 역할 함수가 없음(v16 과 같게) · open 문을 잠그기 전(v16 과 같게 + 로그인하면 올린 사람이 남음)
+           gate 잠근 뒤 쓸 수 없는 상태 · member 이용권 회원 · staff S9지점·현황판 직원 · admin 검수 관리자 */
+  let ME = { mode:"legacy", role:"none", why:"", pass:"", locked:false };
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON,
+    { accessToken: async () => (await G.token()) || SUPABASE_ANON });   // 로그인했으면 그 토큰으로, 아니면 공개 키로 부른다
   const $ = id => document.getElementById(id);
   const STATUS = {open:"진단중", review:"자문요청", done:"완료"};
   const KIND = {dtc:"고장코드",testplan:"1차 점검·테스트플랜",opinion:"1차 점검 소견",
@@ -823,8 +921,10 @@
                 note:"메모",case_ref:"유사사례"};
   let cur = { session:null, vehicle:null, imgs:{plate:null,vin:null}, filter:"", curCase:null };
 
-  const toast = m => { const t=$("toast"); t.textContent=m; t.classList.add("on");
-    setTimeout(()=>t.classList.remove("on"), 2400); };
+  const toast = m => { const t=$("toast");
+    t.textContent=String(m).replace(/new row violates row-level security policy.*|permission denied for.*/i,
+      "권한이 없어요 — S9 로그인 상태와 이용권을 확인해 주세요");   // [v17] DB 가 거절한 저장
+    t.classList.add("on"); setTimeout(()=>t.classList.remove("on"), 2400); };
   const who = () => $("myName").value.trim() || "미기입";
   $("myName").value = localStorage.getItem("s9name")||"";
   $("myName").onchange = ()=>localStorage.setItem("s9name", $("myName").value.trim());
@@ -909,11 +1009,12 @@
     _attach:false,
     show(v){ ["v-home","v-new","v-sess","v-search","v-case","v-newcase","v-caseedit"]
       .forEach(x=>$(x).style.display = x===v?"":"none"); },
-    home(){ nav("home"); S9.show("v-home"); loadSessions(); },
+    home(){ nav("home"); S9.show("v-home"); loadSessions(); loadReview(); },
     gotoSearch(attach){
       S9._attach = !!attach && !!cur.session;
       $("attachHint").style.display = S9._attach ? "" : "none";
       nav("search"); S9.show("v-search");
+      if(ME.mode==="member") loadMine();
     },
 
     async recognize(){
@@ -1107,9 +1208,11 @@
           category_url:cat?cat.url:null, category_area:cat?cat.area:null};
         $("doneCard").style.display="";
         $("doneCard").scrollIntoView({behavior:"smooth"});
-        toast($("c_ki").checked
+        toast(ME.mode==="member"?"사례가 접수되었습니다 — 관리자 검수 뒤 정비사례로 등록됩니다"
+          :$("c_ki").checked
           ?"알려진 문제 초안이 만들어졌습니다 — Supabase catalog_known_issues에서 검토 후 게시"
           :"고장사례로 저장되었습니다 — 검색에서 찾을 수 있습니다");
+        if(ME.mode==="member") loadMine();
       }catch(e){ toast("사례 저장 실패: "+e.message); }
       b.disabled=false; b.textContent="사례 저장 · 정비 완료";
     },
@@ -1147,7 +1250,7 @@
           model:($("d_maker").value.trim()+" "+$("d_model").value.trim()).trim(), search_text
         });
         if (error) throw error;
-        toast("사례가 등록되었습니다 — 검색에서 확인하세요");
+        toast(ME.mode==="member"?"사례가 접수되었습니다 — 관리자 검수 뒤 정비사례로 등록됩니다":"사례가 등록되었습니다 — 검색에서 확인하세요");
         ["d_title","d_model","d_maker","d_dtc","d_symptom","d_occ","d_cause","d_basis",
          "d_action","d_learn","d_result","d_sum3","d_pitfall","d_keywords"]
           .forEach(id=>$(id).value="");
@@ -1239,12 +1342,12 @@
     },
 
     /* ── 관리자 모드 (사례 하단 관리자 버튼 → 인증 후 수정 기능 표시) ── */
-    isAdmin(){ return sessionStorage.getItem("s9admin")==="1"; },
+    isAdmin(){ return ME.role==="admin" || sessionStorage.getItem("s9admin")==="1"; },
     updateAdminUi(){
-      const on=S9.isAdmin();
-      $("btnEditCase").style.display = on?"":"none";
-      $("btnBoardCase").style.display = on?"":"none";
-      $("btnAdminMode").style.display = on?"none":"";
+      const on=S9.isAdmin(), mem=ME.mode==="member";
+      $("btnEditCase").style.display = (mem ? caseMineEditable(cur.curCase) : on)?"":"none";
+      $("btnBoardCase").style.display = (on&&!mem)?"":"none";
+      $("btnAdminMode").style.display = (on||mem)?"none":"";
     },
     adminLogin(){
       if(S9.isAdmin()) return S9.updateAdminUi();
@@ -1435,6 +1538,7 @@
     /* ── 사례 수정 (관리자) — 비밀번호 게이트 ── */
     openCaseEdit(){
       if(!cur.curCase) return toast("사례를 먼저 여세요");
+      if(ME.mode==="member"){ if(caseMineEditable(cur.curCase)) return S9._editReal(); return toast("등록된 뒤에는 직접 고칠 수 없어요 — 보강 요청으로 알려 주세요"); }
       if(S9.isAdmin()) return S9._editReal();
       S9._adminIntent="edit";
       $("admPw").value="";
@@ -1871,6 +1975,7 @@
       <div class="tags" style="margin-top:10px">${[...(c.keywords||[]),...((c.tags||[]).filter(t=>!KI_INTERNAL.test(t)))].map(t=>`<span>#${esc(t)}</span>`).join("")}</div>`;
     $("btnAttach").style.display = S9._attach ? "" : "none";
     S9.updateAdminUi();
+    caseState(c);
     S9.show("v-case");
     if(c.session_id) loadTimeline("caseTl", c.session_id, false);
     else $("caseTl").innerHTML='<div class="hint">연결된 진단 기록이 없습니다.</div>';
@@ -2032,10 +2137,286 @@
     lbOpen(imgs.map(im=>({url:im.src, caption:lbCapOf(im)})), imgs.indexOf(img));
   });
 
-  // ?case= 접속 시 보고서 미리보기 (내부 확인용 — 고객 공유는 SHARE_PAGE 사용)
-  const caseParam=new URLSearchParams(location.search).get("case");
-  if(caseParam) S9.openSharedCase(caseParam);
-  else { loadSessions(); loadCats(); }
+  /* ── [v17] 역할에 따른 화면: S9 로그인 문 · 내가 올린 사례 · 관리자 검수 (정비사례 유료 구독 설계 · 2027-01-02) ──
+     · 이용권 회원(무제한 · 열람권): 자기가 올린 진단 · 사례만 보고, 저장한 사례는 검수 대기로 들어간다.
+     · S9지점 · 현황판 직원: 지금처럼 S9 자체 자료를 본다(회원이 올린 것은 보이지 않는다).
+     · 검수 관리자: 전부 보고, 회원이 올린 사례를 「정비사례로 등록」하거나 사유를 적어 「반려」한다.
+     · 화면이 가리는 것은 보기 편하게 하는 것일 뿐이다. 무엇을 읽고 쓸 수 있는지는 DB(행 보안 정책)가 로그인 토큰의 주인으로 정한다. */
+  const URL_PAY="https://s9a.co.kr/1532/?idx=440", URL_CASES="https://s9a.co.kr/cases";
+  const RV_STATE={ wait:"검수 대기", rejected:"반려", registered:"등록 · 정리 중", published:"게시됨", selling:"판매 중", internal:"내부 자료" };
+  let MY=new Map(), RV=new Map(), gateView="", seenSig="";
+
+  async function whoAmI(){
+    let r=null;
+    for(let i=0;i<2;i++){
+      try{ r=await sb.rpc("s9d_whoami"); }catch(e){ r={ data:null, error:{ message:String((e&&e.message)||e) }, status:0 }; }
+      const er=r&&r.error;
+      if(i===0 && er && G.sess() && (r.status===401 || /PGRST30[0-3]|JWT/i.test(String(er.code||"")+" "+String(er.message||"")))){
+        G.drop(); continue;                 // 서버가 이 로그인을 받지 않는다(기한 지남 등) → 로그인 없는 상태로 한 번 더 묻는다
+      }
+      break;
+    }
+    const d=r&&r.data;
+    if(d&&typeof d==="object"&&typeof d.role==="string"){
+      const role=d.role, locked=d.locked===true;
+      ME={ role, why:String(d.why||""), pass:String(d.pass||""), locked,
+           mode: !locked ? "open" : (role==="admin"||role==="staff"||role==="member") ? role : "gate" };
+    } else if(r&&r.error&&(r.status===404||r.error.code==="PGRST202")){
+      ME={ mode:"legacy", role:"none", why:"", pass:"", locked:false };      // 서버에 역할 함수가 아직 없다 → v16 과 똑같이 동작
+    } else ME={ mode:"gate", role:"none", why:"err", pass:"", locked:true };
+    seenSig=G.sig();
+    return ME;
+  }
+
+  function buildRoleUi(){
+    $("s9diag").insertAdjacentHTML("afterbegin",
+      '<div id="s9-diag-page" class="no-print"><div id="s9who" style="display:none"></div><div id="s9gate" style="display:none"></div></div>');
+    $("v-home").querySelector(".chips").insertAdjacentHTML("beforebegin", '<div class="card" id="rvPanel" style="display:none;margin-top:12px"></div>');   // 진단 목록의 거르기 단추 위에
+    $("q").closest(".card").insertAdjacentHTML("beforebegin", '<div class="card" id="myCases" style="display:none"></div>');
+    $("caseBody").insertAdjacentHTML("beforebegin", '<div class="card" id="caseState" style="display:none"></div>');
+  }
+
+  function whoBar(note){
+    const box=$("s9who"), x=G.sess();
+    if(ME.mode==="legacy"||ME.mode==="gate"){ box.style.display="none"; box.innerHTML=""; return; }
+    const tag = ME.role==="admin"?"검수 관리자":ME.role==="staff"?"S9지점"
+      :ME.role==="member"?("이용권 회원 · "+(ME.pass==="full"?"무제한":"열람권"))
+      :ME.why==="pw"?"처음 비밀번호를 아직 바꾸지 않았어요":ME.why==="pass"?"이용권 없음":ME.why==="member"?"S9 회원 계정이 아니에요":"";
+    let h="";
+    if(x) h='<div class="s9g-line"><span>S9 로그인 <b>'+esc(x.m||"")+'</b>'+(tag?' <span class="s9g-tag" data-role="'+esc(ME.role)+'">'+esc(tag)+'</span>':'')+'</span>'
+      +'<button type="button" class="s9g-lk" onclick="S9.gateLogout()">로그아웃</button></div>';
+    else h='<div class="s9g-line"><span>S9 로그인을 하면 저장하는 진단 · 사례에 올린 사람이 기록돼요. 곧 S9 로그인 뒤에만 열리게 바뀝니다.</span>'
+      +'<button type="button" class="s9g-lk" data-s9-login onclick="S9.gateOpen()">S9 로그인</button></div>';
+    if(ME.mode==="member") h+='<div class="s9g-sub">내가 올린 진단 · 사례만 보여요. 저장한 사례는 관리자 검수 뒤 정비사례로 등록되고, 판매가 승인되면 내 기여로 잡혀요.</div>';
+    if(note) h+='<div class="s9g-sub s9g-warn">'+esc(note)+' <button type="button" class="s9g-lk" onclick="location.reload()">새로고침</button></div>';
+    box.innerHTML=h; box.style.display="";
+  }
+
+  function gateShow(kind, msg){
+    gateView=kind;
+    const box=$("s9gate"), x=G.sess(), mail=(x&&x.m)||"";
+    const er='<div class="s9g-er" id="gateErr" role="alert">'+esc(msg||"")+'</div>';
+    const close = ME.mode==="gate" ? "" : '<button type="button" class="btn ghost" onclick="S9.gateClose()">닫기</button>';
+    let h="";
+    if(kind==="login") h='<b class="s9g-t">S9 로그인</b>'
+      +'<div class="hint" style="margin:2px 0 6px">정비 진단실은 S9 회원 로그인 뒤에 열려요. 내 기여 카드 · 자료 올리기와 같은 계정이에요(사이트 로그인과는 따로예요).</div>'
+      +'<label>아이디(이메일)</label><input type="email" id="gateMail" autocomplete="username">'
+      +'<label>비밀번호</label><input type="password" id="gatePw" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')S9.gateLogin()">'
+      +er+'<div class="row" style="margin-top:10px">'+close+'<button type="button" class="btn primary" id="btnGate" onclick="S9.gateLogin()">로그인</button></div>'
+      +'<div class="hint">이용권(열람권 · 정기 구독) 회원과 S9지점에 열려 있어요. 비밀번호를 잊었으면 PC 화면 왼쪽 「S9 회원」 카드에서 다시 정할 수 있어요.</div>';
+    else if(kind==="pw") h='<b class="s9g-t">비밀번호를 먼저 바꿔 주세요</b>'
+      +'<div class="hint" style="margin:2px 0 6px"><b>'+esc(mail)+'</b> 계정이 처음 비밀번호 상태예요. 새 비밀번호(6자 이상)를 정하면 바로 이어져요.</div>'
+      +'<label>새 비밀번호</label><input type="password" id="gatePw" autocomplete="new-password">'
+      +'<label>한 번 더</label><input type="password" id="gatePw2" autocomplete="new-password" onkeydown="if(event.key===\'Enter\')S9.gateSetPw()">'
+      +er+'<div class="row" style="margin-top:10px"><button type="button" class="btn ghost" onclick="S9.gateLogout()">다른 계정으로</button>'
+      +'<button type="button" class="btn primary" id="btnGate" onclick="S9.gateSetPw()">비밀번호 바꾸기</button></div>';
+    else if(kind==="pass") h='<b class="s9g-t">정비 진단실은 이용권이 있는 회원과 S9지점에 열려 있어요.</b>'
+      +'<div class="hint" style="margin:2px 0 6px">지금 로그인한 계정(<b>'+esc(mail)+'</b>)에는 이용권이 없어요. 열람권이나 정기 구독이 있으면 진단을 기록하고 정비사례를 올릴 수 있어요.</div>'
+      +'<div class="row" style="margin-top:10px"><button type="button" class="btn ghost" onclick="S9.gateLogout()">다른 계정으로</button>'
+      +'<a class="btn primary s9g-a" href="'+URL_PAY+'" target="_blank" rel="noopener">열람권 결제하기</a></div>'
+      +'<button type="button" class="btn" style="margin-top:8px" onclick="location.reload()">다시 확인</button>';
+    else if(kind==="member") h='<b class="s9g-t">이 로그인은 S9 회원 계정이 아니에요.</b>'
+      +'<div class="hint" style="margin:2px 0 6px">지금 로그인한 계정: <b>'+esc(mail||"-")+'</b>. S9 회원 계정으로 다시 로그인해 주세요.</div>'
+      +'<div class="row" style="margin-top:10px"><button type="button" class="btn primary" onclick="S9.gateLogout()">다른 계정으로</button></div>';
+    else h='<b class="s9g-t">서버에 닿지 못했어요.</b><div class="hint" style="margin:2px 0 6px">잠시 뒤에 다시 눌러 주세요.</div>'
+      +'<div class="row" style="margin-top:10px"><button type="button" class="btn primary" onclick="location.reload()">다시 시도</button></div>';
+    box.innerHTML='<div class="card s9g" data-gate="'+esc(kind)+'">'+h+'</div>'; box.style.display="";
+    $("s9diag").classList.toggle("s9-gated", ME.mode==="gate");
+    const f=box.querySelector(kind==="login"?"#gateMail":"#gatePw"); if(f){ try{ f.focus({preventScroll:true}); }catch(_){} }
+  }
+  function gateErr(msg, busy){ const el=$("gateErr"); if(el) el.textContent=msg||""; const b=$("btnGate"); if(b) b.disabled=!!busy; }
+
+  Object.assign(S9, {
+    gateOpen(){ gateShow("login"); },
+    gateClose(){ gateView=""; $("s9gate").style.display="none"; $("s9gate").innerHTML=""; },
+    async gateLogin(){
+      const mail=$("gateMail").value.trim().toLowerCase(), pw=$("gatePw").value;
+      if(!mail||!pw) return gateErr("아이디(이메일)와 비밀번호를 적어 주세요.");
+      gateErr("", true);
+      const r=await G.login(mail, pw);
+      if(r.ok) return location.reload();      // 역할에 맞는 화면으로 처음부터 다시 연다
+      gateErr(r.msg);
+    },
+    async gateSetPw(){
+      const p1=$("gatePw").value, p2=$("gatePw2").value;
+      if(p1.length<6) return gateErr("새 비밀번호는 6자 이상으로 정해 주세요.");
+      if(p1!==p2) return gateErr("두 칸의 비밀번호가 서로 달라요.");
+      gateErr("", true);
+      const r=await G.setPw(p1);
+      if(r.ok) return location.reload();
+      if(r.out){ G.drop(); return location.reload(); }
+      gateErr(r.msg);
+    },
+    gateLogout(){ G.drop(); location.reload(); },
+
+    /* 내가 올린 사례 (회원) */
+    async openMine(id){
+      const { data:c } = await sb.from("s9d_cases").select("*").eq("id",id).maybeSingle();
+      if(!c) return toast("사례를 열 수 없어요");
+      openCase(c);
+    },
+    async resubmit(){
+      const c=cur.curCase; if(!c) return;
+      const b=$("btnResubmit"); if(b) b.disabled=true;
+      const { data, error } = await sb.rpc("s9d_case_resubmit",{ p_case_id:c.id });
+      if(error||!data||!data.ok){ if(b) b.disabled=false;
+        return toast(data&&data.why==="state"?"이미 검수 대기 중이거나 등록된 사례예요":data&&data.why==="pass"?"이용권이 있어야 다시 낼 수 있어요":"다시 내지 못했어요 — 잠시 뒤에 다시 해 주세요"); }
+      await loadMine(); caseState(c);                       // 화면을 먼저 고친 뒤에 알린다
+      toast("다시 냈어요 — 관리자가 확인합니다");
+    },
+
+    /* 관리자 검수: 정비사례로 등록 · 반려(사유) · 검수 대기로 되돌림 */
+    rvReject(){ const f=$("rvForm"); if(f){ f.style.display=""; const t=$("rvReason"); if(t) t.focus(); } },
+    async rvAct(action){
+      const c=cur.curCase; if(!c) return;
+      let reason=null;
+      if(action==="reject"){
+        reason=($("rvReason").value||"").trim();
+        if(reason.length<2) return toast("반려 사유를 적어 주세요 — 올린 회원에게 보입니다");
+      }
+      const { data, error } = await sb.rpc("s9d_case_review",{ p_case_id:c.id, p_action:action, p_reason:reason });
+      if(error||!data||!data.ok){
+        const w=data&&data.why;
+        await loadReview(); caseState(c);
+        toast(w==="selling"?"판매 중인 사례예요 — 먼저 정비사례 화면에서 판매를 끈 뒤에 바꿀 수 있어요"
+          :w==="state"?"이미 처리된 사례예요 — 목록을 다시 불러왔어요":w==="admin"?"검수 관리자 계정만 할 수 있어요"
+          :w==="reason"?"반려 사유를 2자 이상 적어 주세요":"처리하지 못했어요 — 잠시 뒤에 다시 해 주세요");
+        return;
+      }
+      await loadReview(); caseState(c);                     // 화면을 먼저 고친 뒤에 알린다
+      toast(action==="register"?"정비사례로 등록했어요 — 공개 글 정리와 판매 승인은 정비사례 검수에서 이어집니다"
+        :action==="reject"?"반려했어요 — 올린 회원에게 사유가 보입니다":"검수 대기로 되돌렸어요");
+    }
+  });
+
+  async function loadMine(){
+    MY=new Map();
+    const box=$("myCases");
+    if(ME.mode!=="member"){ box.style.display="none"; return; }
+    const { data, error } = await sb.rpc("s9d_my_cases",{ p_limit:100 });
+    const list=(!error&&data&&data.ok&&Array.isArray(data.list))?data.list:[];
+    list.forEach(x=>MY.set(x.id, x));
+    const n=k=>list.filter(x=>x.state===k).length;
+    box.innerHTML='<div class="s9g-h"><b>내가 올린 사례 '+list.length+'건</b>'
+      +(list.length?'<span>검수 대기 '+n("wait")+' · 반려 '+n("rejected")+' · 등록 '+(n("registered")+n("published"))+' · 판매 중 '+n("selling")+'</span>':'')+'</div>'
+      +(list.length?list.map(x=>'<div class="sess" data-id="'+esc(x.id)+'"><div>'
+          +'<div style="font-weight:800;font-size:14px;color:#153D2B">'+esc(x.title||"(제목 없음)")+'</div>'
+          +'<div class="s">'+esc(x.model||"")+' · '+new Date(x.created_at).toLocaleDateString("ko-KR")
+          +(x.state==="rejected"&&x.reason?' · 사유: '+esc(x.reason):'')+(x.credited?' · 내 기여로 인정':'')+(x.requests?' · 보강 요청 '+x.requests+'건':'')+'</div></div>'
+          +'<span class="badge rv-'+esc(x.state)+'">'+esc(RV_STATE[x.state]||x.state)+(x.resubmitted?' · 다시 냄':'')+'</span></div>').join("")
+        :'<div class="hint">아직 올린 사례가 없어요. 「진단 목록」에서 새 진단을 시작하거나 아래 단추로 정리해 둔 자료(PPT · PDF · 사진)를 올릴 수 있어요.</div>')
+      +'<div class="hint" style="margin-top:10px">검수를 마친 다른 정비사례는 <a href="'+URL_CASES+'" target="_blank" rel="noopener">정비사례 검색</a>에서 볼 수 있어요.</div>';
+    box.style.display="";
+    box.querySelectorAll(".sess").forEach(el=>el.onclick=()=>S9.openMine(el.dataset.id));
+  }
+
+  async function loadReview(){
+    RV=new Map();
+    const box=$("rvPanel");
+    if(ME.role!=="admin"){ box.style.display="none"; return; }
+    const { data, error } = await sb.rpc("s9d_review_queue",{ p_state:null, p_limit:300 });
+    const list=(!error&&data&&data.ok&&Array.isArray(data.list))?data.list:[];
+    list.forEach(x=>RV.set(x.id, x));
+    const wait=list.filter(x=>x.state==="wait");
+    if(!list.length){ box.style.display="none"; box.innerHTML=""; return; }
+    box.innerHTML='<div class="s9g-h"><b>회원이 올린 사례 · 검수 대기 '+wait.length+'건</b><span>등록 '+list.filter(x=>x.state==="registered").length
+      +' · 반려 '+list.filter(x=>x.state==="rejected").length+'</span></div>'
+      +(wait.length?wait.map(x=>'<div class="sess" data-id="'+esc(x.id)+'"><div>'
+          +'<div style="font-weight:800;font-size:14px;color:#153D2B">'+esc(x.title||"(제목 없음)")+'</div>'
+          +'<div class="s">'+esc(x.model||"")+' · 올린 회원 '+esc(x.uploader||"-")+' · '+new Date(x.created_at).toLocaleDateString("ko-KR")
+          +' · 기록 '+(x.entries||0)+' · 사진 '+(x.photos||0)+(x.resubmitted&&x.reason?' · 지난 반려 사유: '+esc(x.reason):'')+'</div></div>'
+          +'<span class="badge rv-wait">'+(x.resubmitted?'다시 냄':'검수 대기')+'</span></div>').join("")
+        :'<div class="hint">검수를 기다리는 사례가 없어요.</div>');
+    box.style.display="";
+    box.querySelectorAll(".sess").forEach(el=>el.onclick=()=>S9.openMine(el.dataset.id));
+  }
+
+  /* 사례를 열었을 때 맨 위의 상태 칸: 회원에게는 검수 상태, 관리자에게는 검수 단추 */
+  function caseState(c){
+    const box=$("caseState"); box.style.display="none"; box.innerHTML="";
+    if(!c) return;
+    if(ME.mode==="member"){
+      const x=MY.get(c.id); if(!x) return;
+      const say={ wait:"관리자가 확인하고 있어요. 그동안 내용을 고칠 수 있어요.",
+        rejected:"아래 사유를 보고 내용을 고친 뒤 「다시 내기」를 눌러 주세요.",
+        registered:"검수를 통과했어요. 공개 글과 회원 전용 내용을 정리하고 있어요.",
+        published:"공개 요약이 게시됐어요. 판매 승인을 기다리고 있어요.",
+        selling:"회원 전용 내용이 판매 중이에요."+(x.credited?" 내 기여로 인정됐어요.":""),
+        internal:"" }[x.state]||"";
+      box.innerHTML='<div class="s9g-h"><b>내가 올린 사례</b><span class="badge rv-'+esc(x.state)+'">'+esc(RV_STATE[x.state]||x.state)+(x.resubmitted?' · 다시 냄':'')+'</span></div>'
+        +'<div class="hint" style="margin-top:4px">'+esc(say)+'</div>'
+        +(x.state==="rejected"?'<div class="s9g-reason"><b>반려 사유</b>'+esc(x.reason||"")+'</div>'
+          +'<button type="button" class="btn primary" id="btnResubmit" style="margin-top:10px" onclick="S9.resubmit()">고쳤어요 — 다시 내기</button>':'');
+      box.style.display=""; return;
+    }
+    if(ME.role==="admin"){
+      const x=RV.get(c.id); if(!x) return;
+      const st=x.state, sell=x.sellable===true;
+      box.innerHTML='<div class="s9g-h"><b>회원이 올린 사례 · 검수</b><span class="badge rv-'+esc(st)+'">'+esc(RV_STATE[st]||st)+(x.resubmitted?' · 다시 냄':'')+'</span></div>'
+        +'<div class="hint" style="margin-top:4px">올린 회원 '+esc(x.uploader||"-")+(x.decided_name?' · 마지막 처리 '+esc(x.decided_name):'')
+        +(x.pub?' · 정비사례 '+esc(x.pub==="published"?"게시":x.pub==="hold"?"제외":"초안")+(sell?' · 판매 중':''):'')+(x.credited?' · 기여 인정됨':'')+'</div>'
+        +(x.reason?'<div class="s9g-reason"><b>'+(st==="rejected"?"반려 사유":"지난 반려 사유")+'</b>'+esc(x.reason)+'</div>':'')
+        +'<div class="hint">차량번호 · 차대번호 · 고객 정보는 이 화면(내부)에서만 보입니다. 정비사례로 정리할 때 공개 · 회원 전용 내용에서 뺍니다.</div>'
+        +'<div class="row" style="margin-top:10px">'
+        +(st==="wait"?'<button type="button" class="btn" onclick="S9.rvReject()">반려</button><button type="button" class="btn primary" onclick="S9.rvAct(\'register\')">정비사례로 등록</button>'
+          :st==="registered"?'<button type="button" class="btn" onclick="S9.rvAct(\'reopen\')">검수 대기로 되돌림</button><button type="button" class="btn" onclick="S9.rvReject()">반려</button>'
+          :'<button type="button" class="btn" onclick="S9.rvAct(\'reopen\')">검수 대기로 되돌림</button>')+'</div>'
+        +'<div id="rvForm" style="display:none;margin-top:8px"><label>반려 사유 — 올린 회원에게 그대로 보입니다</label>'
+        +'<textarea id="rvReason" style="min-height:60px" maxlength="500" placeholder="예) 점검 사진과 작업 후 확인 결과가 없어 판단하기 어렵습니다. 사진을 더해 다시 내 주세요."></textarea>'
+        +'<button type="button" class="btn primary" style="margin-top:8px" onclick="S9.rvAct(\'reject\')">이 사유로 반려</button></div>';
+      box.style.display="";
+    }
+  }
+  const caseMineEditable = c => { const x=c&&MY.get(c.id); return ME.mode==="member" && !!x && (x.state==="wait"||x.state==="rejected"); };
+
+  /* 회원에게 맞지 않는 것(게시판 글 · 고객 공유 링크 · 고질병 등록 · 관리자 비밀번호)을 가리고 문구를 바꾼다 */
+  function applyRole(){
+    const mem=ME.mode==="member";
+    $("s9diag").classList.toggle("s9-member", mem);
+    if(mem){
+      $("nav-search").textContent="내가 올린 사례";
+      const v=$("v-search"), set=(sel,t)=>{ const e=v.querySelector(sel); if(e) e.textContent=t; };
+      set(".eyebrow","MY CASES — 내가 올린 사례"); set(".h1","내가 올린 사례");
+      set(".sub","내가 올린 사례와 검수 상태예요. 아래 검색은 내가 올린 사례 안에서 찾습니다.");
+      const hint=$("caseList").querySelector(".hint"); if(hint) hint.textContent="코드나 증상으로 내가 올린 사례를 찾을 수 있어요.";
+      const up=v.querySelector("button[onclick*='diag_data_backup']"); if(up) up.textContent="＋ 정리해 둔 자료로 정비사례 올리기 (PPT · PDF · 사진)";
+      const hs=$("v-home").querySelector(".sub"); if(hs) hs.textContent="진단을 시작하면 기록이 쌓이고, 완료하면 사례가 됩니다. 저장한 사례는 관리자 검수 뒤 정비사례로 등록돼요.";
+      const dc=$("doneCard"), db=dc.querySelector("b"), dh=dc.querySelector(".hint");
+      if(db) db.textContent="✅ 사례가 접수되었습니다"; if(dh) dh.textContent="관리자 검수 뒤 정비사례로 등록됩니다. 검수 상태는 「내가 올린 사례」에서 볼 수 있어요.";
+      const ee=$("v-caseedit").querySelector(".eyebrow"); if(ee) ee.textContent="CASE EDIT — 내가 올린 사례";
+      $("v-new").querySelector(".sub").insertAdjacentHTML("afterend",
+        '<div class="hint s9g-priv">차량번호 · 차대번호는 본인과 S9 검수 관리자만 볼 수 있고, 정비사례로 등록될 때는 빠집니다. 사진에 고객의 이름 · 연락처가 보이면 가리고 올려 주세요.</div>');
+    }
+    whoBar();
+  }
+
+  /* 다른 곳(내 기여 카드 · 다른 탭)에서 로그인 · 로그아웃했을 때: 막힌 화면이면 바로 다시 열고, 작업 중인 화면이면 알리기만 한다(적던 내용을 지우지 않는다) */
+  function watchLogin(){
+    const s=G.sig(); if(s===seenSig) return; seenSig=s;
+    if(ME.mode==="legacy") return;
+    if(ME.mode==="gate") return location.reload();
+    whoBar("로그인 상태가 바뀌었어요. 저장하기 전에 새로고침해 주세요.");
+  }
+  setInterval(watchLogin, 1500);
+  window.addEventListener("storage", e=>{ if(!e||e.key==="s9_member_session_v1"||e.key===null) watchLogin(); });
+
+  async function boot(){
+    buildRoleUi();
+    await whoAmI();
+    $("s9diag").setAttribute("data-s9-mode", ME.mode);
+    if(ME.mode==="gate"){ whoBar(); return gateShow(ME.why==="pw"?"pw":ME.why==="pass"?"pass":ME.why==="member"?"member":ME.why==="err"?"err":"login"); }
+    applyRole();
+    // ?case= 접속 시 보고서 미리보기 (내부 확인용 — 고객 공유는 SHARE_PAGE 사용)
+    const qs=new URLSearchParams(location.search), caseParam=qs.get("case");
+    if(caseParam&&ME.mode!=="member") return S9.openSharedCase(caseParam);
+    loadSessions(); loadCats(); loadReview();
+    if(ME.mode==="member"){
+      await loadMine();
+      if(caseParam) S9.openMine(caseParam);                 // 회원: 고객용 보고서 대신 자기 사례 화면으로 연다
+      else if(qs.get("view")==="mine") S9.gotoSearch(false);
+    }
+  }
+  boot();
   }
 
   /* supabase-js 가 없으면 먼저 불러온 뒤 main 실행 */

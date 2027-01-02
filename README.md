@@ -21,8 +21,8 @@
 | `pages/pit_stop_admin.js` | `/pit_stop_admin` | 피트스톱 연차 관리자 | `pitstopAdminPw` |
 | `pages/diag/powertrain.js` · `chassis.js` · `body.js` · `electrical.js` | 증상·고장코드 4분야 다이어그램 | 파워트레인·섀시·차체·전기 진단 다이어그램 (원본 OneDrive 008 디자인, 07-03~08-30판) | 없음 |
 | `pages/diag/back_<분야>.js` | 각 분야 게시판 상단 | 다이어그램으로 돌아가기 버튼 | 없음 |
-| `pages/diag_start.js` · `diag_start.app.js` | `/diag_start` | 정비 진단실 — 차량진단 · 고장사례 검색 · 사례 수정 · 보고서 (v16). `diag_start.js` 는 로더, 고칠 때는 `diag_start.app.js` | `diagAdminPw` |
-| `pages/diag_data_backup.js` · `diag_data_backup.app.js` | `/diag_data_backup` | 지난 정비사례 이관 · 직접 등록 (PPT·PDF·이미지 → AI 추출 → 저장, 자동 일괄 · 보완 모드). `diag_data_backup.js` 는 로더, 고칠 때는 `diag_data_backup.app.js` | 없음 |
+| `pages/diag_start.js` · `diag_start.app.js` | `/diag_start` | 정비 진단실 — 차량진단 · 고장사례 검색 · 사례 수정 · 보고서 (v17 · 2027-01-03: S9 로그인 · 역할별 화면 · 회원이 올린 사례 검수). `diag_start.js` 는 로더, 고칠 때는 `diag_start.app.js` | `diagAdminPw` |
+| `pages/diag_data_backup.js` · `diag_data_backup.app.js` | `/diag_data_backup` | 지난 정비사례 이관 · 직접 등록 (PPT·PDF·이미지 → AI 추출 → 저장, 자동 일괄 · 보완 모드 · v2 2027-01-03: S9 로그인 · 이용권 회원에게는 「정비사례 올리기」). `diag_data_backup.js` 는 로더, 고칠 때는 `diag_data_backup.app.js` | 없음 |
 | `pages/cases.js` · `cases.app.js` | `/cases` | 고장코드별 정비사례 게시판 — 게시글 아래 "회원 전용 전체 내용" 칸 (서버 함수 `case-view` 가 회원·열람권을 확인한 뒤에만 유료 내용을 줌). `cases.js` 는 로더, 고칠 때는 `cases.app.js` | 없음 |
 | `pages/side.js` · `side.app.js` | 증상별 게시판 좌측 칸 (2027-01-01 엔진냉각 `/1_1_01_001` 부터) | 내 기여 카드 — 로그인한 S9 계정의 프로필(표시 이름·업체명·이메일·뺏지) · 수강 과정(XIO 과정 기한·강의실 입장, 2027-01-02) · 이용권(무제한 / 열람권 남은 건수와 결제 단추) · 작업일지·작업시간 제안·제원정보 업로드·정비사례 요약, 운영진에게는 검수 대기와 「회원 기여 현황 열기」 (서버 함수 `member-profile` 의 `my_card` · `my_card_save`). PC 화면 전용. `side.js` 는 로더, 고칠 때는 `side.app.js` | 없음 (로그인에 쓰는 공개 키는 `side.js` 에 — `branch.js` 와 같은 값) |
 | `pages/work_manual.js` · `work_manual.app.js` | `/work_manual` | 작업 매뉴얼 작성 v10.7 (구독자용 — 사진·PPTX·PDF → AI 읽기 → 적용 범위 → 접수·보완). 2027-01-02 부터 소개 글 아래 「S9 로그인 · 제원정보 업로드 기여」 줄: S9 회원으로 로그인한 채 접수하면 그 계정의 기여로 적힘(서버 함수 `manual-submit` v5.5). `work_manual.js` 는 로더, 고칠 때는 `work_manual.app.js` | `memberToken` |
@@ -129,7 +129,11 @@
 <script>window.S9_CFG=Object.assign(window.S9_CFG||{},{"diagAdminPw":"(값)"});</script>
 <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/diag_start.js"></script>
 ```
-- 원본 아임웹 코드 위젯 v16 을 그대로 옮긴 것입니다. `diag_start.app.js` 안에 `CSS` → `HTML` → `main`(원본 스크립트) 순서로 들어 있습니다
+- 원본 아임웹 코드 위젯 v16 을 옮긴 것에 v17(2027-01-03)을 붙였습니다(붙인 자리 12곳). `diag_start.app.js` 안에 `CSS` → `HTML` → `main`(원본 스크립트) 순서로 들어 있습니다
+- **v17 (2027-01-03 · 정비사례 유료 구독 설계)**: S9 회원 로그인(내 기여 카드 · 자료 올리기와 같은 계정 · 같은 저장 자리)을 했으면 그 로그인 토큰으로 DB 를 부릅니다. DB 함수 `s9d_whoami` 가 알려 준 역할대로 보여 줍니다 — 검수 관리자(전부 + 회원이 올린 사례 「정비사례로 등록」 · 「반려(사유)」) · S9지점(S9 자체 자료) · 이용권 회원(자기가 올린 것만 · 검수 상태 · 「다시 내기」)
+  - DB 는 `s9d_member_upload_v1`(2027-01-03 적용 — 올린 사람 기록 · 검수 대기열 · 판매 승인 때 기여 연결)까지 올라가 있습니다. **문 잠그기(`s9d_member_lock_v1`)는 아직 올리지 않았습니다.** 그 전에는 v16 처럼 로그인 없이 열리고 맨 위에 안내 한 줄만 생깁니다. 잠그면 서버가 알려 주는 `locked` 값으로 화면이 스스로 로그인 문으로 바뀝니다(화면을 다시 올릴 필요 없음)
+  - 화면이 가리는 것은 보기 편하게 하는 것뿐입니다. 읽고 쓰는 권한은 DB 의 행 보안 정책이 로그인 토큰의 주인으로 정합니다
+  - 붙이는 도구 · 시험 기록 · 되돌리기는 Claude 프로젝트 「s9a-정비사례 열람권·구독 연동」 문서 75 · 78 에 있습니다. 화면만 되돌릴 때는 이 커밋을 revert 하고 퍼지합니다(DB 는 그대로 두어도 v16 이 전과 같이 동작합니다)
 - 관리자 비밀번호는 저장소에 없고 위젯의 `diagAdminPw` 에서 읽습니다. 값이 없으면 관리자 확인 창에서 안내가 뜹니다
 - `diag_start.js`(로더)는 고치지 않습니다. `diag_start.app.js` 를 10분마다 바뀌는 주소로 부르므로 고친 내용이 10분 안에 보입니다
 - 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/diag_start.app.js` 를 엽니다
@@ -139,7 +143,8 @@
 <div id="s9-diag_data_backup"></div>
 <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9a@main/pages/diag_data_backup.js"></script>
 ```
-- 원본 아임웹 코드 위젯을 그대로 옮긴 것입니다(바꾼 내용 없음). 구조와 반영 방법은 위 정비 진단실과 같습니다
+- 원본 아임웹 코드 위젯을 옮긴 것에 v2(2027-01-03)를 붙였습니다(붙인 자리 7곳). 구조와 반영 방법은 위 정비 진단실과 같습니다
+- **v2 (2027-01-03)**: 정비 진단실 v17 과 같은 방식입니다(S9 로그인 토큰 · `s9d_whoami` 역할). 이용권 회원에게는 제목이 「정비사례 올리기」로 바뀌고 대량 이관 · 보완 대기 · 게시판 글 · 고질병 등록이 가려지며, 저장한 사례는 검수 대기로 들어갑니다. 문 잠그기 전에는 전과 같이 열리고 맨 위에 안내 한 줄만 생깁니다. 도구 · 시험 기록: 같은 프로젝트 문서 75 · 79
 - supabase-js 와 JSZip 은 `diag_data_backup.app.js` 가 직접 불러오므로 위젯에 따로 넣지 않습니다
 - 반영: push 하고 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9a@main/pages/diag_data_backup.app.js` 를 엽니다
 

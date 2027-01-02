@@ -1,4 +1,10 @@
-/* S9 지난 정비사례 이관 · 정비사례 직접 등록 (아임웹 /diag_data_backup) · 화면·스타일·동작 (원본 아임웹 코드 위젯 · 옮김 2026-12-19)
+/* S9 지난 정비사례 이관 · 정비사례 직접 등록 v2 (아임웹 /diag_data_backup) · 화면·스타일·동작 (원본 아임웹 코드 위젯 · 옮김 2026-12-19)
+   [v2 · 2027-01-02] 정비사례 유료 구독 설계에 맞춤 (대표 지시 22:11 · 결정 22:4x) — 정비 진단실 v17 과 같은 방식
+   · S9 회원 로그인을 했으면 그 로그인 토큰으로 서버를 부른다 → 저장한 사례에 올린 사람이 남는다.
+   · 서버(DB 함수 s9d_whoami)가 알려 준 역할대로 보여 준다. 이용권 회원에게는 「정비사례 올리기」: 파일을 올려 확인하고 저장하면 검수 대기로 들어간다
+     (대량 이관 · 보완 대기 · 게시판 글 · 고질병 등록은 보이지 않는다). S9지점 · 검수 관리자에게는 전과 같다.
+   · 문 잠그기(DB 변경문 2/2) 전에는 전과 같이 로그인 없이도 열린다. 잠근 뒤에는 S9 로그인이 있어야 열린다.
+   · 서버에 역할 함수가 없으면(DB 변경문을 올리기 전) 전과 똑같이 동작한다.
    이 파일은 로더 diag_data_backup.js 가 10분마다 바뀌는 주소(?t=)로 불러옵니다. 페이지를 고칠 때는 이 파일을 고칩니다.
    · CSS  = 원본 <style> 그대로      · HTML = 원본 마크업 그대로      · main = 원본 <script> 그대로
    · Supabase 주소와 공개용 키(sb_publishable_…)는 원래 브라우저에 공개되는 값이라 그대로 둡니다. 비밀번호·토큰은 넣지 마세요.
@@ -99,6 +105,28 @@
     padding:11px 18px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw}
   #s9mig .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
   #s9mig .okcard{border-color:var(--green);background:var(--green-bg)}
+
+  /* ── [v2] S9 로그인 · 역할 ── */
+  #s9mig.s9-gated > :not(#s9-mig-page):not(.toast){display:none !important}
+  #s9mig.s9-member [data-staff]{display:none !important}
+  #s9mig #s9who{font-size:12.5px;color:#374151;background:var(--soft);border:1px solid var(--line);
+    border-radius:10px;padding:8px 12px;margin-bottom:12px}
+  #s9mig #s9who a{color:var(--green);font-weight:700}
+  #s9mig .s9g-line{display:flex;gap:6px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  #s9mig .s9g-sub{margin-top:4px;color:var(--dim)}
+  #s9mig .s9g-warn{color:#B4540A;font-weight:700}
+  #s9mig .s9g-tag{display:inline-block;font-size:11px;font-weight:800;border-radius:20px;padding:1px 9px;
+    background:var(--green-bg);color:var(--green);white-space:nowrap}
+  #s9mig button.s9g-lk{background:none;border:0;border-radius:0;padding:2px 0;font-size:12.5px;font-weight:700;
+    color:var(--green);text-decoration:underline;cursor:pointer;white-space:nowrap;width:auto}
+  #s9mig .s9g-t{display:block;font-size:16px;color:#153D2B;margin-bottom:2px}
+  #s9mig .s9g input[type=email], #s9mig .s9g input[type=password]{width:100%;background:#fff;
+    border:1.5px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 12px;font-size:14px;font-family:inherit}
+  #s9mig .s9g input:focus{outline:none;border-color:var(--green)}
+  #s9mig .s9g-er{font-size:12.5px;color:var(--bad);font-weight:700;margin-top:8px}
+  #s9mig .s9g-er:empty{display:none}
+  #s9mig a.s9g-a{display:block;text-decoration:none;text-align:center;border-radius:10px;font-weight:700}
+  #s9mig .s9g-priv{margin-top:10px}
 `;
   var st = document.createElement("style"); st.setAttribute("data-s9-diag-data-backup", ""); st.textContent = CSS;
   document.head.appendChild(st);
@@ -291,10 +319,69 @@
   const CASE_PAGE_URL = "https://s9a.co.kr/diag_start";
   /* ====================================================================== */
 
-  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+  /* ── [v2] S9 회원 로그인 — 내 기여 카드 · 자료 올리기 · 정비사례 화면과 같은 계정, 같은 저장 자리(s9_member_session_v1) ──
+     비밀번호는 Supabase 로그인 서버로만 보내고 어디에도 남기지 않는다. 이 화면이 서버에 보내는 로그인 값은 로그인 토큰뿐이다. */
+  const G = (function(){
+    const LS="s9_member_session_v1", LS_PW="s9_member_mustpw";
+    const num=v=>{ if(typeof v==="string"&&/^\d+(\.\d+)?$/.test(v)) v=+v; return (typeof v==="number"&&isFinite(v)&&v>0)?Math.floor(v):0; };
+    function sess(){ try{ const x=JSON.parse(localStorage.getItem(LS)||"null"); return (x&&typeof x.a==="string"&&x.a)?x:null; }catch(_){ return null; } }
+    function keep(j,mail){ if(!j||!j.access_token) return null;
+      const x={ a:j.access_token, r:j.refresh_token||"", e:Math.floor(Date.now()/1000)+(num(j.expires_in)||3600), m:(j.user&&j.user.email)||mail||"" };
+      try{ localStorage.setItem(LS, JSON.stringify(x)); }catch(_){} return x; }
+    function drop(){ try{ localStorage.removeItem(LS); localStorage.removeItem(LS_PW); localStorage.removeItem("s9_side_card_v2"); }catch(_){} }
+    function sig(){ const x=sess(); return x?("in:"+String(x.m||"")):""; }
+    async function auth(method, path, body, bearer){
+      const h={ "Content-Type":"application/json", "apikey":SUPABASE_ANON }; if(bearer) h.Authorization="Bearer "+bearer;
+      try{
+        const r=await fetch(SUPABASE_URL+"/auth/v1/"+path,{ method, headers:h, body:body?JSON.stringify(body):undefined });
+        let j={}; try{ j=await r.json(); }catch(_){}
+        return { ok:r.ok, st:r.status, j:(j&&typeof j==="object")?j:{} };
+      }catch(_){ return { ok:false, st:0, j:{} }; }
+    }
+    let refreshing=null;
+    function token(){
+      const x=sess(); if(!x) return Promise.resolve("");
+      if(num(x.e)-60 > Date.now()/1000) return Promise.resolve(x.a);
+      if(!x.r) return Promise.resolve("");
+      if(!refreshing) refreshing=auth("POST","token?grant_type=refresh_token",{ refresh_token:x.r }).then(r=>{
+        refreshing=null;
+        if(r.ok){ const y=keep(r.j, x.m); return y?y.a:""; }
+        const z=sess();
+        if(z&&z.r!==x.r&&num(z.e)-60 > Date.now()/1000) return z.a;   // 카드·다른 탭이 먼저 갱신했다 → 그 값을 쓴다
+        if(r.st>=400&&r.st<500&&(!z||z.r===x.r)) drop();               // 갱신 토큰이 더는 통하지 않는다 → 다시 로그인
+        return "";                                                     // 연결이 끊긴 것이면 저장된 로그인은 그대로 둔다
+      });
+      return refreshing;
+    }
+    async function login(mail, pw){
+      const r=await auth("POST","token?grant_type=password",{ email:String(mail||"").trim().toLowerCase(), password:String(pw||"") });
+      if(r.ok&&keep(r.j, String(mail||"").trim().toLowerCase())) return { ok:true };
+      return { ok:false, msg: r.st===0?"서버에 닿지 못했어요. 잠시 뒤에 다시 해 주세요."
+        :r.st===429?"로그인을 너무 자주 시도했어요. 잠시 뒤에 다시 해 주세요."
+        :(r.j&&r.j.error_code==="email_not_confirmed")?"메일 인증이 아직 안 됐어요. 받은 메일의 링크를 먼저 눌러 주세요."
+        :"아이디(이메일)나 비밀번호가 맞지 않아요." };
+    }
+    async function setPw(pw){
+      const t=await token(); if(!t) return { ok:false, out:true };
+      const r=await auth("PUT","user",{ password:String(pw||"") }, t);
+      if(r.ok){ try{ localStorage.removeItem(LS_PW); }catch(_){} return { ok:true }; }
+      if(r.st===401) return { ok:false, out:true };
+      return { ok:false, msg:(r.j&&r.j.error_code==="same_password")?"지금 비밀번호와 달라야 해요."
+        :(r.j&&r.j.error_code==="weak_password")?"더 어려운 비밀번호로 정해 주세요.":"비밀번호를 바꾸지 못했어요. 잠시 뒤에 다시 해 주세요." };
+    }
+    return { sess, drop, sig, token, login, setPw };
+  })();
+  /* 서버가 알려 준 내 역할(s9d_whoami). 화면은 이 답대로 보여 주기만 한다 — 읽고 쓰는 권한은 DB 가 지킨다.
+     mode: legacy 서버에 역할 함수가 없음(v16 과 같게) · open 문을 잠그기 전(v16 과 같게 + 로그인하면 올린 사람이 남음)
+           gate 잠근 뒤 쓸 수 없는 상태 · member 이용권 회원 · staff S9지점·현황판 직원 · admin 검수 관리자 */
+  let ME = { mode:"legacy", role:"none", why:"", pass:"", locked:false };
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON,
+    { accessToken: async () => (await G.token()) || SUPABASE_ANON });   // 로그인했으면 그 토큰으로, 아니면 공개 키로 부른다
   const $ = id => document.getElementById(id);
-  const toast = m => { const t=$("toast"); t.textContent=m; t.classList.add("on");
-    setTimeout(()=>t.classList.remove("on"), 2600); };
+  const toast = m => { const t=$("toast");
+    t.textContent=String(m).replace(/new row violates row-level security policy.*|permission denied for.*/i,
+      "권한이 없어요 — S9 로그인 상태와 이용권을 확인해 주세요");   // [v2] DB 가 거절한 저장
+    t.classList.add("on"); setTimeout(()=>t.classList.remove("on"), 2600); };
   const esc = s => String(s??"").replace(/[&<>"']/g,
     c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -659,13 +746,16 @@
         resetForm(); renderQueue();
         $("stepForm").style.display="none";
         const remain=queue.filter(q=>q.status==="wait").length;
-        $("doneMsg").innerHTML="「"+esc(f.title)+"」 저장 완료 — 지금까지 <b>"+savedCnt+"건</b> 이관"
+        $("doneMsg").innerHTML=(ME.mode==="member"
+            ?"「"+esc(f.title)+"」 접수 완료 — 관리자 검수 뒤 정비사례로 등록됩니다 · 지금까지 <b>"+savedCnt+"건</b>"
+            :"「"+esc(f.title)+"」 저장 완료 — 지금까지 <b>"+savedCnt+"건</b> 이관")
           +(remain? " · 남은 파일 "+remain+"개":"");
         buildPost(f, allCodes, cat, ins?ins.id:null);
         $("btnNext").style.display = remain ? "" : "none";
         $("doneWrap").style.display="";
         $("doneWrap").scrollIntoView({behavior:"smooth"});
-        toast(ki ? "저장 완료 · 알려진 문제 초안 생성 — catalog_known_issues에서 검토 후 게시하세요"
+        toast(ME.mode==="member" ? "사례가 접수되었습니다 — 관리자 검수 뒤 정비사례로 등록됩니다"
+               : ki ? "저장 완료 · 알려진 문제 초안 생성 — catalog_known_issues에서 검토 후 게시하세요"
                  : "사례 저장 완료 — 게시판 글을 복사해 올려 주세요");
       }catch(e){ toast("저장 실패: "+e.message); }
       b.disabled=false; b.textContent="사례 저장 · 아카이브 등록";
@@ -1191,6 +1281,157 @@
     lbEl.querySelector("[data-n]").style.display=multi;
   }
   function lbMove(d){ lbIdx=(lbIdx+d+lbList.length)%lbList.length; lbShow(); }
+
+  /* ── [v2] 역할에 따른 화면: S9 로그인 문 · 회원에게는 「정비사례 올리기」 (정비사례 유료 구독 설계 · 2027-01-02) ──
+     · 이용권 회원(무제한 · 열람권): 파일 하나씩 올려 확인하고 저장한다 → 검수 대기. 대량 이관 · 보완 대기 · 게시판 글 · 고질병 등록은 보이지 않는다.
+     · S9지점 · 현황판 직원 · 검수 관리자: 전과 같다.
+     · 화면이 가리는 것은 보기 편하게 하는 것뿐이다. 읽고 쓰는 권한은 DB(행 보안 정책)가 로그인 토큰의 주인으로 정한다. */
+  const URL_PAY="https://s9a.co.kr/1532/?idx=440", URL_MINE="https://s9a.co.kr/diag_start?view=mine";
+  let gateView="", seenSig="";
+
+  async function whoAmI(){
+    let r=null;
+    for(let i=0;i<2;i++){
+      try{ r=await sb.rpc("s9d_whoami"); }catch(e){ r={ data:null, error:{ message:String((e&&e.message)||e) }, status:0 }; }
+      const er=r&&r.error;
+      if(i===0 && er && G.sess() && (r.status===401 || /PGRST30[0-3]|JWT/i.test(String(er.code||"")+" "+String(er.message||"")))){
+        G.drop(); continue;                 // 서버가 이 로그인을 받지 않는다(기한 지남 등) → 로그인 없는 상태로 한 번 더 묻는다
+      }
+      break;
+    }
+    const d=r&&r.data;
+    if(d&&typeof d==="object"&&typeof d.role==="string"){
+      const role=d.role, locked=d.locked===true;
+      ME={ role, why:String(d.why||""), pass:String(d.pass||""), locked,
+           mode: !locked ? "open" : (role==="admin"||role==="staff"||role==="member") ? role : "gate" };
+    } else if(r&&r.error&&(r.status===404||r.error.code==="PGRST202")){
+      ME={ mode:"legacy", role:"none", why:"", pass:"", locked:false };      // 서버에 역할 함수가 아직 없다 → 전과 똑같이 동작
+    } else ME={ mode:"gate", role:"none", why:"err", pass:"", locked:true };
+    seenSig=G.sig();
+    return ME;
+  }
+
+  function buildRoleUi(){
+    $("s9mig").insertAdjacentHTML("afterbegin",
+      '<div id="s9-mig-page"><div id="s9who" style="display:none"></div><div id="s9gate" style="display:none"></div></div>');
+    // 회원에게는 가릴 것에 표시를 해 둔다(가리는 것은 회원 화면일 때뿐)
+    const mark=e=>{ if(e) e.setAttribute("data-staff",""); };
+    mark($("auto_on").closest("label")); ["autoPanel","autoStat","btnStop","autoReports","fixBar","kiCard"].forEach(id=>mark($(id)));
+    const fc=$("btnFixLoad").closest(".card"); mark(fc); mark(fc&&fc.previousElementSibling);
+    const pc=$("post_title").closest(".card"); mark(pc); mark(pc&&pc.previousElementSibling);
+  }
+
+  function whoBar(note){
+    const box=$("s9who"), x=G.sess();
+    if(ME.mode==="legacy"||ME.mode==="gate"){ box.style.display="none"; box.innerHTML=""; return; }
+    const tag = ME.role==="admin"?"검수 관리자":ME.role==="staff"?"S9지점"
+      :ME.role==="member"?("이용권 회원 · "+(ME.pass==="full"?"무제한":"열람권"))
+      :ME.why==="pw"?"처음 비밀번호를 아직 바꾸지 않았어요":ME.why==="pass"?"이용권 없음":ME.why==="member"?"S9 회원 계정이 아니에요":"";
+    let h="";
+    if(x) h='<div class="s9g-line"><span>S9 로그인 <b>'+esc(x.m||"")+'</b>'+(tag?' <span class="s9g-tag" data-role="'+esc(ME.role)+'">'+esc(tag)+'</span>':'')+'</span>'
+      +'<button type="button" class="s9g-lk" onclick="M.gateLogout()">로그아웃</button></div>';
+    else h='<div class="s9g-line"><span>S9 로그인을 하면 저장하는 사례에 올린 사람이 기록돼요. 곧 S9 로그인 뒤에만 열리게 바뀝니다.</span>'
+      +'<button type="button" class="s9g-lk" data-s9-login onclick="M.gateOpen()">S9 로그인</button></div>';
+    if(ME.mode==="member") h+='<div class="s9g-sub">저장한 사례는 관리자 검수 뒤 정비사례로 등록되고, 판매가 승인되면 내 기여로 잡혀요. '
+      +'<a href="'+URL_MINE+'">내가 올린 사례 보기</a></div>';
+    if(note) h+='<div class="s9g-sub s9g-warn">'+esc(note)+' <button type="button" class="s9g-lk" onclick="location.reload()">새로고침</button></div>';
+    box.innerHTML=h; box.style.display="";
+  }
+
+  function gateShow(kind, msg){
+    gateView=kind;
+    const box=$("s9gate"), x=G.sess(), mail=(x&&x.m)||"";
+    const er='<div class="s9g-er" id="gateErr" role="alert">'+esc(msg||"")+'</div>';
+    const close = ME.mode==="gate" ? "" : '<button type="button" class="btn ghost" onclick="M.gateClose()">닫기</button>';
+    let h="";
+    if(kind==="login") h='<b class="s9g-t">S9 로그인</b>'
+      +'<div class="hint" style="margin:2px 0 6px">정비사례 올리기는 S9 회원 로그인 뒤에 열려요. 내 기여 카드 · 자료 올리기와 같은 계정이에요(사이트 로그인과는 따로예요).</div>'
+      +'<label>아이디(이메일)</label><input type="email" id="gateMail" autocomplete="username">'
+      +'<label>비밀번호</label><input type="password" id="gatePw" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')M.gateLogin()">'
+      +er+'<div class="row" style="margin-top:10px">'+close+'<button type="button" class="btn primary" id="btnGate" onclick="M.gateLogin()">로그인</button></div>'
+      +'<div class="hint">이용권(열람권 · 정기 구독) 회원과 S9지점에 열려 있어요. 비밀번호를 잊었으면 PC 화면 왼쪽 「S9 회원」 카드에서 다시 정할 수 있어요.</div>';
+    else if(kind==="pw") h='<b class="s9g-t">비밀번호를 먼저 바꿔 주세요</b>'
+      +'<div class="hint" style="margin:2px 0 6px"><b>'+esc(mail)+'</b> 계정이 처음 비밀번호 상태예요. 새 비밀번호(6자 이상)를 정하면 바로 이어져요.</div>'
+      +'<label>새 비밀번호</label><input type="password" id="gatePw" autocomplete="new-password">'
+      +'<label>한 번 더</label><input type="password" id="gatePw2" autocomplete="new-password" onkeydown="if(event.key===\'Enter\')M.gateSetPw()">'
+      +er+'<div class="row" style="margin-top:10px"><button type="button" class="btn ghost" onclick="M.gateLogout()">다른 계정으로</button>'
+      +'<button type="button" class="btn primary" id="btnGate" onclick="M.gateSetPw()">비밀번호 바꾸기</button></div>';
+    else if(kind==="pass") h='<b class="s9g-t">정비사례 올리기는 이용권이 있는 회원과 S9지점에 열려 있어요.</b>'
+      +'<div class="hint" style="margin:2px 0 6px">지금 로그인한 계정(<b>'+esc(mail)+'</b>)에는 이용권이 없어요. 열람권이나 정기 구독이 있으면 바로 올릴 수 있어요.</div>'
+      +'<div class="row" style="margin-top:10px"><button type="button" class="btn ghost" onclick="M.gateLogout()">다른 계정으로</button>'
+      +'<a class="btn primary s9g-a" href="'+URL_PAY+'" target="_blank" rel="noopener">열람권 결제하기</a></div>'
+      +'<button type="button" class="btn" style="margin-top:8px" onclick="location.reload()">다시 확인</button>';
+    else if(kind==="member") h='<b class="s9g-t">이 로그인은 S9 회원 계정이 아니에요.</b>'
+      +'<div class="hint" style="margin:2px 0 6px">지금 로그인한 계정: <b>'+esc(mail||"-")+'</b>. S9 회원 계정으로 다시 로그인해 주세요.</div>'
+      +'<div class="row" style="margin-top:10px"><button type="button" class="btn primary" onclick="M.gateLogout()">다른 계정으로</button></div>';
+    else h='<b class="s9g-t">서버에 닿지 못했어요.</b><div class="hint" style="margin:2px 0 6px">잠시 뒤에 다시 눌러 주세요.</div>'
+      +'<div class="row" style="margin-top:10px"><button type="button" class="btn primary" onclick="location.reload()">다시 시도</button></div>';
+    box.innerHTML='<div class="card s9g" data-gate="'+esc(kind)+'">'+h+'</div>'; box.style.display="";
+    $("s9mig").classList.toggle("s9-gated", ME.mode==="gate");
+    const f=box.querySelector(kind==="login"?"#gateMail":"#gatePw"); if(f){ try{ f.focus({preventScroll:true}); }catch(_){} }
+  }
+  function gateErr(msg, busy){ const el=$("gateErr"); if(el) el.textContent=msg||""; const b=$("btnGate"); if(b) b.disabled=!!busy; }
+
+  Object.assign(M, {
+    gateOpen(){ gateShow("login"); },
+    gateClose(){ gateView=""; $("s9gate").style.display="none"; $("s9gate").innerHTML=""; },
+    async gateLogin(){
+      const mail=$("gateMail").value.trim().toLowerCase(), pw=$("gatePw").value;
+      if(!mail||!pw) return gateErr("아이디(이메일)와 비밀번호를 적어 주세요.");
+      gateErr("", true);
+      const r=await G.login(mail, pw);
+      if(r.ok) return location.reload();      // 역할에 맞는 화면으로 처음부터 다시 연다
+      gateErr(r.msg);
+    },
+    async gateSetPw(){
+      const p1=$("gatePw").value, p2=$("gatePw2").value;
+      if(p1.length<6) return gateErr("새 비밀번호는 6자 이상으로 정해 주세요.");
+      if(p1!==p2) return gateErr("두 칸의 비밀번호가 서로 달라요.");
+      gateErr("", true);
+      const r=await G.setPw(p1);
+      if(r.ok) return location.reload();
+      if(r.out){ G.drop(); return location.reload(); }
+      gateErr(r.msg);
+    },
+    gateLogout(){ G.drop(); location.reload(); }
+  });
+
+  /* 회원에게 맞지 않는 것(대량 이관 · 보완 대기 · 게시판 글 · 고질병 등록)을 가리고 문구를 바꾼다 */
+  function applyRole(){
+    const mem=ME.mode==="member", r=$("s9mig");
+    r.classList.toggle("s9-member", mem);
+    if(mem){
+      const set=(sel,t)=>{ const e=r.querySelector(sel); if(e) e.textContent=t; };
+      set(".eyebrow","CASE UPLOAD — 정비사례 올리기"); set(".h1","정비사례 올리기");
+      set(".sub","정리해 둔 PPT(.pptx) · PDF · 사진을 올리면 AI가 사례를 읽어 칸을 채우고 부족한 내용만 질문합니다. 저장하면 관리자 검수 뒤 정비사례로 등록돼요.");
+      $("drop").closest(".card").insertAdjacentHTML("beforeend",
+        '<div class="hint s9g-priv">사진 · 파일에 고객의 차량번호 · 차대번호 · 이름 · 연락처가 보이면 가리고 올려 주세요. 올린 원본은 본인과 S9 검수 관리자만 볼 수 있어요.</div>');
+      const sh=$("saveCard").querySelector(".hint");
+      if(sh) sh.textContent="내용을 확인한 뒤 저장하세요. 저장하면 검수 대기로 들어가고, 관리자가 확인한 뒤 정비사례로 등록됩니다.";
+      const ok=$("doneMsg").parentNode, ob=ok.querySelector("b"); if(ob) ob.textContent="✅ 접수 완료";
+      ok.insertAdjacentHTML("beforeend", '<div class="hint" style="margin-top:6px"><a href="'+URL_MINE+'">내가 올린 사례와 검수 상태 보기</a></div>');
+      ok.appendChild($("btnNext"));                         // 「다음 파일」 단추는 가려지는 게시판 글 칸에서 꺼내 온다
+    }
+    whoBar();
+  }
+
+  /* 다른 곳(내 기여 카드 · 다른 탭)에서 로그인 · 로그아웃했을 때: 막힌 화면이면 바로 다시 열고, 작업 중이면 알리기만 한다 */
+  function watchLogin(){
+    const s=G.sig(); if(s===seenSig) return; seenSig=s;
+    if(ME.mode==="legacy") return;
+    if(ME.mode==="gate") return location.reload();
+    whoBar("로그인 상태가 바뀌었어요. 저장하기 전에 새로고침해 주세요.");
+  }
+  setInterval(watchLogin, 1500);
+  window.addEventListener("storage", e=>{ if(!e||e.key==="s9_member_session_v1"||e.key===null) watchLogin(); });
+
+  (async function boot(){
+    buildRoleUi();
+    await whoAmI();
+    $("s9mig").setAttribute("data-s9-mode", ME.mode);
+    if(ME.mode==="gate"){ whoBar(); return gateShow(ME.why==="pw"?"pw":ME.why==="pass"?"pass":ME.why==="member"?"member":ME.why==="err"?"err":"login"); }
+    applyRole();
+  })();
   }
 
   /* supabase-js · JSZip 이 없으면 먼저 불러온 뒤 main 실행 */
