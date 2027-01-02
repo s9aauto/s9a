@@ -28,7 +28,9 @@
      바꾼 곳은 [v1.8] 로 표시했습니다.
    v1.9 2027-01-02: (대표 지시 12:24) 판매 중인 사례의 잠긴 화면(로그인 안내)에도 「관리자 로그인」이 나옵니다. 바꾼 곳은 [v1.9] 로 표시했습니다.
    v2.0 2027-01-02: (대표 지정 14:02) 잠긴 화면을 열람권·정기구독 두 상자로 나눴습니다. 정기구독은 상품 317 페이지로 갑니다.
-     상자마다 그 상품에 쓰는 로그인(S9 로그인 · 사이트 로그인)이 있습니다. 바꾼 곳은 [v2.0] 로 표시했습니다. */
+     상자마다 그 상품에 쓰는 로그인(S9 로그인 · 사이트 로그인)이 있습니다. 바꾼 곳은 [v2.0] 로 표시했습니다.
+   v2.1 2027-01-02: (대표 지시 21:23) 두 상자의 「S9 로그인」·「사이트 로그인」 글자를 키웠습니다. 「관리자 로그인」은 칸의 오른쪽 아래 끝으로 옮기고 흐리게 했습니다
+     (보강 목록 화면의 단추는 그대로). 바꾼 곳은 [v2.1] 로 표시했습니다. */
 (function () {
   'use strict';
   if (window.__s9casesLoaded) return;
@@ -177,6 +179,11 @@
     + '#s9cv .s9cv-paid{align-items:center}'
     + '#s9cv .s9cv-nw{white-space:nowrap}'
     + '#s9cv .s9cv-note a{color:#666;text-decoration:underline}'
+    + '#s9cv .s9cv-plan p.s9cv-plan-f.go{font-size:14px;color:#444}'   // [v2.1] 로그인으로 가는 줄은 크게
+    + '#s9cv .s9cv-plan-f.go .s9cv-lnk{font-size:16px;font-weight:700}'
+    + '#s9cv .s9cv-adm{margin:12px 0 0;text-align:right}'   // [v2.1] 관리자 로그인: 칸의 오른쪽 아래 끝, 흐리게
+    + '#s9cv .s9cv-adm .s9fx-link{padding:2px 0 2px 8px;font-size:11px;color:#c4c4c4;text-decoration:none}'
+    + '#s9cv .s9cv-adm .s9fx-link:hover,#s9cv .s9cv-adm .s9fx-link:focus{color:#555;text-decoration:underline}'
     + '#s9cv a.s9cv-go,#s9cv a.s9cv-go:visited{color:#0b5cad;font-weight:600;text-decoration:underline;text-underline-offset:2px}'   // [v1.6] 다른 쪽으로 가는 링크는 본문과 다른 색
     + '#s9cv a.s9cv-go:hover,#s9cv a.s9cv-go:focus{color:#083f78}'
     // [v1.7] 칸 안에 넣은 사진, 사진 위치와 설명(관리자), 사진 크게 보기
@@ -382,11 +389,11 @@
       + '<div class="s9cv-plan" data-plan="credit"><p class="s9cv-plan-h"><b>열람권</b><span>건별로 보기</span></p>'
       + '<p>이 사례를 열 때 열람권 1건을 씁니다. 같은 날 다시 보면 차감하지 않습니다.</p>' + price('credit')
       + '<a class="s9cv-btn line" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener">열람권 결제하기</a>'
-      + '<p class="s9cv-plan-f">' + (inn ? esc(M.email()) + ' 계정에는 쓸 수 있는 열람권이 없습니다.' : '이미 있으면 <button type="button" class="s9cv-lnk" data-act="login">S9 로그인</button>') + '</p></div>'
+      + '<p class="s9cv-plan-f' + (inn ? '' : ' go') + '">' + (inn ? esc(M.email()) + ' 계정에는 쓸 수 있는 열람권이 없습니다.' : '이미 있으면 <button type="button" class="s9cv-lnk" data-act="login">S9 로그인</button>') + '</p></div>'
       + '<div class="s9cv-plan" data-plan="sub"><p class="s9cv-plan-h"><b>정기구독</b><span>전부 보기</span></p>'
       + '<p>정비사례와 정비제원을 차감 없이 봅니다.</p>' + price('sub')
       + '<a class="s9cv-btn line" href="' + esc(SUB_URL) + '" target="_blank" rel="noopener">정기구독 신청하기</a>'
-      + '<p class="s9cv-plan-f">' + (siteIn() ? '로그인한 사이트 계정에서 정기구독이 확인되지 않았습니다. 방금 신청하셨다면 아래 <b class="s9cv-nw">결제 확인</b>을 눌러 주세요.' : '구독 중이면 <a class="s9cv-lnk" href="' + esc(siteLoginURL()) + '">사이트 로그인</a>') + '</p></div>'
+      + '<p class="s9cv-plan-f' + (siteIn() ? '' : ' go') + '">' + (siteIn() ? '로그인한 사이트 계정에서 정기구독이 확인되지 않았습니다. 방금 신청하셨다면 아래 <b class="s9cv-nw">결제 확인</b>을 눌러 주세요.' : '구독 중이면 <a class="s9cv-lnk" href="' + esc(siteLoginURL()) + '">사이트 로그인</a>') + '</p></div>'
       + '</div>'
       + '<div class="s9cv-btns s9cv-paid"><span class="s9cv-sub">결제를 마치셨나요?</span><button type="button" class="s9cv-btn line" data-act="check">결제 확인</button></div>';
   }
@@ -396,7 +403,7 @@
     var pay = '<a class="s9cv-btn" href="' + esc(PAY_URL) + '" target="_blank" rel="noopener">열람권 결제하기</a>';
     var askLink = '<a href="' + esc(ASK_URL) + '" target="_blank" rel="noopener">카카오톡으로 문의하기</a>';
     if (r === 'not_ready') return '<p><b>이 사례의 전체 내용은 검수 중입니다.</b></p><p>준비되면 이 자리에서 바로 열립니다. 아래 내용이 들어갈 예정입니다.</p>' + tocHTML(c)
-      + (M.signedIn() ? '' : '<p class="s9cv-note"><button type="button" class="s9fx-link" data-act="login">관리자 로그인</button></p>');   // [v1.3] [v1.4] 직원 → 관리자
+      + (M.signedIn() ? '' : '<p class="s9cv-note s9cv-adm"><button type="button" class="s9fx-link" data-act="login">관리자 로그인</button></p>');   // [v1.3] [v1.4] 직원 → 관리자
     if (r === 'confirm') {
       var bal = v.balance | 0, u = until(v);
       return '<p><b>열람권 1건을 사용해 이 사례를 엽니다.</b></p>'
@@ -418,7 +425,7 @@
       }
       h += '<p class="s9cv-msg" data-msg role="status"></p>'
         + '<p class="s9cv-note">' + (must ? '결제가 확인되면 사이트 가입 이메일로 로그인해 보실 수 있습니다. 정기구독 회원은 사이트에 로그인한 뒤 이 화면을 새로 고치면 열립니다. ' : '열람권은 결제가 확인되면 사이트 가입 이메일로 S9 로그인해 보실 수 있습니다. ') + askLink + '</p>';   // [v2.0]
-      if (!inn) h += '<p class="s9cv-note"><button type="button" class="s9fx-link" data-act="login">관리자 로그인</button></p>';   // [v1.9] 판매를 켠 뒤에는 이 화면에 관리자 로그인이 없었다
+      if (!inn) h += '<p class="s9cv-note s9cv-adm"><button type="button" class="s9fx-link" data-act="login">관리자 로그인</button></p>';   // [v1.9] 판매를 켠 뒤에는 이 화면에 관리자 로그인이 없었다
       return h;
     }
     return '<p><b>전체 내용을 확인하지 못했어요.</b></p><p>' + esc(lk.message || '잠시 후 다시 시도해 주세요.') + '</p><div class="s9cv-btns"><button type="button" class="s9cv-btn line" data-act="retry">다시 시도</button></div>';
@@ -464,7 +471,7 @@
       if (j.view_mode === 'full') h += '<p class="s9cv-sub">정기구독 회원: 차감 없이 봅니다.</p>';
       else h += '<p class="s9cv-sub">' + (v.charged ? '열람권 1건을 사용했습니다. ' : '오늘 이미 연 사례라 차감되지 않았습니다. ') + '오늘 하루 동안은 다시 보셔도 차감되지 않습니다. 남은 열람권 ' + (v.balance | 0) + '건' + (until(v) ? ' · 유효기간 ' + esc(until(v)) + '까지' : '') + '</p>';
       h += paidHTML(j.paid);
-      if (!M.signedIn()) h += '<p class="s9cv-note"><button type="button" class="s9fx-link" data-act="login">관리자 로그인</button></p>';   // [v1.8] 구독 회원으로 열린 화면에는 로그인 단추가 없었다
+      if (!M.signedIn()) h += '<p class="s9cv-note s9cv-adm"><button type="button" class="s9fx-link" data-act="login">관리자 로그인</button></p>';   // [v1.8] 구독 회원으로 열린 화면에는 로그인 단추가 없었다
     } else {
       h += '<span class="s9cv-tag">잠김</span>' + whoHTML() + '</div><div class="s9cv-body">' + lockHTML(j);
     }
